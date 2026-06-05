@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUJA GALAKTIKA - Test App</title>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+        }
+
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .auth-box h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #00ffcc, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1em;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .toggle-form {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+
+        .toggle-form a {
+            color: #00ffcc;
+            cursor: pointer;
+        }
+
+        .error {
+            color: #ff6b6b;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .success {
+            color: #51cf66;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        #authForm { display: none; }
+
+        .app-container {
+            display: none;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAyADIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWm5ybnJ2eoqOkpaanqKmqsrO0tba2uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlbaWmJmaoqOkpaanqKmqsrO0tba2uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5/KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/2Q==');
+            background-size: cover;
+            border: 2px solid #00ffcc;
+        }
+
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .app-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .app-card h2 {
+            margin-bottom: 15px;
+            color: #00ffcc;
+        }
+
+        .game-score {
+            font-size: 1.5em;
+            color: #667eea;
+            margin: 15px 0;
+        }
+
+        canvas {
+            width: 100%;
+            height: 400px;
+            background: #000;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .btn-logout {
+            background: #ff6b6b;
+        }
+
+        .btn-logout:hover {
+            background: #ff5252;
+        }
+
+        .clock-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00ffcc;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        @media (max-width: 768px) {
+            .apps-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Auth Form -->
+<div class="auth-container" id="authContainer">
+    <div class="auth-box">
+        <h1>MUJA GALAKTIKA</h1>
+        
+        <div id="errorMsg" class="error"></div>
+        <div id="successMsg" class="success"></div>
+
+        <!-- Login Form -->
+        <div id="loginForm">
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="loginEmail" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" required>
+            </div>
+            <button class="btn" onclick="login()">Kirish</button>
+            <div class="toggle-form">
+                Hisobi yo'qmi? <a onclick="showRegister()">Ro'yxatdan o'tish</a>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm" style="display: none;">
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="regEmail" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" id="regPassword" placeholder="••••••••" required>
+            </div>
+            <div class="form-group">
+                <label>Parol tasdiqlang:</label>
+                <input type="password" id="regPasswordConfirm" placeholder="••••••••" required>
+            </div>
+            <button class="btn" onclick="register()">Ro'yxatdan o'tish</button>
+            <div class="toggle-form">
+                Allaqachon hisobingiz bormi? <a onclick="showLogin()">Kirish</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- App Container -->
+<div class="app-container" id="appContainer">
+    <div class="app-header">
+        <div class="user-info">
+            <div class="user-avatar"></div>
+            <div>
+                <p id="userEmail"></p>
+                <p style="font-size: 0.9em; opacity: 0.8;">Test Version</p>
+            </div>
+        </div>
+        <button class="btn btn-logout" onclick="logout()">Chiqish</button>
+    </div>
+
+    <div class="apps-grid">
+        <!-- Game Card -->
+        <div class="app-card">
+            <h2>🎮 MUJA GALAKTIKA</h2>
+            <p>O'yinga boshlash:</p>
+            <canvas id="gameCanvas" width="300" height="400"></canvas>
+            <div class="game-score">Score: <span id="score">0</span></div>
+            <button class="btn" onclick="startGame()">O'yna</button>
+        </div>
+
+        <!-- Clock Card -->
+        <div class="app-card">
+            <h2>🕐 Soat</h2>
+            <div class="clock-display" id="digitalClock">00:00:00</div>
+            <p id="clockDate"></p>
+            <button class="btn" onclick="toggleClocks()">Turli zonalarni ko'rish</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Firebase Config
+    const firebaseConfig = {
+        apiKey: "AIzaSyD_test_key_replace_with_real",
+        authDomain: "muja-galaktika.firebaseapp.com",
+        projectId: "muja-galaktika",
+        storageBucket: "muja-galaktika.appspot.com",
+        messagingSenderId: "123456789",
+        appId: "1:123456789:web:abcdef123456"
+    };
+
+    // Initialize Firebase (or use localStorage for test)
+    let currentUser = null;
+    let gameScore = 0;
+
+    // Simple Auth (localStorage for testing)
+    function login() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+
+        if (!email || !password) {
+            showError('Email va parolni kiriting!');
+            return;
+        }
+
+        if (password.length < 6) {
+            showError('Parol kamida 6 ta belgidan iborat bo\'lishi kerak!');
+            return;
+        }
+
+        currentUser = { email, uid: Math.random() };
+        localStorage.setItem('user', JSON.stringify(currentUser));
+        showApp();
+    }
+
+    function register() {
+        const email = document.getElementById('regEmail').value;
+        const password = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regPasswordConfirm').value;
+
+        if (!email || !password || !confirm) {
+            showError('Barcha maydonlarni to\'ldiring!');
+            return;
+        }
+
+        if (password !== confirm) {
+            showError('Parollar mos kelmadi!');
+            return;
+        }
+
+        if (password.length < 6) {
+            showError('Parol kamida 6 ta belgidan iborat bo\'lishi kerak!');
+            return;
+        }
+
+        currentUser = { email, uid: Math.random() };
+        localStorage.setItem('user', JSON.stringify(currentUser));
+        showSuccess('Ro\'yxatdan o\'tish muvaffaqiyatli!');
+        
+        setTimeout(() => {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }, 1500);
+    }
+
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('user');
+        document.getElementById('appContainer').style.display = 'none';
+        document.getElementById('authContainer').style.display = 'flex';
+        document.getElementById('loginForm').style.display = 'block';
+    }
+
+    function showApp() {
+        document.getElementById('authContainer').style.display = 'none';
+        document.getElementById('appContainer').style.display = 'block';
+        document.getElementById('userEmail').textContent = currentUser.email;
+        updateClock();
+    }
+
+    function showLogin() {
+        document.getElementById('registerForm').style.display = 'none';
+        document.getElementById('loginForm').style.display = 'block';
+    }
+
+    function showRegister() {
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('registerForm').style.display = 'block';
+    }
+
+    function showError(msg) {
+        document.getElementById('errorMsg').textContent = msg;
+        setTimeout(() => { document.getElementById('errorMsg').textContent = ''; }, 3000);
+    }
+
+    function showSuccess(msg) {
+        document.getElementById('successMsg').textContent = msg;
+        setTimeout(() => { document.getElementById('successMsg').textContent = ''; }, 3000);
+    }
+
+    function updateClock() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        
+        document.getElementById('digitalClock').textContent = `${hours}:${minutes}:${seconds}`;
+        document.getElementById('clockDate').textContent = now.toLocaleDateString('uz-UZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function startGame() {
+        alert('O\'yin boshlandi! (Test versiyasi)');
+        gameScore += Math.floor(Math.random() * 100) + 10;
+        document.getElementById('score').textContent = gameScore;
+        localStorage.setItem('gameScore', gameScore);
+    }
+
+    function toggleClocks() {
+        alert('Turli zonalar: New York, London, Tokyo, Sydney');
+    }
+
+    // Check if user already logged in
+    window.addEventListener('load', () => {
+        const user = localStorage.getItem('user');
+        if (user) {
+            currentUser = JSON.parse(user);
+            showApp();
+        }
+        setInterval(updateClock, 1000);
+    });
+</script>
+
+</body>
+</html>
