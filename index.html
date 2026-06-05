@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0e27">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>MUJA GALAKTIKA</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; height: 100%; }
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #16213e 50%, #1a1a2e 100%);
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        .container { width: 100%; height: 100%; display: flex; flex-direction: column; }
+        
+        .auth-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 20px; }
+        .auth-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border-radius: 25px; padding: 40px 25px; width: 100%; max-width: 380px; border: 1px solid rgba(255,255,255,0.15); }
+        
+        .logo { text-align: center; margin-bottom: 30px; }
+        .logo h1 { font-size: 2.8em; background: linear-gradient(135deg, #00ffcc, #667eea); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; }
+        
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 0.95em; }
+        .form-group input { width: 100%; padding: 14px; border: 1.5px solid rgba(255,255,255,0.2); border-radius: 12px; background: rgba(255,255,255,0.08); color: #fff; font-size: 1em; }
+        .form-group input::placeholder { color: rgba(255,255,255,0.4); }
+        .form-group input:focus { outline: none; border-color: #667eea; background: rgba(255,255,255,0.12); }
+        
+        .btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea, #764ba2); border: none; border-radius: 12px; color: #fff; font-size: 1em; font-weight: 600; cursor: pointer; margin-top: 8px; transition: all 0.3s; }
+        .btn:active { transform: scale(0.98); }
+        
+        .toggle { text-align: center; margin-top: 20px; font-size: 0.9em; }
+        .toggle a { color: #00ffcc; cursor: pointer; }
+        
+        .error { color: #ff6b6b; padding: 10px; background: rgba(255,107,107,0.2); border-radius: 8px; margin-bottom: 15px; display: none; }
+        
+        .app-screen { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+        .header { background: rgba(0,0,0,0.3); padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .header h1 { font-size: 1.3em; background: linear-gradient(135deg, #00ffcc, #667eea); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .content { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; -webkit-overflow-scrolling: touch; }
+        
+        .card { background: rgba(102,126,234,0.15); border: 1.5px solid rgba(102,126,234,0.3); border-radius: 16px; padding: 16px; }
+        .card h2 { color: #00ffcc; margin-bottom: 12px; font-size: 1.1em; }
+        .card-info { line-height: 1.8; opacity: 0.9; }
+        
+        .game-area { background: #1a1a2e; border-radius: 12px; padding: 20px; text-align: center; font-size: 3em; margin: 12px 0; min-height: 200px; display: flex; align-items: center; justify-content: center; }
+        
+        .clock { font-family: 'Courier New', monospace; font-size: 2.5em; font-weight: 700; text-align: center; color: #00ffcc; margin: 16px 0; }
+        
+        .btn-logout { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); margin-top: auto; }
+        
+        .hidden { display: none !important; }
+        
+        @media (max-width: 600px) {
+            .auth-card { padding: 30px 20px; }
+            .logo h1 { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- AUTH SCREEN -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-card">
+            <div class="logo">
+                <h1>🎮 MUJA</h1>
+                <p>GALAKTIKA</p>
+            </div>
+            
+            <div id="errorMsg" class="error"></div>
+            
+            <!-- LOGIN FORM -->
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>📧 Email</label>
+                    <input type="email" id="loginEmail" placeholder="test@test.com">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Parol</label>
+                    <input type="password" id="loginPassword" placeholder="test123456">
+                </div>
+                <button class="btn" onclick="login()">Kirish</button>
+                <div class="toggle">
+                    Hisobi yo'qmi? <a onclick="showRegister()">Ro'yxatdan o'tish</a>
+                </div>
+            </div>
+            
+            <!-- REGISTER FORM -->
+            <div id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label>📧 Email</label>
+                    <input type="email" id="regEmail" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Parol</label>
+                    <input type="password" id="regPassword" placeholder="test123456">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Parolni tasdiqlang</label>
+                    <input type="password" id="regConfirm" placeholder="test123456">
+                </div>
+                <button class="btn" onclick="register()">Ro'yxatdan o'tish</button>
+                <div class="toggle">
+                    <a onclick="showLogin()">← Kirish</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- APP SCREEN -->
+    <div class="app-screen" id="appScreen">
+        <div class="header">
+            <h1>🎮 MUJA GALAKTIKA</h1>
+            <div style="font-size: 0.9em; opacity: 0.8;">Foydalanuvchi: <span id="userEmail">User</span></div>
+        </div>
+        
+        <div class="content">
+            <!-- GAME CARD -->
+            <div class="card">
+                <h2>🎮 O'yin</h2>
+                <div class="game-area">🚀</div>
+                <div class="card-info">
+                    <div>Score: <strong id="score">0</strong></div>
+                </div>
+                <button class="btn" style="margin-top: 12px;" onclick="playGame()">O'yna</button>
+            </div>
+            
+            <!-- CLOCK CARD -->
+            <div class="card">
+                <h2>🕐 Soat</h2>
+                <div class="clock" id="clock">00:00:00</div>
+                <div class="card-info" id="clockInfo" style="text-align: center;"></div>
+            </div>
+            
+            <!-- STATS CARD -->
+            <div class="card">
+                <h2>📊 Statistika</h2>
+                <div class="card-info">
+                    <div>🏆 Top Score: <strong id="topScore">0</strong></div>
+                    <div>⏱️ O'yin soni: <strong id="playCount">0</strong></div>
+                </div>
+            </div>
+            
+            <button class="btn btn-logout" onclick="logout()">Chiqish</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let user = null;
+    let score = 0;
+    let playCount = 0;
+    
+    function login() {
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPassword').value;
+        
+        if (!email || !pass) {
+            showError('Email va parolni kiriting!');
+            return;
+        }
+        
+        user = { email };
+        localStorage.setItem('user', JSON.stringify(user));
+        showApp();
+    }
+    
+    function register() {
+        const email = document.getElementById('regEmail').value;
+        const pass = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regConfirm').value;
+        
+        if (!email || !pass || !confirm) {
+            showError('Barcha maydonlarni to\'ldiring!');
+            return;
+        }
+        if (pass !== confirm) {
+            showError('Parollar mos kelmadi!');
+            return;
+        }
+        
+        user = { email };
+        localStorage.setItem('user', JSON.stringify(user));
+        showApp();
+    }
+    
+    function showApp() {
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        document.getElementById('userEmail').textContent = user.email.split('@')[0];
+        updateClock();
+        setInterval(updateClock, 1000);
+    }
+    
+    function showError(msg) {
+        const el = document.getElementById('errorMsg');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+    
+    function showLogin() {
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('registerForm').classList.add('hidden');
+    }
+    
+    function showRegister() {
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('registerForm').classList.remove('hidden');
+    }
+    
+    function updateClock() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+        document.getElementById('clockInfo').textContent = now.toLocaleDateString('uz-UZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+    
+    function playGame() {
+        const pts = Math.floor(Math.random() * 500) + 100;
+        score += pts;
+        playCount++;
+        document.getElementById('score').textContent = score;
+        document.getElementById('topScore').textContent = score;
+        document.getElementById('playCount').textContent = playCount;
+        alert(`+${pts} ball! 🎉`);
+    }
+    
+    function logout() {
+        user = null;
+        localStorage.removeItem('user');
+        document.getElementById('appScreen').classList.add('hidden');
+        document.getElementById('authScreen').classList.remove('hidden');
+        document.getElementById('loginEmail').value = '';
+        document.getElementById('loginPassword').value = '';
+    }
+    
+    window.addEventListener('load', () => {
+        const saved = localStorage.getItem('user');
+        if (saved) {
+            user = JSON.parse(saved);
+            showApp();
+        }
+    });
+</script>
+</body>
+</html>
