@@ -1,0 +1,47 @@
+{
+  "name": "MUJA GALAKTIKA",
+  "short_name": "MUJA",
+  "description": "Professional gaming app with leaderboard",
+  "start_url": "/pwa-app/index.html",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0e27",
+  "theme_color": "#667eea",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='96' y='120' font-size='80' font-weight='bold' text-anchor='middle' fill='%23fff'>MG</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%23667eea' width='512' height='512'/><text x='256' y='350' font-size='200' font-weight='bold' text-anchor='middle' fill='%23fff'>MG</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 720'><rect fill='%230a0e27' width='540' height='720'/><text x='270' y='100' font-size='40' text-anchor='middle' fill='%2300ffcc'>MUJA GALAKTIKA</text></svg>",
+      "sizes": "540x720",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["games", "entertainment"],
+  "shortcuts": [
+    {
+      "name": "O'yna",
+      "short_name": "O'yna",
+      "description": "O'yinga boshlash",
+      "url": "/pwa-app/index.html?game=start",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect fill='%23667eea' width='96' height='96'/><text x='48' y='65' font-size='40' text-anchor='middle' fill='%23fff'>▶</text></svg>",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ]
+}
