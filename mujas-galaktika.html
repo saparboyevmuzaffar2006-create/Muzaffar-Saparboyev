@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUJA'S GALAKTIKA — Muzaffar's Space Game</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Orbitron', monospace;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  #gameWrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 480px;
+    padding: 6px 12px;
+    background: rgba(0,255,200,0.05);
+    border: 1px solid rgba(0,255,200,0.2);
+    border-radius: 4px;
+  }
+
+  .hud-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: #00ffcc;
+    text-shadow: 0 0 8px #00ffcc;
+    letter-spacing: 1px;
+  }
+
+  .hud-item span {
+    color: #fff;
+    font-weight: bold;
+  }
+
+  #lives-display { display: flex; gap: 4px; align-items: center; }
+  .life-icon { color: #ff4466; text-shadow: 0 0 6px #ff4466; font-size: 14px; }
+
+  canvas {
+    display: block;
+    border: 1px solid rgba(0,255,200,0.3);
+    border-radius: 4px;
+    box-shadow: 0 0 40px rgba(0,255,200,0.15), inset 0 0 60px rgba(0,0,30,0.8);
+    cursor: none;
+  }
+
+  #overlay {
+    position: absolute;
+    top: 44px;
+    left: 0;
+    width: 480px;
+    height: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,10,0.88);
+    border-radius: 4px;
+    z-index: 10;
+  }
+
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  #overlay .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: rgba(0,255,200,0.5);
+    letter-spacing: 3px;
+    margin-bottom: 40px;
+  }
+
+  #overlay .score-display {
+    font-size: 48px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 20px #00ffcc;
+    margin-bottom: 4px;
+  }
+
+  #overlay .score-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+
+  #overlay .high-score {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: #ffcc00;
+    text-shadow: 0 0 8px #ffcc00;
+    margin-bottom: 48px;
+  }
+
+  #startBtn {
+    background: transparent;
+    border: 2px solid #00ffcc;
+    color: #00ffcc;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    padding: 14px 40px;
+    cursor: pointer;
+    text-shadow: 0 0 8px #00ffcc;
+    box-shadow: 0 0 20px rgba(0,255,200,0.3);
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+
+  #startBtn:hover {
+    background: rgba(0,255,200,0.1);
+    box-shadow: 0 0 30px rgba(0,255,200,0.5);
+    transform: scale(1.04);
+  }
+
+  .controls-hint {
+    margin-top: 28px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 2px;
+    text-align: center;
+    line-height: 1.9;
+  }
+
+  #level-badge {
+    position: absolute;
+    top: 44px;
+    left: 0;
+    width: 480px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 520px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  #level-text {
+    font-size: 28px;
+    font-weight: 900;
+    color: #ffcc00;
+    text-shadow: 0 0 20px #ffcc00, 0 0 40px #ffcc00;
+    letter-spacing: 6px;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.3s;
+  }
+
+  .author-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: rgba(0,255,200,0.4);
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  #overlay h1 {
+    font-size: 42px;
+    font-weight: 900;
+    color: #00ffcc;
+    text-shadow: 0 0 20px #00ffcc, 0 0 40px #00ffcc;
+    letter-spacing: 6px;
+    margin-bottom: 4px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  #watermark {
+    position: absolute;
+    bottom: -26px;
+    right: 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: rgba(0,255,200,0.2);
+    letter-spacing: 3px;
+  }
+</style>
+</head>
+<body>
+
+<div id="gameWrapper">
+  <div id="hud">
+    <div class="hud-item">BALL: <span id="scoreEl">0</span></div>
+    <div class="hud-item">DARAJA: <span id="levelEl">1</span></div>
+    <div class="hud-item" id="lives-display">
+      <span>HAYOT:</span>
+      <span class="life-icon" id="life1">♥</span>
+      <span class="life-icon" id="life2">♥</span>
+      <span class="life-icon" id="life3">♥</span>
+    </div>
+  </div>
+  <canvas id="gameCanvas" width="480" height="520"></canvas>
+  <div id="level-badge"><div id="level-text"></div></div>
+
+  <div id="overlay">
+    <div class="author-tag">✦ MUZAFFAR TOMONIDAN ✦</div>
+    <h1>MUJA'S</h1>
+    <div class="subtitle">GALAKTIKA URUSHI</div>
+    <div class="score-display" id="finalScore" style="display:none">0</div>
+    <div class="score-label" id="scoreLabel" style="display:none">BALL</div>
+    <div class="high-score" id="highScoreEl" style="display:none"></div>
+    <button id="startBtn">BOSHLASH</button>
+    <div class="controls-hint">
+      SICHQONCHA — harakatlantirish<br>
+      CHAP TUGMA / SPACE — otish<br>
+      DUSHMANLARNI YO'Q QILING!
+    </div>
+  </div>
+  <div id="watermark">© MUJA · MUZAFFAR</div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+let state = 'menu'; // menu, playing, dead
+let score = 0, highScore = 0, lives = 3, level = 1;
+let player, bullets, enemies, particles, stars, explosions;
+let mouseX = W/2, shooting = false, shootCooldown = 0;
+let enemyDir = 1, enemyDropping = false, enemyBullets = [], enemyShootTimer = 0;
+let frameCount = 0;
+
+// Stars
+function initStars() {
+  stars = Array.from({length: 80}, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    s: Math.random() * 1.5 + 0.3,
+    speed: Math.random() * 0.6 + 0.2,
+    opacity: Math.random() * 0.6 + 0.2
+  }));
+}
+
+function initGame() {
+  score = 0; lives = 3; level = 1; frameCount = 0;
+  player = { x: W/2, y: H - 50, w: 36, h: 28 };
+  bullets = []; enemyBullets = []; particles = []; explosions = [];
+  shootCooldown = 0; enemyShootTimer = 0;
+  spawnEnemies();
+  updateHUD();
+}
+
+function spawnEnemies() {
+  enemies = [];
+  const rows = Math.min(3 + Math.floor(level/2), 5);
+  const cols = Math.min(6 + Math.floor(level/3), 10);
+  const startX = (W - cols * 44) / 2;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      enemies.push({
+        x: startX + c * 44 + 16, y: 60 + r * 38,
+        w: 28, h: 22, alive: true,
+        type: r === 0 ? 2 : r < 2 ? 1 : 0,
+        animFrame: 0
+      });
+    }
+  }
+  enemyDir = 1;
+}
+
+function updateHUD() {
+  document.getElementById('scoreEl').textContent = score;
+  document.getElementById('levelEl').textContent = level;
+  ['life1','life2','life3'].forEach((id, i) => {
+    document.getElementById(id).style.opacity = i < lives ? '1' : '0.15';
+  });
+}
+
+// Drawing functions
+function drawPlayer(x, y) {
+  ctx.save();
+  // Exhaust glow
+  ctx.shadowBlur = 16; ctx.shadowColor = '#00aaff';
+  ctx.fillStyle = '#004488';
+  ctx.fillRect(x - 4, y + 14, 8, 10);
+  ctx.fillStyle = '#0088ff';
+  ctx.fillRect(x - 3, y + 14, 6, 7);
+
+  // Body
+  ctx.shadowBlur = 10; ctx.shadowColor = '#00ffcc';
+  ctx.fillStyle = '#00ddaa';
+  // Main hull
+  ctx.beginPath();
+  ctx.moveTo(x, y - 14); ctx.lineTo(x + 14, y + 14);
+  ctx.lineTo(x + 6, y + 14); ctx.lineTo(x + 4, y + 8);
+  ctx.lineTo(x - 4, y + 8); ctx.lineTo(x - 6, y + 14);
+  ctx.lineTo(x - 14, y + 14); ctx.closePath();
+  ctx.fillStyle = '#00ccaa';
+  ctx.fill();
+  ctx.strokeStyle = '#00ffcc'; ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Cockpit
+  ctx.fillStyle = '#88ffee';
+  ctx.beginPath();
+  ctx.ellipse(x, y - 2, 4, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Wings
+  ctx.fillStyle = '#008866';
+  ctx.beginPath(); ctx.moveTo(x - 4, y + 4); ctx.lineTo(x - 18, y + 14); ctx.lineTo(x - 8, y + 14); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x + 4, y + 4); ctx.lineTo(x + 18, y + 14); ctx.lineTo(x + 8, y + 14); ctx.closePath(); ctx.fill();
+
+  ctx.restore();
+}
+
+function drawEnemy(e) {
+  if (!e.alive) return;
+  ctx.save();
+  const x = e.x, y = e.y;
+  const af = Math.floor(frameCount / 20) % 2;
+
+  if (e.type === 2) {
+    // Top enemy - angular
+    ctx.shadowBlur = 10; ctx.shadowColor = '#ff4466';
+    ctx.fillStyle = '#cc2244';
+    ctx.beginPath();
+    ctx.moveTo(x, y - 10);
+    ctx.lineTo(x + 12, y + af*2);
+    ctx.lineTo(x + 8, y + 10);
+    ctx.lineTo(x - 8, y + 10);
+    ctx.lineTo(x - 12, y + af*2);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ff6688'; ctx.lineWidth = 1; ctx.stroke();
+    // Eyes
+    ctx.fillStyle = '#ffaaaa';
+    ctx.fillRect(x - 5, y - 2, 3, 3);
+    ctx.fillRect(x + 2, y - 2, 3, 3);
+  } else if (e.type === 1) {
+    // Mid enemy
+    ctx.shadowBlur = 10; ctx.shadowColor = '#ff8800';
+    ctx.fillStyle = '#cc6600';
+    ctx.beginPath();
+    ctx.moveTo(x - 12, y - af*2);
+    ctx.lineTo(x + 12, y - af*2);
+    ctx.lineTo(x + 8, y + 10);
+    ctx.lineTo(x, y + 6);
+    ctx.lineTo(x - 8, y + 10);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffaa00'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#ffcc44';
+    ctx.fillRect(x - 4, y - 1, 3, 3);
+    ctx.fillRect(x + 1, y - 1, 3, 3);
+  } else {
+    // Bottom enemy - crab-like
+    ctx.shadowBlur = 10; ctx.shadowColor = '#aa44ff';
+    ctx.fillStyle = '#7722cc';
+    // body
+    ctx.beginPath();
+    ctx.ellipse(x, y, 11, 8, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = '#cc88ff'; ctx.lineWidth = 1; ctx.stroke();
+    // legs
+    ctx.strokeStyle = '#9944ee'; ctx.lineWidth = 1.5;
+    if (af === 0) {
+      ctx.beginPath(); ctx.moveTo(x - 11, y); ctx.lineTo(x - 16, y - 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 11, y); ctx.lineTo(x + 16, y - 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 8, y + 5); ctx.lineTo(x - 14, y + 9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 8, y + 5); ctx.lineTo(x + 14, y + 9); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(x - 11, y); ctx.lineTo(x - 16, y + 3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 11, y); ctx.lineTo(x + 16, y + 3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 8, y + 5); ctx.lineTo(x - 12, y + 11); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 8, y + 5); ctx.lineTo(x + 12, y + 11); ctx.stroke();
+    }
+    ctx.fillStyle = '#ff88ff';
+    ctx.fillRect(x - 4, y - 3, 3, 3);
+    ctx.fillRect(x + 1, y - 3, 3, 3);
+  }
+  ctx.restore();
+}
+
+function drawBullet(b, isEnemy) {
+  ctx.save();
+  if (isEnemy) {
+    ctx.shadowBlur = 12; ctx.shadowColor = '#ff4400';
+    ctx.fillStyle = '#ff6622';
+    ctx.beginPath(); ctx.ellipse(b.x, b.y, 3, 6, 0, 0, Math.PI*2); ctx.fill();
+  } else {
+    ctx.shadowBlur = 14; ctx.shadowColor = '#00ffcc';
+    ctx.fillStyle = '#00ffcc';
+    ctx.beginPath(); ctx.ellipse(b.x, b.y, 2, 7, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(b.x, b.y - 2, 1, 3, 0, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function spawnExplosion(x, y, color) {
+  for (let i = 0; i < 18; i++) {
+    const angle = (Math.PI * 2 / 18) * i + Math.random() * 0.3;
+    const speed = Math.random() * 3 + 1;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1, decay: Math.random() * 0.04 + 0.02,
+      size: Math.random() * 3 + 1,
+      color
+    });
+  }
+}
+
+function drawParticles() {
+  particles.forEach(p => {
+    ctx.save();
+    ctx.globalAlpha = p.life;
+    ctx.shadowBlur = 6; ctx.shadowColor = p.color;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+function rect(a, b) {
+  return a.x - a.w/2 < b.x + b.w/2 &&
+         a.x + a.w/2 > b.x - b.w/2 &&
+         a.y - a.h/2 < b.y + b.h/2 &&
+         a.y + a.h/2 > b.y - b.h/2;
+}
+
+function gameLoop() {
+  if (state !== 'playing') return;
+  // Guard: only one loop at a time (levelup restarts a fresh loop)
+  frameCount++;
+
+  // Background
+  ctx.fillStyle = '#000008';
+  ctx.fillRect(0, 0, W, H);
+
+  // Stars
+  stars.forEach(s => {
+    s.y += s.speed;
+    if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+    ctx.globalAlpha = s.opacity;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // Move player to mouse
+  player.x += (mouseX - player.x) * 0.18;
+  player.x = Math.max(20, Math.min(W - 20, player.x));
+
+  // Auto-shoot if holding button
+  if (shooting && shootCooldown <= 0) {
+    bullets.push({ x: player.x, y: player.y - 16, w: 4, h: 14 });
+    shootCooldown = Math.max(8, 18 - level);
+  }
+  if (shootCooldown > 0) shootCooldown--;
+
+  // Move bullets
+  bullets = bullets.filter(b => {
+    b.y -= 9;
+    return b.y > -10;
+  });
+
+  // Enemy movement
+  const alive = enemies.filter(e => e.alive);
+  if (alive.length === 0) { nextLevel(); return; }
+
+  const speed = 0.5 + level * 0.15 + (1 - alive.length / enemies.length) * 1.2;
+  let hitWall = false;
+  alive.forEach(e => { e.x += speed * enemyDir; });
+  alive.forEach(e => { if (e.x > W - 18 || e.x < 18) hitWall = true; });
+  if (hitWall) {
+    enemyDir *= -1;
+    alive.forEach(e => { e.y += 14; });
+  }
+
+  // Enemy shooting
+  enemyShootTimer--;
+  if (enemyShootTimer <= 0) {
+    const shooters = alive.filter(e => {
+      const below = alive.find(o => o !== e && o.x > e.x - 20 && o.x < e.x + 20 && o.y > e.y);
+      return !below;
+    });
+    if (shooters.length > 0) {
+      const s = shooters[Math.floor(Math.random() * shooters.length)];
+      enemyBullets.push({ x: s.x, y: s.y + 12, w: 6, h: 12 });
+    }
+    enemyShootTimer = Math.max(25, 80 - level * 8);
+  }
+
+  // Move enemy bullets
+  enemyBullets = enemyBullets.filter(b => {
+    b.y += 4 + level * 0.3;
+    return b.y < H + 10;
+  });
+
+  // Bullet-enemy collision
+  bullets.forEach(b => {
+    enemies.forEach(e => {
+      if (!e.alive) return;
+      if (Math.abs(b.x - e.x) < 16 && Math.abs(b.y - e.y) < 13) {
+        e.alive = false;
+        b.y = -999;
+        const colors = ['#ff4466','#ff8800','#cc88ff'];
+        spawnExplosion(e.x, e.y, colors[e.type]);
+        const pts = [30, 20, 10];
+        score += pts[e.type] * level;
+        updateHUD();
+      }
+    });
+  });
+
+  // Enemy bullet hits player
+  enemyBullets.forEach(b => {
+    if (Math.abs(b.x - player.x) < 18 && Math.abs(b.y - player.y) < 16) {
+      b.y = 9999;
+      loseLife();
+    }
+  });
+
+  // Enemy reaches player row
+  alive.forEach(e => {
+    if (e.y > H - 60) { gameOver(); }
+  });
+
+  // Draw everything
+  enemies.forEach(e => drawEnemy(e));
+  bullets.forEach(b => drawBullet(b, false));
+  enemyBullets.forEach(b => drawBullet(b, true));
+  drawPlayer(player.x, player.y);
+
+  // Particles
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+  });
+  particles = particles.filter(p => p.life > 0);
+  drawParticles();
+
+  // Cursor
+  ctx.save();
+  ctx.strokeStyle = '#00ffcc';
+  ctx.lineWidth = 1.5;
+  ctx.globalAlpha = 0.7;
+  ctx.shadowBlur = 8; ctx.shadowColor = '#00ffcc';
+  const mx = mouseX, my = player.y - 80;
+  ctx.beginPath(); ctx.moveTo(mx, my - 8); ctx.lineTo(mx, my + 8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(mx - 8, my); ctx.lineTo(mx + 8, my); ctx.stroke();
+  ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
+
+  // Muja signature on canvas
+  ctx.save();
+  ctx.globalAlpha = 0.18;
+  ctx.font = "bold 11px 'Orbitron', monospace";
+  ctx.fillStyle = '#00ffcc';
+  ctx.textAlign = 'left';
+  ctx.fillText('✦ MUJA · MUZAFFAR ✦', 8, H - 8);
+  ctx.restore();
+
+  requestAnimationFrame(gameLoop);
+}
+
+function loseLife() {
+  spawnExplosion(player.x, player.y, '#00ffcc');
+  lives--;
+  updateHUD();
+  if (lives <= 0) gameOver();
+}
+
+function nextLevel() {
+  state = 'levelup';
+  level++;
+  updateHUD();
+  const lt = document.getElementById('level-text');
+  lt.textContent = `DARAJA ${level}`;
+  lt.style.transition = 'all 0.3s';
+  lt.style.opacity = '1'; lt.style.transform = 'scale(1)';
+  setTimeout(() => {
+    lt.style.opacity = '0'; lt.style.transform = 'scale(1.5)';
+    setTimeout(() => {
+      lt.style.transform = 'scale(0.5)';
+      spawnEnemies();
+      bullets = []; enemyBullets = [];
+      state = 'playing';
+      gameLoop();
+    }, 600);
+  }, 1200);
+}
+
+function gameOver() {
+  state = 'menu';
+  if (score > highScore) highScore = score;
+  const ol = document.getElementById('overlay');
+  ol.style.display = 'flex';
+  ol.querySelector('.author-tag').textContent = '✦ MUZAFFAR TOMONIDAN ✦';
+  ol.querySelector('h1').textContent = lives <= 0 ? 'GAME OVER' : "MUJA'S";
+  ol.querySelector('.subtitle').textContent = lives <= 0 ? 'YUTQAZDINGIZ' : 'GALAKTIKA URUSHI';
+  document.getElementById('finalScore').style.display = 'block';
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('scoreLabel').style.display = 'block';
+  document.getElementById('highScoreEl').style.display = 'block';
+  document.getElementById('highScoreEl').textContent = `REKORD: ${highScore}`;
+  document.getElementById('startBtn').textContent = 'QAYTA BOSHLASH';
+}
+
+// Controls
+canvas.addEventListener('mousemove', e => {
+  const r = canvas.getBoundingClientRect();
+  mouseX = e.clientX - r.left;
+});
+
+canvas.addEventListener('mousedown', e => { if (e.button === 0) shooting = true; });
+canvas.addEventListener('mouseup', e => { if (e.button === 0) shooting = false; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); shooting = true; }
+});
+document.addEventListener('keyup', e => {
+  if (e.code === 'Space') shooting = false;
+});
+
+// Touch support
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect();
+  mouseX = e.touches[0].clientX - r.left;
+}, { passive: false });
+canvas.addEventListener('touchstart', e => { shooting = true; e.preventDefault(); }, { passive: false });
+canvas.addEventListener('touchend', () => { shooting = false; });
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  document.getElementById('overlay').style.display = 'none';
+  initGame();
+  state = 'playing';
+  gameLoop();
+});
+
+// Init stars and draw idle background
+initStars();
+(function idleLoop() {
+  if (state !== 'menu') return;
+  ctx.fillStyle = '#000008'; ctx.fillRect(0, 0, W, H);
+  stars.forEach(s => {
+    s.y += s.speed * 0.5;
+    if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+    ctx.globalAlpha = s.opacity * 0.6;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(idleLoop);
+})();
+</script>
+</body>
+</html>
