@@ -1,0 +1,13 @@
+{
+  "name": "muzaffar-orzular-va-stetoskop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "audio": "python3 tools/sfx_music.py && python3 tools/lipsync.py",
+    "render:scene01": "node tools/render.mjs scene01",
+    "preview:character": "node tools/render.mjs character"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

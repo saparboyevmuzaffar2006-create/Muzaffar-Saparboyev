@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Muzaffar film player</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{position:absolute;left:0;top:0}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+const params = new URLSearchParams(location.search);
+const W = +(params.get('w') || 1920), H = +(params.get('h') || 1080);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const overlay = document.createElement('canvas');
+overlay.width = W; overlay.height = H; document.body.appendChild(overlay);
+const ctx = overlay.getContext('2d');
+const mod = await import(`/src/${params.get('scene')}.js`);
+const film = await mod.create(renderer, { W, H });
+window.FILM = { duration: film.duration, fps: film.fps };
+window.renderAt = async (t) => {
+  film.update(t);
+  renderer.render(film.scene, film.camera);
+  ctx.clearRect(0, 0, W, H);
+  if (film.overlay) film.overlay(ctx, t, W, H);
+  return true;
+};
+window.READY = true;
+</script></body></html>

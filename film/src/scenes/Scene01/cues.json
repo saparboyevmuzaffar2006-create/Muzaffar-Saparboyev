@@ -1,0 +1,27 @@
+{
+  "scene": "Scene01",
+  "title": "Tong",
+  "duration": 35,
+  "dialogue": [
+    { "speaker": "muzaffar", "voice": "kamron", "file": "public/audio/muzaffar/scene01_muzaffar_01.mp3", "lipsync": "scene01_muzaffar_01", "start": 12.4, "text": "Yana besh daqiqa uxlasam…" },
+    { "speaker": "muzaffar", "voice": "kamron", "file": "public/audio/muzaffar/scene01_muzaffar_02.mp3", "lipsync": "scene01_muzaffar_02", "start": 25.45, "text": "Voy! Bugun dars bor-ku!" }
+  ],
+  "sfx": [
+    { "file": "public/audio/sfx/room_tone.wav", "start": 0, "gain": -34 },
+    { "file": "public/audio/sfx/birds.wav", "start": 0, "gain": -27, "pan": -0.5 },
+    { "file": "public/audio/sfx/snore.wav", "start": 1.2, "gain": -16 },
+    { "file": "public/audio/sfx/snore.wav", "start": 16.2, "gain": -18 },
+    { "file": "public/audio/sfx/alarm_ring_1.wav", "start": 6.0, "gain": -9, "pan": -0.45 },
+    { "file": "public/audio/sfx/click.wav", "start": 10.8, "gain": -10, "pan": -0.45 },
+    { "file": "public/audio/sfx/alarm_ring_2.wav", "start": 21.1, "gain": -5, "pan": -0.45 },
+    { "file": "public/audio/sfx/clock_fall.wav", "start": 24.9, "gain": -14, "pan": -0.45 },
+    { "file": "public/audio/sfx/whoosh.wav", "start": 25.75, "gain": -12 },
+    { "file": "public/audio/sfx/footsteps_run.wav", "start": 29.5, "gain": -10, "pan": 0.3 },
+    { "file": "public/audio/sfx/door.wav", "start": 31.25, "gain": -9, "pan": 0.6 },
+    { "file": "public/audio/sfx/clock_fall.wav", "start": 33.55, "gain": -8, "pan": -0.3 }
+  ],
+  "music": [
+    { "file": "public/audio/music/morning_theme.wav", "start": 0, "gain": -16, "fadeIn": 1.5, "fadeOutAt": 20.7, "fadeOut": 0.5 },
+    { "file": "public/audio/music/rush_theme.wav", "start": 26.0, "gain": -15, "fadeIn": 0.3, "fadeOutAt": 34.0, "fadeOut": 1.0 }
+  ]
+}
