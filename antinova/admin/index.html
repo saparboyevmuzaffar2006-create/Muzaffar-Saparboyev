@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANTINOVA Super Admin</title>
+<meta name="claude:search" content="Interactive prototype of a super admin dashboard for ANTINOVA, a medical education LMS, with an Uzbek interface. An administrator manages students, groups, courses, lessons, videos, a question bank, test results, two separate rankings, analytics, announcements and certificates. Navy sidebar, white panels, teal charts and gold highlights. Uses sample data.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy qismga o‘tish</a>
+<div class="shade" data-a="nav"></div>
+<nav id="side" aria-label="Asosiy menyu">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 6 35h7l7-17 7 17h7z" fill="#fff"/><circle cx="20" cy="30" r="4" fill="#D5B66A"/></svg><div><b>ANTINOVA</b><span>Super Admin</span></div></div>
+  <div id="menu"></div>
+</nav>
+<div id="app">
+  <header>
+    <button class="icon only-m" data-a="nav" aria-label="Menyuni ochish"><svg class="i"><use href="#i-menu"/></svg></button>
+    <div class="find"><svg class="i"><use href="#i-search"/></svg><input id="global" type="search" placeholder="Talaba, dars yoki bo‘lim qidirish" aria-label="Umumiy qidiruv" autocomplete="off"><div id="hits" hidden></div></div>
+    <button class="btn pri" data-a="student-new"><svg class="i"><use href="#i-plus"/></svg><span>Talaba qo‘shish</span></button>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer>Prototip. Talabalar, natijalar va savollar namunaviy, serverga ulanmagan. O‘zgarishlar faqat shu brauzerda saqlanadi.</footer>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tip" hidden></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
