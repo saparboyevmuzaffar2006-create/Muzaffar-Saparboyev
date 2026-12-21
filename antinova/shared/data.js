@@ -1,4 +1,4 @@
-/* Namunaviy ma'lumotlar. Haqiqiy tizimda bularning hammasi Supabase'dan keladi.
+/* Namunaviy ma'lumotlar. Haqiqiy tizimda bularning hammasi serverdan keladi.
    Tibbiy mazmun ataylab to'qilmagan: dars nomlari va savollar o'rnida bo'sh namuna turadi. */
 const DAY = 864e5, KEY = 'antinova-admin-v1';
 function seed() {
@@ -61,11 +61,12 @@ function seed() {
   const fin = db.students.filter(s => s.exam);
   if (fin[0]) db.certs.push({ id: 'c1', no: 'ANT-AP-0001', student: fin[0].id, at: now - 9 * DAY });
   db.log = [{ at: now - 3 * 36e5, t: 'AP-03 guruhiga 2 talaba biriktirildi' }, { at: now - 26 * 36e5, t: '21-dars videosi yuklandi' }, { at: now - 50 * 36e5, t: '“II bob darslari ochildi” e’loni chiqarildi' }];
+  db.demo = true; db.auth = {};
   return db;
 }
 function mkLogin(first, last, list) {
   const c = s => s.toLowerCase().replace(/[‘’ʻʼ'`]/g, '').replace(/[^a-z0-9]/g, '');
-  const base = (c(first) + '.' + c(last)).replace(/^\.|\.$/g, '') || 'talaba';
+  const base = (c(first) + '.' + c(last)).replace(/^\.|\.$/g, '') || 'talaba'; list = [{ login: 'admin' }, ...list];
   let l = base, n = 2; while (list.some(s => s.login === l)) l = base + n++; return l;
 }
 function mkPass() { // o'qishda adashtiradigan belgilar (0/O, 1/l) olib tashlangan
@@ -73,3 +74,24 @@ function mkPass() { // o'qishda adashtiradigan belgilar (0/O, 1/l) olib tashlang
   while (o.length < 10) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 256 - 256 % a.length) o.push(a[b % a.length]); }
   return o.join('');
 }
+
+/* Haqiqiy ish uchun toza baza: kurs tuzilmasi bor, talaba, natija va savol yo'q. */
+function blank() {
+  const d = seed(); for (const k of ['groups', 'students', 'attempts', 'questions', 'materials', 'news', 'certs', 'log']) d[k] = [];
+  d.lessons.forEach(l => l.video = null); d.demo = false; return d;
+}
+const loadDb = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const saveDb = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch { return false; } };
+const SES = 'antinova-sessiya', WATCH = 'antinova-korish-';
+const session = () => { try { return JSON.parse(localStorage.getItem(SES)); } catch { return null; } };
+const setSession = s => s ? localStorage.setItem(SES, JSON.stringify(s)) : localStorage.removeItem(SES);
+/* Parol ochiq saqlanmaydi. Lekin baza qurilmaning o'zida bo'lgani uchun bu server himoyasini almashtirmaydi. */
+const setPass = (id, p) => { const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); db.auth[id] = { salt, hash: hashPass(p, salt) }; };
+const checkPass = (id, p) => { const a = db.auth[id]; return !!a && hashPass(p, a.salt) === a.hash; };
+const goodPass = p => p.length >= 8 && /\p{L}/u.test(p) && /\d/.test(p);
+/* Video fayllar IndexedDB'da */
+const files = {
+  tx: (mode, fn) => new Promise((ok, no) => { const o = indexedDB.open('antinova-fayl', 1); o.onupgradeneeded = () => o.result.createObjectStore('f'); o.onerror = () => no(o.error); o.onsuccess = () => { const t = o.result.transaction('f', mode), r = fn(t.objectStore('f')); t.oncomplete = () => { o.result.close(); ok(r.result); }; t.onerror = t.onabort = () => { o.result.close(); no(t.error); }; }; }),
+  put: (k, f) => files.tx('readwrite', s => s.put(f, k)), get: k => files.tx('readonly', s => s.get(k)), clear: () => files.tx('readwrite', s => s.clear())
+};
+async function wipe() { await files.clear().catch(() => { }); Object.keys(localStorage).filter(k => k.startsWith('antinova-')).forEach(k => localStorage.removeItem(k)); }

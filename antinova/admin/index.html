@@ -2,10 +2,10 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ANTINOVA Super Admin</title>
-<meta name="claude:search" content="Interactive prototype of a super admin dashboard for ANTINOVA, a medical education LMS, with an Uzbek interface. An administrator manages students, groups, courses, lessons, videos, a question bank, test results, two separate rankings, analytics, announcements and certificates. Navy sidebar, white panels, teal charts and gold highlights. Uses sample data.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<meta name="theme-color" content="#102D38">
+<link rel="stylesheet" href="../shared/font.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,12 +22,14 @@
     <button class="btn pri" data-a="student-new"><svg class="i"><use href="#i-plus"/></svg><span>Talaba qo‘shish</span></button>
   </header>
   <main id="main" tabindex="-1"></main>
-  <footer>Prototip. Talabalar, natijalar va savollar namunaviy, serverga ulanmagan. O‘zgarishlar faqat shu brauzerda saqlanadi.</footer>
+  <footer>Ma’lumotlar faqat shu qurilmada saqlanadi, serverga ulanmagan.</footer>
 </div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="tip" hidden></div>
-<script src="data.js"></script>
+<script src="../vendor/hash.js"></script>
+<script src="../shared/data.js"></script>
+<script src="../shared/calc.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

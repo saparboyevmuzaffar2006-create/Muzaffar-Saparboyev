@@ -2,18 +2,12 @@
 /* ---------- Yordamchilar ---------- */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const norm = s => String(s ?? '').toLowerCase().replace(/[‘’ʻʼ`´]/g, "'").trim();
-const by = (list, id) => list.find(o => o.id === id);
-const avg = a => a.length ? a.reduce((p, c) => p + c, 0) / a.length : null;
 const pct = v => v == null ? '–' : Math.round(v) + '%';
-const p2 = n => String(n).padStart(2, '0');
-const date = t => { if (!t) return '–'; const d = new Date(t); return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`; };
 const iso = t => { const d = new Date(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
 const endOf = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 23, 59).getTime(); };
 const time = t => `${p2(new Date(t).getHours())}:${p2(new Date(t).getMinutes())}`;
 const ago = t => { if (!t) return 'Hali kirmagan'; const m = (Date.now() - t) / 6e4; return m < 1 ? 'Hozir' : m < 60 ? `${m | 0} daqiqa oldin` : m < 1440 ? `${m / 60 | 0} soat oldin` : `${m / 1440 | 0} kun oldin`; };
 const dur = s => `${s / 60 | 0}:${p2(Math.round(s) % 60)}`;
-const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const opt = (list, cur, first) => (first == null ? '' : `<option value="">${first}</option>`) + list.map(([v, t]) => `<option value="${h(v)}"${String(v) === String(cur) ? ' selected' : ''}>${h(t)}</option>`).join('');
 const btn = (a, t, icon, cls = '', id = '') => `<button type="button" class="btn ${cls}" data-a="${a}" data-id="${h(id)}">${icon ? ic(icon) : ''}${t}</button>`;
@@ -22,10 +16,11 @@ const tag = (t, c = '') => `<span class="tag ${c}">${h(t)}</span>`;
 const pbar = v => `<span class="pb"><i style="--p:${Math.round(v)}%"></i><b class="num">${Math.round(v)}%</b></span>`;
 
 /* ---------- Holat ---------- */
-let db; try { db = JSON.parse(localStorage.getItem(KEY)); } catch { }
-if (!db) db = seed();
-const V = {}, blobs = new Map(), picked = new Set(), TABLES = {};
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch { return false; } };
+let db = loadDb();
+if (!db || session()?.role !== 'admin') location.replace('../index.html');
+db ??= blank();
+const V = {}, picked = new Set(), TABLES = {};
+const save = saveDb;
 /* Har bir o'zgarish shu yerdan o'tadi: jurnalga yoziladi va bekor qilinishi mumkin. */
 function mut(msg, fn) {
   const prev = JSON.stringify(db); fn();
@@ -39,45 +34,6 @@ let tt; function toast(t, undo) {
 }
 async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Nusxa olindi'); } catch { toast('Nusxa olinmadi. Matnni belgilab, qo‘lda nusxalang'); } }
 const tsv = rows => rows.map(r => r.map(c => String(c ?? '').replace(/[\t\r\n]+/g, ' ').replace(/^([=+\-@])/, "'$1")).join('\t')).join('\n');
-
-/* ---------- Hisob-kitob ---------- */
-const name = s => s ? `${s.last} ${s.first}` : 'O‘chirilgan talaba';
-const ini = s => (s.first[0] || '') + (s.last[0] || '');
-const L = () => db.chapters.flatMap(c => db.lessons.filter(l => l.chapter === c.id));
-const lname = id => by(db.lessons, id)?.name || 'O‘chirilgan dars';
-const chName = id => by(db.chapters, id)?.name || '–';
-const gname = id => by(db.groups, id)?.name || 'Guruhsiz';
-const doneN = s => db.lessons.filter(l => s.comps[l.id]).length;
-const prog = s => db.lessons.length ? doneN(s) / db.lessons.length * 100 : 0;
-const vprog = s => db.lessons.length ? Math.min(100, (doneN(s) * 100 + s.cur) / db.lessons.length) : 0;
-function stOf(s) { if (s.blocked) return 'blok'; if (s.expires < Date.now()) return 'tugagan'; if (!s.seen) return 'yangi'; return Date.now() - s.seen > db.set.inactive * DAY ? 'nofaol' : 'faol'; }
-const ST = { faol: ['Faol', 'ok'], nofaol: ['Nofaol', 'warn'], yangi: ['Hali kirmagan', ''], tugagan: ['Muddati tugagan', 'warn'], blok: ['Bloklangan', 'bad'] };
-const firsts = sid => db.attempts.filter(a => a.student === sid && a.no === 1);
-const score = a => a.ok / a.total * 100;
-const tavg = s => avg(firsts(s.id).map(score));
-const since = p => p === 'hafta' ? Date.now() - 7 * DAY : p === 'oy' ? Date.now() - 30 * DAY : 0;
-function testRank(p, g) {
-  const from = since(p), goal = p === 'hafta' ? 2 : p === 'oy' ? 8 : db.lessons.length || 1, w = db.set.wTest, sum = w.avg + w.count + w.exam || 1;
-  return db.students.filter(s => !s.blocked && (!g || s.group === g)).map(s => {
-    const f = firsts(s.id).filter(a => a.at >= from), a = avg(f.map(score)) || 0;
-    return { s, n: f.length, a, re: db.attempts.filter(x => x.student === s.id && x.no > 1 && x.at >= from).length, v: (a * w.avg + Math.min(1, f.length / goal) * 100 * w.count + (s.exam || 0) * w.exam) / sum };
-  }).filter(r => r.n).sort((a, b) => b.v - a.v);
-}
-function actRank(p, g) {
-  const from = since(p), w = db.set.wAct;
-  return db.students.filter(s => !s.blocked && (!g || s.group === g)).map(s => {
-    const c = db.lessons.map(l => [l.id, s.comps[l.id]]).filter(e => e[1]).sort((a, b) => a[1] - b[1]);
-    const mine = db.attempts.filter(a => a.student === s.id), pass = new Set(mine.filter(a => score(a) >= db.set.pass).map(a => a.lesson));
-    let vid = 0, les = 0, onT = 0; const days = new Set();
-    c.forEach(([id, t], i) => { if (t < from) return; vid++; if (pass.has(id)) les++; if (t - (i ? c[i - 1][1] : s.created) <= 7 * DAY) onT++; days.add(date(t)); });
-    mine.forEach(a => a.at >= from && days.add(date(a.at)));
-    return { s, vid, les, onT, d: days.size, v: vid * w.video + les * w.lesson + days.size * w.days + onT * w.time };
-  }).filter(r => r.v).sort((a, b) => b.v - a.v);
-}
-const lessonStat = (list = db.students) => L().map(l => {
-  const on = list.filter(s => s.course), ids = new Set(on.map(s => s.id));
-  return { l, done: on.filter(s => s.comps[l.id]).length, of: on.length, a: avg(db.attempts.filter(a => a.lesson === l.id && a.no === 1 && ids.has(a.student)).map(score)) };
-});
 
 /* ---------- Umumiy qismlar ---------- */
 const head = (t, p, btns = '') => `<div class="head"><div><h1 tabindex="-1">${t}</h1>${p ? `<p>${p}</p>` : ''}</div><div class="row">${btns}</div></div>`;
@@ -105,7 +61,7 @@ const who = s => s ? `<button type="button" class="link" data-a="student" data-i
 /* ---------- Bo'limlar ---------- */
 const P = {};
 P.bosh = () => {
-  const S = db.students, st = S.map(stOf), cnt = k => st.filter(x => x === k).length, idle = st.length - cnt('faol'), total = db.lessons.length;
+  const S = db.students, st = S.map(stOf), cnt = k => st.filter(x => x === k).length, idle = st.length - cnt('faol'), total = main().length;
   const fin = S.filter(s => total && doneN(s) === total).length, zero = S.filter(s => !doneN(s)).length, mid = S.length - fin - zero;
   const ls = lessonStat(), drops = ls.map((x, i) => i ? ls[i - 1].done - x.done : 0), md = Math.max(0, ...drops), hot = md ? drops.indexOf(md) : -1;
   const top = F('bosh', 'top', 'test') === 'test' ? testRank('oy').map(r => [r.s, r.v.toFixed(1)]) : actRank('oy').map(r => [r.s, r.v]);
@@ -132,7 +88,7 @@ P.bosh = () => {
   ${panel('Navbatdagi ishlar', `<div class="list">${[[pend, 'sertifikat tasdiq kutmoqda', 'sertifikatlar', {}], [db.lessons.filter(l => !l.video).length, 'darsga video yuklanmagan', 'video', { v: 'yoq' }], [db.lessons.filter(l => !db.questions.some(q => q.lesson === l.id)).length, 'darsda test savoli yo‘q', 'darslar', {}], [cnt('tugagan'), 'talabaning muddati tugagan', 'talabalar', { st: 'tugagan' }]].filter(x => x[0]).map(x => `<div><b class="num" style="font-size:22px;width:36px">${x[0]}</b><span>${x[1]}</span><button type="button" class="link end" data-a="go" data-to="${x[2]}" data-v='${JSON.stringify(x[3])}'>Ochish</button></div>`).join('') || empty('Hozircha bajariladigan ish yo‘q.')}</div>`, 'c4')}</div>`;
 };
 P.talabalar = () => {
-  const r = 'talabalar', q = norm(F(r, 'q')), g = F(r, 'g'), st = F(r, 'st'), pr = F(r, 'pr'), n = db.lessons.length;
+  const r = 'talabalar', q = norm(F(r, 'q')), g = F(r, 'g'), st = F(r, 'st'), pr = F(r, 'pr'), n = main().length;
   const rows = db.students.filter(s => (!q || norm(name(s) + ' ' + s.first + ' ' + s.last + ' ' + s.login).includes(q)) && (!g || (g === '-' ? !by(db.groups, s.group) : s.group === g)) && (!st || (st === 'jim' ? stOf(s) !== 'faol' : stOf(s) === st)) && (!pr || (pr === 'tugatgan' ? doneN(s) === n : pr === 'boshlamagan' ? !doneN(s) : doneN(s) && doneN(s) < n)));
   [...picked].forEach(id => by(db.students, id) || picked.delete(id));
   return head('Talabalar', 'Ochiq ro‘yxatdan o‘tish yo‘q. Hisobni faqat administrator yaratadi.', btn('import-students', 'Exceldan import', 'up') + btn('copy-table', 'Jadvaldan nusxa', 'copy')) +
@@ -178,7 +134,7 @@ P.video = () => {
     { t: 'Fayl', v: x => x.l.video?.file || 'Yuklanmagan', h: x => x.l.video ? h(x.l.video.file) : tag('Yuklanmagan', 'bad') },
     { t: 'Davomiyligi', v: x => x.l.video ? dur(x.l.video.sec) : '–', s: x => x.l.video?.sec }, { t: 'Hajmi', v: x => x.l.video ? x.l.video.mb + ' MB' : '–', s: x => x.l.video?.mb },
     { t: 'Tugatganlar', v: x => `${x.done} / ${x.of}`, s: x => x.done, h: x => pbar(x.of ? x.done / x.of * 100 : 0) },
-    { t: '', act: 1, h: x => (blobs.has(x.l.id) ? ico('video-play', 'Ko‘rish', 'play', x.l.id) : '') + ico('unwatched', 'Tugatmaganlar ro‘yxati', 'users', x.l.id) + ico('video-up', x.l.video ? 'Videoni almashtirish' : 'Video yuklash', 'up', x.l.id) + ico('video-del', 'Videoni o‘chirish', 'del', x.l.id, !x.l.video) }
+    { t: '', act: 1, h: x => (x.l.video?.own ? ico('video-play', 'Ko‘rish', 'play', x.l.id) : '') + ico('unwatched', 'Tugatmaganlar ro‘yxati', 'users', x.l.id) + ico('video-up', x.l.video ? 'Videoni almashtirish' : 'Video yuklash', 'up', x.l.id) + ico('video-del', 'Videoni o‘chirish', 'del', x.l.id, !x.l.video) }
   ], rows, { size: 25 });
 };
 P.materiallar = () => {
@@ -223,7 +179,6 @@ P.analitika = () => {
   <div class="grid">${panel('Eng faol talabalar', `<div class="list">${act.map(x => `<div>${who(x.s)}<b class="end num">${x.v} ball</b></div>`).join('') || empty('Bu oyda faollik yo‘q.')}</div>`, 'c4', '', 'Oxirgi 30 kun')}${panel('Kam o‘qiyotganlar', li(low, s => pct(prog(s))), 'c4', '', 'Kurs progressi eng past')}${panel('Uzoq kirmaganlar', li(away, s => ago(s.seen)), 'c4', '', `${db.set.inactive} kundan ortiq`)}</div>`;
 };
 P.elonlar = () => head('E’lonlar', 'Chiqarilgan e’lon talabaning bosh sahifasida ko‘rinadi.', btn('news', 'E’lon yaratish', 'plus', 'pri')) + ([...db.news].sort((a, b) => b.pin - a.pin || b.at - a.at).map(n => `<section class="panel"><div class="top"><div><h2>${h(n.title)}</h2><p>${date(n.at)} · ${n.to ? h(gname(n.to)) + ' guruhi' : 'Barcha talabalar'}</p></div><div class="row">${n.pin ? tag('Yuqoriga qadalgan', 'warn') : ''}${n.status === 'elon' ? tag('Chiqarilgan', 'ok') : tag('Qoralama')}</div></div><p style="max-width:70ch">${h(n.text)}</p><div class="row" style="margin-top:12px">${n.status === 'elon' ? btn('news-hide', 'Qoralamaga qaytarish', '', '', n.id) : btn('news-pub', 'Chiqarish', '', 'pri', n.id)}${ico('news-pin', n.pin ? 'Qadashni bekor qilish' : 'Yuqoriga qadash', 'pin', n.id)}${ico('news', 'Tahrirlash', 'edit', n.id)}${ico('news-del', 'O‘chirish', 'del', n.id)}</div></section>`).join('') || `<div class="panel">${empty('Hali e’lon yo‘q.')}</div>`);
-const eligible = () => db.students.filter(s => db.lessons.length && doneN(s) === db.lessons.length && (tavg(s) || 0) >= db.set.pass && !db.certs.some(c => c.student === s.id));
 P.sertifikatlar = () => { const e = eligible(); return head('Sertifikatlar', `Shart: barcha darslar tugagan va o‘rtacha test natijasi kamida ${db.set.pass}%. ${db.set.certAuto ? 'Avtomatik berish yoqilgan.' : 'Har birini administrator tasdiqlaydi.'}`) +
   panel('Tasdiq kutayotganlar', `<div class="list">${e.map(s => `<div><span class="av">${h(ini(s))}</span><span>${who(s)}<br><span class="mut sm">Test ${pct(tavg(s))}, imtihon ${s.exam ? pct(s.exam) : 'yo‘q'}</span></span><span class="end">${btn('cert-ok', 'Tasdiqlash', '', 'pri', s.id)}</span></div>`).join('') || empty('Hozir kutayotgan talaba yo‘q.')}</div>`, '', e.length > 1 ? btn('cert-all', 'Hammasini tasdiqlash') : '') +
   `<h2 style="margin:24px 0 12px">Berilgan sertifikatlar</h2>` + table('sertifikatlar', [{ t: 'Raqam', v: c => c.no }, { t: 'Talaba', v: c => name(by(db.students, c.student)), h: c => who(by(db.students, c.student)) }, { t: 'Berilgan sana', v: c => date(c.at), s: c => c.at }, { t: '', act: 1, h: c => ico('cert-view', 'Ko‘rish', 'eye', c.id) + ico('cert-del', 'Bekor qilish', 'del', c.id) }], db.certs, { none: 'Hali sertifikat berilmagan.' }); };
@@ -231,7 +186,7 @@ P.sozlamalar = () => { const s = db.set, num = (k, t, a, b, u) => `<label class=
   ${panel('Test qoidalari', `<div class="two">${num('count', 'Savollar soni', 1, 100, 'bitta testda')}${num('minutes', 'Davomiyligi', 1, 180, 'daqiqa')}${num('pass', 'O‘tish balli', 1, 100, 'foiz')}${num('tries', 'Urinishlar soni', 1, 10, 'bitta talaba uchun')}</div><label class="f" style="margin-top:14px">To‘g‘ri javoblarni ko‘rsatish<select id="s-show" name="show">${opt([['topshirgach', 'Test topshirilgach'], ['otgach', 'Testdan o‘tgach'], ['hech', 'Ko‘rsatilmasin']], s.show)}</select></label><label class="ck"><input type="checkbox" id="s-shuffle" name="shuffle"${s.shuffle ? ' checked' : ''}>Savollar tartibini aralashtirish</label>`, 'c6')}
   ${panel('O‘qish va sertifikat', `<p class="note">Videoni majburiy ko‘rish chegarasi 90%. Bu qat’iy qoida, shu sabab o‘zgartirib bo‘lmaydi.</p><div style="margin-top:14px">${num('inactive', 'Nofaol hisoblash muddati', 1, 90, 'kun kirmasa, talaba nofaol bo‘ladi')}</div><label class="ck" style="margin-top:8px"><input type="checkbox" id="s-certAuto" name="certAuto"${s.certAuto ? ' checked' : ''}>Sertifikatni shart bajarilganda avtomatik berish</label><div class="row" style="margin-top:14px"><button class="btn pri">Sozlamalarni saqlash</button></div>`, 'c6')}</form>
   ${panel('O‘zgarishlar jurnali', `<div class="list">${db.log.slice(0, F('sozlamalar', 'more', 10)).map(l => `<div><span>${h(l.t)}</span><span class="end mut sm">${date(l.at)} ${time(l.at)}</span></div>`).join('')}</div>${db.log.length > F('sozlamalar', 'more', 10) ? btn('more', 'Yana ko‘rsatish') : ''}`, '', '', 'Administrator bajargan amallar')}
-  ${panel('Namunaviy ma’lumotlar', `<p class="mut" style="margin-bottom:12px">Prototipdagi barcha o‘zgarishlarni o‘chirib, boshlang‘ich namunaga qaytaradi.</p>${btn('reset', 'Boshlang‘ich holatga qaytarish', '', 'red')}`)}`; };
+  ${panel('Hisob va ma’lumotlar', `<p class="mut" style="margin-bottom:12px">Ma’lumotlar faqat shu qurilmada turadi. Ilova o‘chirilsa, ular ham o‘chadi.</p><div class="row">${btn('admin-pass', 'Parolni almashtirish', 'key')}${btn('out', 'Hisobdan chiqish')}${btn('reset', 'Hammasini o‘chirish', '', 'red')}</div>`)}`; };
 
 /* ---------- Menyu va chizish ---------- */
 const MENU = [['bosh', 'Bosh sahifa', 'home'], ['talabalar', 'Talabalar', 'users'], ['guruhlar', 'Guruhlar', 'group'], ['kurslar', 'Kurslar', 'book'], ['boblar', 'Boblar', 'layers'], ['darslar', 'Darslar', 'list'], ['video', 'Video boshqaruvi', 'play'], ['materiallar', 'PDF va slaydlar', 'file'], ['savollar', 'Test bazasi', 'help'], ['natijalar', 'Test natijalari', 'check'], ['test-reyting', 'Test reytingi', 'cup'], ['faollik-reyting', 'Faollik reytingi', 'pulse'], ['analitika', 'Analitika', 'chart'], ['elonlar', 'E’lonlar', 'horn'], ['sertifikatlar', 'Sertifikatlar', 'award'], ['sozlamalar', 'Sozlamalar', 'gear']];
@@ -269,7 +224,7 @@ const ask = (t, body, yes, fn) => open(t, `<p>${body}</p>`, { yes, red: 1, ok: (
 const fld = (k, t, v = '', o = '', hint = '') => `<label class="f">${t}<input id="d-${k}" name="${k}" value="${h(v)}" ${o}>${hint ? `<small>${hint}</small>` : ''}</label>`;
 const slc = (k, t, list, v, first) => `<label class="f">${t}<select id="d-${k}" name="${k}">${opt(list, v, first)}</select></label>`;
 const cred = (list, t) => open(t, `<p class="note">Parol faqat hozir ko‘rinadi. Keyin uni ko‘rib bo‘lmaydi, faqat yangisini o‘rnatish mumkin. Talaba birinchi kirishda parolni almashtiradi.</p><div class="cred" id="cred">${list.map(x => h(`Talaba: ${x.n}\nLogin: ${x.l}\nParol: ${x.p}`)).join('\n\n')}</div>`, { foot: `<div class="df">${btn('copy-cred', 'Nusxa olish', 'copy')}${btn('close', 'Tayyor', '', 'pri')}</div>` });
-const freeLogin = (l, id) => !db.students.some(s => s.login === l && s.id !== id);
+const freeLogin = (l, id) => l !== db.admin.login && !db.students.some(s => s.login === l && s.id !== id);
 function studentForm(id) {
   const s = by(db.students, id), e = s?.expires || Date.now() + 180 * DAY; let touched = !!s;
   open(s ? 'Talabani tahrirlash' : 'Yangi talaba', `<div class="two">${fld('first', 'Ism', s?.first, 'autocomplete="off"')}${fld('last', 'Familiya', s?.last, 'autocomplete="off"')}</div>
@@ -282,7 +237,7 @@ function studentForm(id) {
     if (!freeLogin(d.login, id)) return fail('Bu login band. “Yaratish” tugmasi bo‘sh login topadi.'); if (!d.exp) return fail('Kirish muddatini tanlang.');
     const o = { first: d.first, last: d.last, login: d.login, group: d.group, course: !!d.course, expires: endOf(d.exp) }; close();
     if (s) mut(`${name(o)} ma’lumotlari yangilandi`, () => Object.assign(by(db.students, id), o));
-    else { mut(`${name(o)} qo‘shildi`, () => db.students.push({ id: uid('t'), ...o, blocked: false, seen: null, fresh: true, created: Date.now(), comps: {}, cur: 0, exam: null })); cred([{ n: name(o), l: d.login, p: d.pass }], 'Hisob yaratildi'); }
+    else { mut(`${name(o)} qo‘shildi`, () => { const t = uid('t'); setPass(t, d.pass); db.students.push({ id: t, ...o, blocked: false, seen: null, fresh: true, created: Date.now(), comps: {}, cur: 0, exam: null }); }); cred([{ n: name(o), l: d.login, p: d.pass }], 'Hisob yaratildi'); }
   } });
   const mk = () => $('#d-login').value = mkLogin($('#d-first').value, $('#d-last').value, db.students.filter(x => x.id !== id));
   $('#mk').onclick = mk; $('#d-login').oninput = () => touched = true; for (const k of ['first', 'last']) $('#d-' + k).oninput = () => touched || mk();
@@ -294,7 +249,7 @@ function profile(id) {
   open(h(name(s)), `<div class="row">${tag(...ST[stOf(s)])}${s.fresh ? tag('Parol hali almashtirilmagan', 'warn') : ''}</div>
   <dl class="kv">${[['Login', s.login], ['Guruh', gname(s.group)], ['Kursga kirish', s.course ? 'Ochiq' : 'Yopiq'], ['Kirish muddati', date(s.expires)], ['Oxirgi faollik', ago(s.seen)], ['Qo‘shilgan sana', date(s.created)], ['Test reytingi', pos(testRank('jami'))], ['Faollik reytingi', pos(actRank('jami'))]].map(([a, b]) => `<div><dt>${a}</dt><dd>${h(b)}</dd></div>`).join('')}</dl>
   <div class="row">${btn('student-edit', 'Tahrirlash', 'edit', '', id)}${btn('student-pass', 'Parolni tiklash', 'key', '', id)}${btn('student-block', s.blocked ? 'Blokdan chiqarish' : 'Bloklash', s.blocked ? 'unlock' : 'lock', '', id)}${btn('student-del', 'O‘chirish', 'del', 'red', id)}</div>
-  <div><h3>Boblar bo‘yicha video progress</h3>${db.chapters.map(c => { const l = db.lessons.filter(x => x.chapter === c.id); return l.length ? hb(h(c.name), l.filter(x => s.comps[x.id]).length / l.length * 100) : ''; }).join('')}<p class="mut sm">Jami ${doneN(s)} / ${db.lessons.length} dars. O‘rtacha video progress ${pct(vprog(s))}.</p></div>
+  <div><h3>Boblar bo‘yicha video progress</h3>${db.chapters.map(c => { const l = db.lessons.filter(x => x.chapter === c.id); return l.length ? hb(h(c.name), l.filter(x => s.comps[x.id]).length / l.length * 100) : ''; }).join('')}<p class="mut sm">Jami ${doneN(s)} / ${main().length} dars. O‘rtacha video progress ${pct(vprog(s))}.</p></div>
   <div><h3>So‘nggi testlar, o‘rtacha ${pct(tavg(s))}</h3><div class="list">${at.slice(0, 6).map(a => `<div><span>${h(lname(a.lesson))}<br><span class="mut sm">${a.no}-urinish, ${date(a.at)}</span></span><span class="end">${tag(pct(score(a)), score(a) >= db.set.pass ? 'ok' : 'bad')}</span></div>`).join('') || '<p class="mut">Hali test topshirmagan.</p>'}</div></div>`, { cls: 'side' });
 }
 function questionForm(id) {
@@ -323,11 +278,11 @@ async function shrink(file) { const b = await createImageBitmap(file), k = Math.
 
 /* ---------- Excel import ----------
    Fayl brauzerning o'zida o'qiladi. Ishlab chiqarishda import serverda ham qayta tekshirilishi shart. */
-const loadXlsx = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+const loadXlsx = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../vendor/xlsx.mini.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
 function importer(title, colsT, sample, parse, commit) {
   let good = [];
   open(title, `<ol style="margin:0;padding-left:20px"><li>Ustun nomlarini nusxalab, Excelga qo‘ying.</li><li>Jadvalni to‘ldiring.</li><li>Faylni tanlang yoki kataklarni shu yerga qo‘ying.</li></ol><div class="cred" style="font-size:13px">${colsT.join(' | ')}</div><div><button type="button" class="btn" id="hc">${ic('copy')}Ustun nomlari va namuna qator</button></div>
-  <label class="f">Excel fayl (.xlsx, .xls, .csv)<input type="file" id="xf" accept=".xlsx,.xls,.csv"></label><label class="f">Yoki Exceldan qo‘yish<textarea id="xp" placeholder="Kataklarni ustun nomlari bilan birga qo‘ying"></textarea></label><div id="xr" aria-live="polite"></div>`, { cls: 'wide', yes: 'Import qilish', ok: () => good.length ? commit(good) : fail('Import uchun to‘g‘ri qator yo‘q.') });
+  <label class="f">Excel fayl (.xlsx, .csv)<input type="file" id="xf" accept=".xlsx,.csv"></label><label class="f">Yoki Exceldan qo‘yish<textarea id="xp" placeholder="Kataklarni ustun nomlari bilan birga qo‘ying"></textarea></label><div id="xr" aria-live="polite"></div>`, { cls: 'wide', yes: 'Import qilish', ok: () => good.length ? commit(good) : fail('Import uchun to‘g‘ri qator yo‘q.') });
   $('#hc').onclick = () => copy(tsv([colsT, sample]));
   const show = rows => {
     rows = rows.filter(r => r.some(c => String(c ?? '').trim())); const hd = (rows.shift() || []).map(norm), at = colsT.map(c => hd.indexOf(norm(c))); good = []; const bad = [];
@@ -339,7 +294,6 @@ function importer(title, colsT, sample, parse, commit) {
   $('#xf').onchange = async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 5e6) return fail('Fayl 5 MB dan kichik bo‘lsin.'); try { await loadXlsx(); const b = XLSX.read(await f.arrayBuffer()); show(XLSX.utils.sheet_to_json(b.Sheets[b.SheetNames[0]], { header: 1, raw: false, defval: '' })); } catch { fail('Faylni o‘qib bo‘lmadi. Kataklarni nusxalab, pastdagi maydonga qo‘ying.'); } };
 }
 const order = (list, id, d, same) => { const peers = list.filter(same), i = peers.findIndex(x => x.id === id), b = peers[i + d]; if (!b) return; const x = list.findIndex(o => o.id === id), y = list.indexOf(b);[list[x], list[y]] = [list[y], list[x]]; };
-const issue = s => { const n = Math.max(0, ...db.certs.map(c => +c.no.slice(-4))) + 1; db.certs.push({ id: uid('c'), no: 'ANT-AP-' + String(n).padStart(4, '0'), student: s.id, at: Date.now() }); };
 const mb = f => Math.max(.1, Math.round(f.size / 1e5) / 10);
 function weights(key, title, rows, sub) { open(title, `<p class="mut">${sub}</p><div class="two">${rows.map(([k, t]) => fld(k, t, db.set[key][k], 'type="number" min="0" max="100"')).join('')}</div>`, { ok: d => { const v = Object.fromEntries(rows.map(([k]) => [k, +d[k]])); if (Object.values(v).some(x => !(x >= 0 && x <= 100))) return fail('Qiymatlar 0 dan 100 gacha bo‘lsin.'); if (!Object.values(v).some(Boolean)) return fail('Kamida bitta ko‘rsatkich 0 dan katta bo‘lsin.'); close(); mut(title + ' yangilandi', () => db.set[key] = v); } }); }
 
@@ -353,8 +307,8 @@ const A = {
   'copy-report': () => { const g = F('analitika', 'g'), ch = F('analitika', 'ch'); copy(tsv([['Dars', 'Bob', 'Tugatgan', 'Jami talaba', 'O‘rtacha test'], ...lessonStat(db.students.filter(s => !g || s.group === g)).filter(x => !ch || x.l.chapter === ch).map(x => [x.l.name, chName(x.l.chapter), x.done, x.of, pct(x.a)])])); },
   student: profile, 'student-new': () => studentForm(), 'student-edit': studentForm,
   'student-block': id => { const s = by(db.students, id); if (dlg.open) close(); mut(`${name(s)} ${s.blocked ? 'blokdan chiqarildi' : 'bloklandi'}`, () => { const x = by(db.students, id); x.blocked = !x.blocked; }); },
-  'student-pass': id => { const s = by(db.students, id); ask('Parolni tiklash', `${h(name(s))} uchun yangi vaqtinchalik parol yaratiladi. Eski parol ishlamay qoladi.`, 'Yangi parol yaratish', () => { mut(`${name(s)} paroli tiklandi`, () => by(db.students, id).fresh = true); $('#toast').innerHTML = ''; cred([{ n: name(s), l: s.login, p: mkPass() }], 'Yangi parol'); }); },
-  'student-del': id => { const s = by(db.students, id); ask('Talabani o‘chirish', `<b>${h(name(s))}</b> va uning ${doneN(s)} ta dars natijasi ro‘yxatdan olinadi. Vaqtincha to‘xtatish kerak bo‘lsa, bloklash yetarli.`, 'O‘chirish', () => mut(`${name(s)} o‘chirildi`, () => { db.students = db.students.filter(x => x.id !== id); db.attempts = db.attempts.filter(a => a.student !== id); db.certs = db.certs.filter(c => c.student !== id); })); },
+  'student-pass': id => { const s = by(db.students, id); ask('Parolni tiklash', `${h(name(s))} uchun yangi vaqtinchalik parol yaratiladi. Eski parol ishlamay qoladi.`, 'Yangi parol yaratish', () => { const p = mkPass(); mut(`${name(s)} paroli tiklandi`, () => { by(db.students, id).fresh = true; setPass(id, p); }); $('#toast').innerHTML = ''; cred([{ n: name(s), l: s.login, p }], 'Yangi parol'); }); },
+  'student-del': id => { const s = by(db.students, id); ask('Talabani o‘chirish', `<b>${h(name(s))}</b> va uning ${doneN(s)} ta dars natijasi ro‘yxatdan olinadi. Vaqtincha to‘xtatish kerak bo‘lsa, bloklash yetarli.`, 'O‘chirish', () => mut(`${name(s)} o‘chirildi`, () => { db.students = db.students.filter(x => x.id !== id); db.attempts = db.attempts.filter(a => a.student !== id); db.certs = db.certs.filter(c => c.student !== id); delete db.auth[id]; })); },
   'bulk-none': () => { picked.clear(); render(); }, 'bulk-block': () => { const n = picked.size, ids = [...picked]; ask('Talabalarni bloklash', `Tanlangan ${n} talaba tizimga kira olmaydi.`, 'Bloklash', () => { picked.clear(); mut(`${n} talaba bloklandi`, () => ids.forEach(i => by(db.students, i).blocked = true)); }); },
   'bulk-group': () => open('Guruhga biriktirish', slc('group', 'Guruh', groupsO(), '', 'Guruhsiz'), { ok: d => { const ids = [...picked]; picked.clear(); close(); mut(`${ids.length} talaba biriktirildi: ${gname(d.group)}`, () => ids.forEach(i => by(db.students, i).group = d.group)); } }),
   'bulk-date': () => open('Kirish muddati', fld('exp', 'Kirish shu sanagacha ochiq', iso(Date.now() + 180 * DAY), 'type="date"'), { ok: d => { if (!d.exp) return fail('Sanani tanlang.'); const ids = [...picked]; picked.clear(); close(); mut(`${ids.length} talabaning muddati ${date(endOf(d.exp))} qilindi`, () => ids.forEach(i => by(db.students, i).expires = endOf(d.exp))); } }),
@@ -363,7 +317,7 @@ const A = {
     if (!/^[a-z0-9._-]{3,40}$/.test(login)) return 'login noto‘g‘ri'; if (all.some(s => s.login === login)) return `“${login}” logini band`; let e = Date.now() + 180 * DAY;
     if (m) { const p = m.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/), q = m.match(/^\d{4}-\d\d-\d\d$/); if (!p && !q) return 'muddat KK.OO.YYYY ko‘rinishida bo‘lsin'; e = endOf(q ? m : `${p[3]}-${p[2]}-${p[1]}`); if (p && new Date(e).getDate() !== +p[1]) return 'bunday sana yo‘q'; }
     return { id: uid('t'), first, last, login, group: gr?.id || '', course: true, expires: e, blocked: false, seen: null, fresh: true, created: Date.now(), comps: {}, cur: 0, exam: null };
-  }, list => { close(); mut(`${list.length} talaba import qilindi`, () => db.students.push(...list)); cred(list.map(s => ({ n: name(s), l: s.login, p: mkPass() })), 'Yaratilgan hisoblar'); }),
+  }, list => { close(); const ps = list.map(mkPass); mut(`${list.length} talaba import qilindi`, () => { db.students.push(...list); list.forEach((s, i) => setPass(s.id, ps[i])); }); cred(list.map((s, i) => ({ n: name(s), l: s.login, p: ps[i] })), 'Yaratilgan hisoblar'); }),
   group: id => { const g = by(db.groups, id); open(g ? 'Guruhni tahrirlash' : 'Yangi guruh', fld('name', 'Guruh nomi', g?.name) + fld('curator', 'Kurator', g?.curator, '', 'Ixtiyoriy'), { ok: d => { const n = d.name.trim(); if (!n) return fail('Guruh nomini kiriting.'); if (db.groups.some(x => norm(x.name) === norm(n) && x.id !== id)) return fail('Bunday guruh bor.'); close(); mut(g ? `${n} guruhi yangilandi` : `${n} guruhi yaratildi`, () => g ? Object.assign(by(db.groups, id), { name: n, curator: d.curator.trim() }) : db.groups.push({ id: uid('g'), name: n, curator: d.curator.trim() })); } }); },
   'group-del': id => { const g = by(db.groups, id), n = gs(g).length; ask('Guruhni o‘chirish', n ? `${h(g.name)} guruhidagi ${n} talaba o‘chmaydi, “Guruhsiz” bo‘lib qoladi.` : `${h(g.name)} guruhi bo‘sh.`, 'O‘chirish', () => mut(`${g.name} guruhi o‘chirildi`, () => { db.groups = db.groups.filter(x => x.id !== id); db.students.forEach(s => s.group === id && (s.group = '')); })); },
   course: id => { const c = by(db.courses, id); open(c ? 'Kursni tahrirlash' : 'Yangi kurs', fld('name', 'Kurs nomi', c?.name) + `<label class="f">Tavsif<textarea id="d-about" name="about">${h(c?.about)}</textarea></label>` + slc('status', 'Holati', Object.entries(CST).map(([k, v]) => [k, v[0]]), c?.status || 'qoralama'), { ok: d => { if (!d.name.trim()) return fail('Kurs nomini kiriting.'); d.name = d.name.trim(); close(); mut(c ? 'Kurs yangilandi' : 'Kurs yaratildi', () => c ? Object.assign(by(db.courses, id), d) : db.courses.push({ id: uid('k'), ...d })); } }); },
@@ -375,11 +329,11 @@ const A = {
   'lesson-del': id => { const l = by(db.lessons, id), n = db.questions.filter(q => q.lesson === id).length; ask('Darsni o‘chirish', `<b>${h(l.name)}</b>, uning materiallari, ${n} ta savoli va test natijalari o‘chadi.`, 'O‘chirish', () => mut(`${l.name} o‘chirildi`, () => { for (const k of ['materials', 'questions', 'attempts']) db[k] = db[k].filter(x => x.lesson !== id); db.lessons = db.lessons.filter(x => x.id !== id); })); },
   'lesson-lock': id => { const l = by(db.lessons, id); mut(l.locked ? `${l.name} erkin ochiq` : `${l.name} ketma-ket ochiladi`, () => { const x = by(db.lessons, id); x.locked = !x.locked; }); },
   'l-up': id => mut('Darslar tartibi o‘zgardi', () => order(db.lessons, id, -1, l => l.chapter === by(db.lessons, id).chapter)), 'l-down': id => mut('Darslar tartibi o‘zgardi', () => order(db.lessons, id, 1, l => l.chapter === by(db.lessons, id).chapter)),
-  'video-up': id => { const l = by(db.lessons, id); open(l.video ? 'Videoni almashtirish' : 'Video yuklash', `<p><b>${h(l.name)}</b></p><label class="f">MP4 fayl<input type="file" id="vf" accept="video/mp4,video/webm"></label><p class="note">Prototipda fayl serverga yuborilmaydi. Davomiyligi o‘qiladi va sahifa yopilguncha ko‘rish mumkin.</p>`, { yes: 'Darsga biriktirish', ok: async () => { const f = $('#vf').files[0]; if (!f) return fail('Faylni tanlang.'); const u = URL.createObjectURL(f), v = document.createElement('video'); const sec = await new Promise(r => { v.onloadedmetadata = () => r(v.duration); v.onerror = () => r(0); v.src = u; }); if (!isFinite(sec) || !sec) return fail('Videoni o‘qib bo‘lmadi. MP4 (H.264) fayl tanlang.'); blobs.set(id, u); close(); mut(`${l.name} videosi biriktirildi`, () => by(db.lessons, id).video = { file: f.name, sec: Math.round(sec), mb: mb(f) }); } }); },
-  'video-play': id => open(h(lname(id)), `<video src="${blobs.get(id)}" controls playsinline style="width:100%;border-radius:10px;background:#000"></video>`, { cls: 'wide' }),
-  'video-del': id => { blobs.delete(id); mut(`${lname(id)} videosi o‘chirildi`, () => by(db.lessons, id).video = null); },
+  'video-up': id => { const l = by(db.lessons, id); open(l.video ? 'Videoni almashtirish' : 'Video yuklash', `<p><b>${h(l.name)}</b></p><label class="f">MP4 fayl<input type="file" id="vf" accept="video/mp4,video/webm"></label><p class="note">Video shu qurilma xotirasida saqlanadi. Boshqa telefonlarda ko‘rinishi uchun server kerak.</p>`, { yes: 'Darsga biriktirish', ok: async () => { const f = $('#vf').files[0]; if (!f) return fail('Faylni tanlang.'); const u = URL.createObjectURL(f), v = document.createElement('video'); const sec = await new Promise(r => { v.onloadedmetadata = () => r(v.duration); v.onerror = () => r(0); v.src = u; }); if (!isFinite(sec) || !sec) return fail('Videoni o‘qib bo‘lmadi. MP4 (H.264) fayl tanlang.'); try { await files.put(id, f); } catch { return fail('Qurilmada joy yetmadi, video saqlanmadi.'); } URL.revokeObjectURL(u); close(); mut(`${l.name} videosi biriktirildi`, () => by(db.lessons, id).video = { own: true, file: f.name, sec: Math.round(sec), mb: mb(f) }); } }); },
+  'video-play': async id => { const f = await files.get(id).catch(() => null); if (!f) return toast('Fayl bu qurilmada topilmadi. Videoni qayta yuklang'); const u = URL.createObjectURL(f); open(h(lname(id)), `<video src="${u}" controls playsinline style="width:100%;border-radius:10px;background:#000"></video>`, { cls: 'wide' }); dlg.addEventListener('close', () => URL.revokeObjectURL(u), { once: true }); },
+  'video-del': id => mut(`${lname(id)} videosi o‘chirildi`, () => by(db.lessons, id).video = null),
   unwatched: id => { $('#tip').hidden = true; const s = db.students.filter(x => x.course && !x.comps[id]).sort((a, b) => prog(b) - prog(a)); open(`${h(lname(id))}: tugatmaganlar`, `<p class="mut">${s.length} talaba bu videoni 90% ko‘rmagan.</p><div class="list">${s.map(x => `<div>${who(x)}<span class="mut sm">${h(gname(x.group))}</span><span class="end mut sm">${ago(x.seen)}</span></div>`).join('')}</div>`, { cls: 'side' }); },
-  mat: () => open('Fayl yuklash', slc('lesson', 'Dars', lesO()) + `<label class="f">PDF, PPT, PPTX, JPG yoki PNG<input type="file" id="mf" multiple accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png"></label><p class="note">Prototipda faylning nomi va hajmi saqlanadi, o‘zi serverga yuborilmaydi.</p>`, { yes: 'Biriktirish', ok: d => { const f = [...$('#mf').files]; if (!f.length) return fail('Faylni tanlang.'); if (!d.lesson) return fail('Avval dars qo‘shing.'); const bad = f.find(x => !/\.(pdf|pptx?|jpe?g|png)$/i.test(x.name)); if (bad) return fail(`${bad.name}: bu tur qo‘llanmaydi.`); close(); mut(`${f.length} ta fayl biriktirildi`, () => f.forEach(x => db.materials.push({ id: uid('m'), lesson: d.lesson, name: x.name, kind: /pdf$/i.test(x.name) ? 'PDF' : /pptx?$/i.test(x.name) ? 'Slayd' : 'Rasm', mb: mb(x) }))); } }),
+  mat: () => open('Fayl yuklash', slc('lesson', 'Dars', lesO()) + `<label class="f">PDF, PPT, PPTX, JPG yoki PNG<input type="file" id="mf" multiple accept=".pdf,.ppt,.pptx,.jpg,.jpeg,.png"></label><p class="note">PDF va rasm talabada ochiladi. PPT va PPTX telefonda ko‘rinmaydi, slaydni PDF qilib yuklang.</p>`, { yes: 'Biriktirish', ok: async d => { const f = [...$('#mf').files]; if (!f.length) return fail('Faylni tanlang.'); if (!d.lesson) return fail('Avval dars qo‘shing.'); const bad = f.find(x => !/\.(pdf|pptx?|jpe?g|png)$/i.test(x.name)); if (bad) return fail(`${bad.name}: bu tur qo‘llanmaydi.`); const add = f.map(x => ({ id: uid('m'), lesson: d.lesson, own: true, name: x.name, kind: /pdf$/i.test(x.name) ? 'PDF' : /pptx?$/i.test(x.name) ? 'Slayd' : 'Rasm', mb: mb(x) })); try { for (const [i, x] of f.entries()) await files.put('m:' + add[i].id, x); } catch { return fail('Qurilmada joy yetmadi, fayl saqlanmadi.'); } close(); mut(`${f.length} ta fayl biriktirildi`, () => db.materials.push(...add)); } }),
   'mat-edit': id => { const m = by(db.materials, id); open('Materialni tahrirlash', fld('name', 'Nomi', m.name) + slc('lesson', 'Dars', lesO(), m.lesson), { ok: d => { if (!d.name.trim()) return fail('Nomini kiriting.'); close(); mut('Material yangilandi', () => Object.assign(by(db.materials, id), { name: d.name.trim(), lesson: d.lesson })); } }); },
   'mat-del': id => mut(`${by(db.materials, id).name} o‘chirildi`, () => db.materials = db.materials.filter(m => m.id !== id)),
   tree: (_, b) => { V.savollar = { ...V.savollar, ch: b.dataset.ch || '', le: b.dataset.le || '', more: 10 }; render(); }, question: questionForm,
@@ -396,7 +350,9 @@ const A = {
   'cert-ok': id => mut(`${name(by(db.students, id))} sertifikati tasdiqlandi`, () => issue(by(db.students, id))), 'cert-all': () => mut(`${eligible().length} ta sertifikat tasdiqlandi`, () => eligible().forEach(issue)),
   'cert-del': id => { const c = by(db.certs, id); ask('Sertifikatni bekor qilish', `${h(c.no)} raqamli sertifikat haqiqiy hisoblanmaydi.`, 'Bekor qilish', () => mut(`${c.no} bekor qilindi`, () => db.certs = db.certs.filter(x => x.id !== id))); },
   'cert-view': id => { const c = by(db.certs, id), s = by(db.students, c.student); open('Sertifikat', `<div class="cert"><b style="letter-spacing:.08em">ANTINOVA</b><p class="mut" style="margin-top:20px">Ushbu sertifikat</p><p class="nm">${h(name(s))}</p><p>“${h(db.courses[0]?.name)}” kursini muvaffaqiyatli tugatgani uchun berildi</p><p class="mut" style="margin-top:24px">${h(c.no)} · ${date(c.at)}</p></div><p class="mut sm">Namuna. PDF va QR tekshiruv server ulangach qo‘shiladi.</p>`, { cls: 'wide' }); },
-  reset: () => ask('Boshlang‘ich holatga qaytarish', 'Siz kiritgan barcha o‘zgarishlar o‘chadi. Buni bekor qilib bo‘lmaydi.', 'Qaytarish', () => { try { localStorage.removeItem(KEY); } catch { } db = seed(); blobs.clear(); render(); toast('Boshlang‘ich namuna tiklandi'); }),
+  out: () => { setSession(null); location.replace('../index.html'); },
+  'admin-pass': () => open('Administrator paroli', fld('old', 'Hozirgi parol', '', 'type="password" autocomplete="current-password"') + fld('a', 'Yangi parol', '', 'type="password" autocomplete="new-password"', 'Kamida 8 belgi, harf va raqam') + fld('b', 'Yangi parolni takrorlang', '', 'type="password" autocomplete="new-password"'), { ok: d => { if (!checkPass('admin', d.old)) return fail('Hozirgi parol noto‘g‘ri.'); if (!goodPass(d.a)) return fail('Parol kamida 8 belgi bo‘lsin, harf va raqam qatnashsin.'); if (d.a !== d.b) return fail('Parollar bir xil emas.'); close(); setPass('admin', d.a); save(); toast('Parol o‘zgartirildi'); } }),
+  reset: () => ask('Hammasini o‘chirish', 'Barcha talabalar, natijalar, savollar va videolar shu qurilmadan o‘chadi. Buni bekor qilib bo‘lmaydi.', 'Hammasini o‘chirish', async () => { await wipe(); location.replace('../index.html'); }),
   hit: (id, b) => { $('#global').value = ''; $('#hits').hidden = true; b.dataset.k === 's' ? profile(id) : b.dataset.k === 'l' ? go('darslar', { q: lname(id) }) : go(id); }
 };
 document.addEventListener('click', e => {

@@ -1,0 +1,4 @@
+@font-face{font-family:Manrope;src:url(../vendor/manrope-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F}
+@font-face{font-family:Manrope;src:url(../vendor/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* Android WebView'da Capacitor --safe-area-inset-* beradi, qolgan joyda env() */
+:root{--st:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sb:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
