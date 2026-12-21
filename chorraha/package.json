@@ -12,11 +12,11 @@
     "ios:open": "cap open ios"
   },
   "dependencies": {
-    "@capacitor/core": "^9.2.0",
-    "@capacitor/ios": "^9.2.0"
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.7.1",
+    "@capacitor/cli": "8.7.1",
     "@fontsource-variable/onest": "^5.3.2",
     "@fontsource-variable/unbounded": "^5.3.1",
     "esbuild": "^0.28.2",
