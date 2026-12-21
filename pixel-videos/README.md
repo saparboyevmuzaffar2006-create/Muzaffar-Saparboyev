@@ -36,3 +36,16 @@ Kerak bo‘ladi: Python 3, Pillow, NumPy, ffmpeg.
 - `topics.py`: har bir mavzu ssenariysi (matnlar kitobdan olingan).
 
 > Dozalar, muddatlar va hujjat shakllari O‘zbekiston Respublikasi SSV ning amaldagi klinik protokollari bilan solishtirilishi kerak (kitobdagi eslatmaga ko‘ra).
+
+## Ovozlashtirish (NeuronAI)
+Ovozli versiyalar: `out/mavzu_1_X_ovozli.mp4`.
+
+- Ovozlar NeuronAI stock ovozlari: diktor **Akmal**, hamshira Nodira **Nigora**, Madina **Madina**.
+- `voice.py --script`: har bir sahnadan diktor matnini yig‘adi (qisqartmalar ochiladi: AB → arterial bosim, UTT → ultratovush tekshiruvi va h.k.) va `voice/script_X.json` ga yozadi.
+- Har bir mavzu bitta `text_to_dialogue` so‘rovi bilan ovozlashtirilgan (`voice/d_X.opus`).
+- `align.py`: yozuvni qatorlarga ajratadi (raqamli jimliklar + belgilar soniga ko‘ra DP) → `voice/lines_X.json`.
+- `voice.py X audio lines`: sahna vaqtlarini ovozga moslaydi (ro‘yxat bandlari, Negele kalendarlari, tez yordam qadamlari aynan aytilayotgan paytda chiqadi), musiqani pasaytirib ovoz bilan aralashtiradi.
+
+```bash
+python3 voice.py 1.3 voice/d_1.3.opus voice/lines_1.3.json
+```

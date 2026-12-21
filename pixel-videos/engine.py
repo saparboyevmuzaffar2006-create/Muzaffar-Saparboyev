@@ -858,6 +858,7 @@ class Negele(Scene):
     def __init__(self, num, title):
         self.num, self.title = num, title
         self.dur = 13.0
+        self.ev = {"c1": 0.0, "a1": 1.8, "c2": 2.4, "a2": 4.0, "c3": 4.6, "sp": 5.4, "box": 6.2}
 
     def cal(self, d, cx, cy, day, month, hi, k):
         s = int(44 * k)
@@ -880,30 +881,30 @@ class Negele(Scene):
         text_outline(d, (W // 2, 52), "NEGELE QOIDASI", font(18), P["yellow"], anchor="mm")
         text(d, (W // 2, 74), "Taxminiy tug‘ruq sanasini hisoblash", font(11, False), P["lgray"], anchor="mm")
         # 1-qadam
-        self.cal(d, 90, 150, "10", "MART", P["red"], ease_back(t / 0.5))
-        if t > 0.6:
+        self.cal(d, 90, 150, "10", "MART", P["red"], ease_back((t - self.ev["c1"]) / 0.5))
+        if t > self.ev["c1"] + 0.6:
             text(d, (90, 208), "OHK", font(12), P["pink"], anchor="mm")
             text(d, (90, 222), "(oxirgi hayzning", font(9, False), P["lgray"], anchor="mm")
             text(d, (90, 233), "1-kuni)", font(9, False), P["lgray"], anchor="mm")
-        if t > 1.8:
-            k = ease_out((t - 1.8) / 0.4)
+        if t > self.ev["a1"]:
+            k = ease_out((t - self.ev["a1"]) / 0.4)
             ax = step(150 + k * 50)
             d.line((150, 150, ax, 150), fill=P["lgreen"], width=3)
             if k >= 1:
                 d.polygon([(200, 143), (210, 150), (200, 157)], fill=P["lgreen"])
             text(d, (180, 134), "+7 kun", font(12), P["lgreen"], anchor="mm")
-        self.cal(d, 270, 150, "17", "MART", P["orange"], ease_back((t - 2.4) / 0.5))
-        if t > 4.0:
-            k = ease_out((t - 4.0) / 0.4)
+        self.cal(d, 270, 150, "17", "MART", P["orange"], ease_back((t - self.ev["c2"]) / 0.5))
+        if t > self.ev["a2"]:
+            k = ease_out((t - self.ev["a2"]) / 0.4)
             ay = step(200 + k * 70)
             d.line((270, 200, 270, ay), fill=P["cyan"], width=3)
             if k >= 1:
                 d.polygon([(263, 268), (277, 268), (270, 278)], fill=P["cyan"])
             text(d, (230, 236), "−3 oy", font(12), P["cyan"], anchor="mm")
             text(d, (318, 236), "(+9 oy)", font(9, False), P["lgray"], anchor="mm")
-        self.cal(d, 270, 330, "17", "DEKABR", P["green"], ease_back((t - 4.6) / 0.5))
-        if t > 5.4:
-            k = ease_out((t - 5.4) / 0.4)
+        self.cal(d, 270, 330, "17", "DEKABR", P["green"], ease_back((t - self.ev["c3"]) / 0.5))
+        if t > self.ev["sp"]:
+            k = ease_out((t - self.ev["sp"]) / 0.4)
             for i in range(8):
                 a = i * math.pi / 4 + t
                 r = 56 + int(math.sin(t * 6) * 2)
@@ -913,13 +914,13 @@ class Negele(Scene):
             d = ImageDraw.Draw(img)
             d.fontmode = "1"
             heart(d, 140, 300 - int(t * 3) % 3, 3)
-        if t > 6.2:
+        if t > self.ev["box"]:
             pixel_box(d, 14, 410, W - 14, 626)
             body = ("Formula: OHK + 7 kun va −3 oy.\n"
                     "Misol: 10-mart → 17-dekabr.\n"
                     "Hayz tartibsiz yoki OHK noaniq bo‘lsa, muddat birinchi trimestr UTT si bilan aniqlanadi.")
             lines = wrap(body, font(13), W - 56)
-            draw_lines(d, 28, 428, lines, font(13), P["white"], 21, int((t - 6.2) * CPS))
+            draw_lines(d, 28, 428, lines, font(13), P["white"], 21, int((t - self.ev["box"]) * CPS))
 
 
 class Gauge(Scene):
@@ -992,9 +993,10 @@ class Gauge(Scene):
         header(d, self.num, self.title)
         if self.mode in ("bp", "case"):
             if self.mode == "bp":
-                phase = 0 if t < 4.5 else 1
+                sw = getattr(self, "switch", 4.5)
+                phase = 0 if t < sw else 1
                 s_, d_ = (120, 80) if phase == 0 else (150, 100)
-                self.monitor(d, t if phase == 0 else t - 4.5, s_, d_)
+                self.monitor(d, t if phase == 0 else t - sw, s_, d_)
                 label = "Me’yor" if phase == 0 else "≥ 140/90 — YUQORI!"
             else:
                 self.monitor(d, t, 150, 100)
@@ -1050,7 +1052,7 @@ class Danger(Scene):
         text(d, (48, 46), "Kutmasdan murojaat qiling!", font(14), P["white"])
         cols, cw, chh = 2, (W - 30) // 2, 86
         for i, (ic, lab) in enumerate(self.items):
-            st = 1.0 + i * self.per
+            st = self.starts[i] if hasattr(self, 'starts') else 1.0 + i * self.per
             if t < st:
                 continue
             k = ease_back((t - st) / 0.3)
@@ -1062,7 +1064,7 @@ class Danger(Scene):
             s = max(0.1, k)
             hw, hh = int(cw / 2 * s), int((chh - 4) / 2 * s)
             cx, cy = x + cw // 2, y + chh // 2
-            last = t - st < self.per
+            last = (i == len(self.items) - 1 or t < (self.starts[i + 1] if hasattr(self, 'starts') else st + self.per))
             pixel_box(d, cx - hw, cy - hh, cx + hw, cy + hh, fill=P["ink"],
                       border=P["yellow"] if last else P["brightred"], inner=P["red"])
             if k > 0.8:
@@ -1177,7 +1179,7 @@ class Outro(Scene):
         d.rectangle((0, fy, W, H), fill=P["purple"])
         for i in range(0, W, 4):
             d.point((i + (2 if (i // 4) % 2 else 0), fy), fill=P["pink2"])
-        tl = 1.0 + len(self.key) / CPS + read_time(self.key) * 0.5
+        tl = getattr(self, "tl", 1.0 + len(self.key) / CPS + read_time(self.key) * 0.5)
         if t > tl:
             kk = ease_out((t - tl) / 0.8)
             wx = step(-40 + kk * 90)
