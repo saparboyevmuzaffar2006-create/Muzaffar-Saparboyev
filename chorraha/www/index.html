@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Chorraha</title>
+<meta name="claude:search" content="Chorraha is a 3D taxi driving game in Uzbek, set in Navroʻzobod, an invented Central Asian city. The player picks orders, drives passengers past traffic lights and traffic, refuels, repairs and buys new cars. Bright low-poly city with a day and night cycle, touch and keyboard controls. Also: taksi oʻyini, taxi simulator, driving game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f4f5c">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Oʻyin maydoni"></canvas>
+<div id="fade"></div>
+
+<section id="menu" class="screen">
+  <div class="brand"><h1>Chorraha</h1><p>Navroʻzobod shahrida taksi smenasi</p></div>
+  <nav>
+    <button id="play" class="big">Smenani boshlash</button>
+    <button id="toGarage">Garaj</button>
+    <button id="toSet">Sozlamalar</button>
+  </nav>
+  <p id="career"></p>
+</section>
+
+<div id="hud" hidden>
+  <div id="stats"><b id="money"></b><span id="rate"></span><span id="clock"></span></div>
+  <div id="card" hidden><i id="face"></i><div><b id="cWho"></b><span id="cGoal"></span></div><div id="cNum"><b id="cTime"></b><span id="cDist"></span></div><div id="mood"><i></i></div></div>
+  <div id="right"><canvas id="map" width="300" height="300"></canvas><div class="row"><button id="bCam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v12H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button id="bPause" aria-label="Pauza"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
+  <div id="say" hidden></div>
+  <div id="toast"></div>
+  <button id="act" hidden></button>
+  <div id="steer"><button id="bL" aria-label="Chapga"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button id="bR" aria-label="Oʻngga"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
+  <div id="wheel" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><path d="M8 50h28M64 50h28M50 64v28"/><circle cx="50" cy="50" r="14" class="hub"/></svg></div>
+  <div id="dash"><div id="spd"><b>0</b><span>km/soat</span></div><label>Yoqilgʻi<i id="fuel"><u></u></i></label><label>Holati<i id="hp"><u></u></i></label></div>
+  <div id="pedals"><button id="bHorn" aria-label="Signal"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l7 5V5l-7 5zM18.500 9a4 4 0 010 6"/></svg></button><button id="bB">Tormoz</button><button id="bG">Gaz</button></div>
+</div>
+
+<section id="offers" class="screen sheet" hidden><div class="panel"><header><h2>Buyurtmalar</h2><button class="x" id="oX">Yopish</button></header><div id="oList"></div></div></section>
+<section id="done" class="screen sheet" hidden><div class="panel small"><h2 id="dT"></h2><p id="dS"></p><table id="dTab"></table><strong id="dSum"></strong><button class="big" id="dOk">Davom etish</button></div></section>
+<section id="garage" class="screen side" hidden><div class="panel"><header><h2>Garaj</h2><button class="x" id="gX">Orqaga</button></header><p id="gMoney"></p><div id="gBody"></div></div></section>
+<section id="settings" class="screen sheet" hidden><div class="panel small"><header><h2 id="sT">Sozlamalar</h2><button class="x" id="sX">Yopish</button></header><div id="sBody"></div></div></section>
+<section id="help" class="screen sheet" hidden><div class="panel small"><h2>Smena oldidan</h2><ul><li>Buyurtma tanlang va yoʻldagi chiziq boʻylab yuring.</li><li>Yorugʻ halqa ichida toʻliq toʻxtang — yoʻlovchi oʻzi chiqadi.</li><li>Yumshoq haydang, qizilda oʻtmang: baho va choychaqa shunga bogʻliq.</li><li>Yoqilgʻi tugasa, evakuator chaqiriladi va u qimmat turadi.</li></ul><p class="keys">Klaviatura: strelkalar yoki WASD, H — signal, C — kamera, E — amal, Esc — pauza</p><button class="big" id="hOk">Tushunarli</button></div></section>
+<div id="load">Shahar qurilmoqda…</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

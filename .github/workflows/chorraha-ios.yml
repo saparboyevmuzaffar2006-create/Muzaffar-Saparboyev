@@ -1,0 +1,28 @@
+name: Chorraha iOS
+on:
+  push:
+    paths: ['chorraha/**', '.github/workflows/chorraha-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator-build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: chorraha } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run ios:sync
+      - name: Eng yangi Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Imzosiz simulyator build
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Chorraha-simulator
+          path: chorraha/build/Build/Products/Release-iphonesimulator/App.app

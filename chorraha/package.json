@@ -1,0 +1,25 @@
+{
+  "name": "chorraha",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chorraha - original 3D taksi o'yini (iOS / veb)",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node scripts/smoke.mjs",
+    "ios:sync": "npm run vendor && cap sync ios",
+    "ios:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "@fontsource-variable/onest": "^5.3.2",
+    "@fontsource-variable/unbounded": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

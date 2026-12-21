@@ -1,0 +1,7 @@
+{
+  "appId": "uz.chorraha.game",
+  "appName": "Chorraha",
+  "webDir": "www",
+  "backgroundColor": "#0f4f5c",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
+}
