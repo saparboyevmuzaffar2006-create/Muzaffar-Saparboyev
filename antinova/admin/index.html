@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ANTINOVA Super Admin</title>
+<meta name="theme-color" content="#102D38">
+<link rel="stylesheet" href="../shared/font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Asosiy qismga o‘tish</a>
+<div class="shade" data-a="nav"></div>
+<nav id="side" aria-label="Asosiy menyu">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 6 35h7l7-17 7 17h7z" fill="#fff"/><circle cx="20" cy="30" r="4" fill="#D5B66A"/></svg><div><b>ANTINOVA</b><span>Super Admin</span></div></div>
+  <div id="menu"></div>
+</nav>
+<div id="app">
+  <header>
+    <button class="icon only-m" data-a="nav" aria-label="Menyuni ochish"><svg class="i"><use href="#i-menu"/></svg></button>
+    <div class="find"><svg class="i"><use href="#i-search"/></svg><input id="global" type="search" placeholder="Talaba, dars yoki bo‘lim qidirish" aria-label="Umumiy qidiruv" autocomplete="off"><div id="hits" hidden></div></div>
+    <button class="btn pri" data-a="student-new"><svg class="i"><use href="#i-plus"/></svg><span>Talaba qo‘shish</span></button>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer>Ma’lumotlar faqat shu qurilmada saqlanadi, serverga ulanmagan.</footer>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tip" hidden></div>
+<script src="../vendor/hash.js"></script>
+<script src="../shared/data.js"></script>
+<script src="../shared/calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
