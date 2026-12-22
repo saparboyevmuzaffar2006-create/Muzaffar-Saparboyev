@@ -2,7 +2,7 @@
 
 Bitta ilova: administrator ham, talaba ham bitta oynadan kiradi.
 
-- `index.html`, `login.js`: kirish, birinchi sozlash. `admin/`: boshqaruv paneli. `student/`: talaba tomoni.
+- `index.html`, `site/`: ochiq tanishtiruv sahifasi. `kirish.html`, `login.js`: kirish, birinchi sozlash. `admin/`: boshqaruv paneli. `student/`: talaba tomoni.
 - `shared/`: umumiy baza va hisob-kitob. `vendor/`: tashqi kutubxonalar (internetsiz ishlashi uchun).
 - `native/`: Android va iOS loyihalari (Capacitor 8.4.3).
 

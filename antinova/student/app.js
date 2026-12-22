@@ -9,7 +9,7 @@ const mmss = s => `${p2(s / 60 | 0)}:${p2(Math.floor(s % 60))}`;
 const ago = t => { const m = (Date.now() - t) / 6e4; return m < 1 ? 'Hozir' : m < 60 ? `${m | 0} daqiqa oldin` : m < 1440 ? `${m / 60 | 0} soat oldin` : `${m / 1440 | 0} kun oldin`; };
 let db = loadDb(); const SID = session()?.id; let me = db && by(db.students, SID);
 const allowed = () => me && !me.blocked && me.course && !me.fresh && me.expires > Date.now();
-const leave = () => { setSession(null); location.replace('../index.html'); };
+const leave = () => { setSession(null); location.replace('../kirish.html'); };
 let W; try { W = JSON.parse(localStorage.getItem(WATCH + SID)); } catch { } W ||= { v: {}, p: {} };
 const keepW = () => { try { localStorage.setItem(WATCH + SID, JSON.stringify(W)); } catch { } };
 let M = []; const idx = id => M.findIndex(l => l.id === id);

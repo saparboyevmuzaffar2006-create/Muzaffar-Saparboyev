@@ -17,7 +17,7 @@ const pbar = v => `<span class="pb"><i style="--p:${Math.round(v)}%"></i><b clas
 
 /* ---------- Holat ---------- */
 let db = loadDb();
-if (!db || session()?.role !== 'admin') location.replace('../index.html');
+if (!db || session()?.role !== 'admin') location.replace('../kirish.html');
 db ??= blank();
 const V = {}, picked = new Set(), TABLES = {};
 const save = saveDb;
@@ -350,9 +350,9 @@ const A = {
   'cert-ok': id => mut(`${name(by(db.students, id))} sertifikati tasdiqlandi`, () => issue(by(db.students, id))), 'cert-all': () => mut(`${eligible().length} ta sertifikat tasdiqlandi`, () => eligible().forEach(issue)),
   'cert-del': id => { const c = by(db.certs, id); ask('Sertifikatni bekor qilish', `${h(c.no)} raqamli sertifikat haqiqiy hisoblanmaydi.`, 'Bekor qilish', () => mut(`${c.no} bekor qilindi`, () => db.certs = db.certs.filter(x => x.id !== id))); },
   'cert-view': id => { const c = by(db.certs, id), s = by(db.students, c.student); open('Sertifikat', `<div class="cert"><b style="letter-spacing:.08em">ANTINOVA</b><p class="mut" style="margin-top:20px">Ushbu sertifikat</p><p class="nm">${h(name(s))}</p><p>“${h(db.courses[0]?.name)}” kursini muvaffaqiyatli tugatgani uchun berildi</p><p class="mut" style="margin-top:24px">${h(c.no)} · ${date(c.at)}</p></div><p class="mut sm">Namuna. PDF va QR tekshiruv server ulangach qo‘shiladi.</p>`, { cls: 'wide' }); },
-  out: () => { setSession(null); location.replace('../index.html'); },
+  out: () => { setSession(null); location.replace('../kirish.html'); },
   'admin-pass': () => open('Administrator paroli', fld('old', 'Hozirgi parol', '', 'type="password" autocomplete="current-password"') + fld('a', 'Yangi parol', '', 'type="password" autocomplete="new-password"', 'Kamida 8 belgi, harf va raqam') + fld('b', 'Yangi parolni takrorlang', '', 'type="password" autocomplete="new-password"'), { ok: d => { if (!checkPass('admin', d.old)) return fail('Hozirgi parol noto‘g‘ri.'); if (!goodPass(d.a)) return fail('Parol kamida 8 belgi bo‘lsin, harf va raqam qatnashsin.'); if (d.a !== d.b) return fail('Parollar bir xil emas.'); close(); setPass('admin', d.a); save(); toast('Parol o‘zgartirildi'); } }),
-  reset: () => ask('Hammasini o‘chirish', 'Barcha talabalar, natijalar, savollar va videolar shu qurilmadan o‘chadi. Buni bekor qilib bo‘lmaydi.', 'Hammasini o‘chirish', async () => { await wipe(); location.replace('../index.html'); }),
+  reset: () => ask('Hammasini o‘chirish', 'Barcha talabalar, natijalar, savollar va videolar shu qurilmadan o‘chadi. Buni bekor qilib bo‘lmaydi.', 'Hammasini o‘chirish', async () => { await wipe(); location.replace('../kirish.html'); }),
   hit: (id, b) => { $('#global').value = ''; $('#hits').hidden = true; b.dataset.k === 's' ? profile(id) : b.dataset.k === 'l' ? go('darslar', { q: lname(id) }) : go(id); }
 };
 document.addEventListener('click', e => {
