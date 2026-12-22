@@ -3,3 +3,6 @@ node_modules
 *.keystore
 *.jks
 android/parol.txt
+dist
+.wrangler
+.dev.vars

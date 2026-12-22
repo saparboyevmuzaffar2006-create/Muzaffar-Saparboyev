@@ -3,14 +3,15 @@ import * as T from 'three';
 import { Bag } from './build3d.js';
 import { prop, props } from './assets.js';
 import { plant } from './nature.js';
+import { FURN_PRICE } from './narx.js';
 export const PLOT = { x: -167.8, z: -31 }, NEXT = { x: -192.4, z: -31 };
 const W = 14, D = 10, H = 3.1, TH = .3, FZ = -4; // uy o'lchami, markazi hovlidan 4 m orqada
 // eshik va deraza o'rinlari: [markaz, eni, tagi, tepasi]
 const SIDES = [{ n: 'old', len: W, op: [[-4.2, 2.4, .9, 2.4], [0, 1.5, 0, 2.3], [4.2, 2.4, .9, 2.4]], at: (u, y, o = 0) => [u, y, D / 2 + o], r: 0 }, { n: 'orqa', len: W, op: [[-4.2, 2.2, .9, 2.4], [4.2, 2.2, .9, 2.4]], at: (u, y, o = 0) => [u, y, -D / 2 - o], r: 0 }, { n: 'chap', len: D, op: [[0, 2.2, .9, 2.4]], at: (u, y, o = 0) => [-W / 2 - o, y, u], r: 1 }, { n: 'ong', len: D, op: [[0, 2.2, .9, 2.4]], at: (u, y, o = 0) => [W / 2 + o, y, u], r: 1 }];
 export const FURN = {
-  karavot: { name: 'Karavot', price: 9e5, note: 'Uxlasangiz kuch to‘liq tiklanadi', m: 'vintage_day_bed', at: [-5.6, -3.2, Math.PI / 2] }, plita: { name: 'Gaz plita', price: 1.2e6, note: 'Uyda ovqat pishirasiz: arzon va to‘yimli', m: 'electric_stove', at: [6.1, -4.2, 0] },
-  stol: { name: 'Stol va stullar', price: 8e5, note: 'Uydagi ovqat ko‘proq to‘ydiradi', m: 'dining_table', at: [3.9, -1.2, 0] }, divan: { name: 'Divan', price: 1.3e6, note: 'Kunduzi dam olish mumkin', m: 'sofa_02', at: [-3.2, 3.6, Math.PI] },
-  tv: { name: 'Televizor', price: 1.1e6, note: 'Uy qulayligi oshadi', m: 'Television_01', at: [-3.2, -.2, 0] }, shkaf: { name: 'Javon', price: 9e5, note: 'Uy qulayligi oshadi', m: 'modern_wooden_cabinet', at: [1, -4.55, 0] },
+  karavot: { name: 'Karavot', price: FURN_PRICE.karavot, note: 'Uxlasangiz kuch to‘liq tiklanadi', m: 'vintage_day_bed', at: [-5.6, -3.2, Math.PI / 2] }, plita: { name: 'Gaz plita', price: FURN_PRICE.plita, note: 'Uyda ovqat pishirasiz: arzon va to‘yimli', m: 'electric_stove', at: [6.1, -4.2, 0] },
+  stol: { name: 'Stol va stullar', price: FURN_PRICE.stol, note: 'Uydagi ovqat ko‘proq to‘ydiradi', m: 'dining_table', at: [3.9, -1.2, 0] }, divan: { name: 'Divan', price: FURN_PRICE.divan, note: 'Kunduzi dam olish mumkin', m: 'sofa_02', at: [-3.2, 3.6, Math.PI] },
+  tv: { name: 'Televizor', price: FURN_PRICE.tv, note: 'Uy qulayligi oshadi', m: 'Television_01', at: [-3.2, -.2, 0] }, shkaf: { name: 'Javon', price: FURN_PRICE.shkaf, note: 'Uy qulayligi oshadi', m: 'modern_wooden_cabinet', at: [1, -4.55, 0] },
 };
 export class House {
   constructor(mats, solids, scene, plot, wall, roof) { Object.assign(this, { mats, solids, plot, wall, roof, stage: -1, sol: 0 }); this.g = new T.Group; this.g.position.set(plot.x, .15, plot.z); scene.add(this.g); }

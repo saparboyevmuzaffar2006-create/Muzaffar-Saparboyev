@@ -12,7 +12,7 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-/** O'yin sahifasini ilova ichidagi fayllardan to'liq ekranda ochadi. Internet kerak emas. */
+/** O'yin sahifasini ilova ichidagi fayllardan to'liq ekranda ochadi. Internet faqat onlayn shahar uchun kerak. */
 public class MainActivity extends Activity {
     static final String HOST = "oyin.local";
     WebView web;
@@ -56,14 +56,34 @@ public class MainActivity extends Activity {
                 } catch (Exception e) { /* pastda 404 */ }
                 return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new java.io.ByteArrayInputStream(new byte[0]));
             }
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { // Google orqali kirish telefon brauzerida ochiladi
+                Uri u = r.getUrl();
+                if (HOST.equals(u.getHost())) return false;
+                if ("https".equals(u.getScheme()) && "/auth/start".equals(u.getPath())) try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); } catch (Exception e) { /* brauzer yo'q */ }
+                return true;
+            }
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { // xotira tugasa qayta ochamiz: o'yin saqlangan
                 finish(); startActivity(new Intent(MainActivity.this, MainActivity.class)); return true;
             }
         });
         setContentView(web);
         full();
-        web.loadUrl("https://" + HOST + "/");
+        String k = b == null ? kod(getIntent()) : null;
+        web.loadUrl("https://" + HOST + "/" + (k == null ? "" : "#k=" + k));
+    }
+
+    /** Brauzerdan qaytgan bir martalik kirish kodi. Uni faqat kirishni boshlagan telefon ishlata oladi. */
+    static String kod(Intent i) {
+        Uri u = i == null ? null : i.getData();
+        if (u == null || !"uz.urganch.hayot".equals(u.getScheme()) || !u.isHierarchical()) return null;
+        String k = u.getQueryParameter("k");
+        return k != null && k.matches("[A-Za-z0-9._-]{20,900}") ? k : null;
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String k = kod(i);
+        if (k != null) web.evaluateJavascript("window.kirish ? kirish('" + k + "') : (location.hash = 'k=" + k + "')", null);
     }
 
     @SuppressWarnings("deprecation") void full() {

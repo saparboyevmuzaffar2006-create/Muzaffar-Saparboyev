@@ -1,6 +1,14 @@
-# Urganch: Hayot (v1.1)
+# Urganch: Hayot (v1.2)
 
 Kichik Urganch shahrida real hayot o'yini (3D, o'zbekcha). Ishlab pul topasiz, ovqatlanasiz, kiyim va mashina olasiz, yer olib uy qurasiz, do'kon ochib savdo qilasiz, sayohatga chiqasiz.
+
+## 1.2: onlayn shahar
+- Google orqali kirish, hamma bitta shaharda, boshqa telefonda kelgan joyidan davom etadi. Oflayn o'yin alohida saqlanadi.
+- Umumiy chat: so'kinish filtri, jazo pog'onasi, shikoyat, yashirish. Kabinet va asoschi uchun shahar boshqaruvi.
+- Server `server/` da (Cloudflare Workers + Durable Objects). `Hisob` hisob va saqlash, `Hudud` shaharning real vaqtdagi bo'lagi. O'yinchi emaili so'ralmaydi va saqlanmaydi.
+- Umumiy emas (hozircha): ko'cha mashinalari va qurilgan uylarni har kim o'zida ko'radi. Pul serverda faqat "juda tez o'sish"dan himoyalangan.
+
+Joylash: `npm run build:web && npx wrangler deploy -c server/wrangler.jsonc`. Maxfiy qiymatlar `wrangler secret put` bilan: `SESSION_SECRET`, `OWNER_CODE`, `GOOGLE_ID`, `GOOGLE_SECRET` (`GOOGLE_ID` bo'lmasa, sinov uchun mehmon bo'lib kiriladi). Google'da qaytish manzili: `<server>/auth/callback`. Server manzilini `server/manzil.txt` ga yozib, keyin APK yig'iladi.
 
 ## 1.1 da nima yangi
 - Haqiqiy odamlar (skeletli 3D modellar, 13 xil ko'rinish), foto-teksturalar, haqiqiy osmon, barglari ko'rinadigan daraxtlar, tun va shom.
@@ -14,10 +22,10 @@ npm install
 npm run build
 npx serve .        # index.html'ni server orqali oching (file:// ishlamaydi)
 ```
-Android: `ANDROID_SDK=... KEYSTORE=... KEYPASS=... android/build.sh Urganch-1.1.apk` (Android 7+). Imzo kaliti va parolini omborga yuklamang.
+Android: `ANDROID_SDK=... KEYSTORE=... KEYPASS=... android/build.sh Urganch-1.2.apk` (Android 7+). Imzo kaliti va parolini omborga yuklamang.
 
 ## Tuzilishi
-`src/main.js` o'yin mantiqi, `world.js` shahar, `house.js` quriladigan uy, `cars.js` mashinalar, `people.js` odamlar, `nature.js` o'simliklar, `trips.js` sayohatlar, `data.js` narxlar. `tools/` tayyor fayllarni (`assets/`) qayta yig'ish uchun.
+`src/main.js` o'yin mantiqi, `world.js` shahar, `house.js` quriladigan uy, `cars.js` mashinalar, `people.js` odamlar, `nature.js` o'simliklar, `trips.js` sayohatlar, `data.js` narxlar, `net.js` onlayn qism. `tools/` tayyor fayllarni (`assets/`) qayta yig'ish uchun.
 
 ## Manbalar
 Odamlar: MakeHuman (CC0). Teksturalar, osmon, jihozlar: Poly Haven (CC0). three.js (MIT). Shrift: Rubik (SIL OFL 1.1).
