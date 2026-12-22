@@ -2,7 +2,8 @@
 import * as T from 'three';
 import { Bag, canvasTex, rnd, pick, sign, tileTex, uvm, portal, minaret } from './build3d.js';
 import { carMesh } from './cars.js';
-import { CARS } from './data.js';
+import { A, world, prop, props } from './assets.js';
+import { plant, tufts } from './nature.js';
 export const LINES = [-240, -120, 0, 120, 240], RW = 7, CAN0 = 52, CAN1 = 68, EDGE = 258;
 const cell = 20;
 export class Solids {
@@ -22,37 +23,25 @@ export class Solids {
 }
 export const groundY = (x, z) => { for (const l of LINES) if (Math.abs(x - l) < RW || Math.abs(z - l) < RW) return 0; return Math.abs(x) < 240 && Math.abs(z) < 240 ? .15 : -.08; };
 
-function facade(kind) {
-  const lit = [], S = 256, u = 64;
-  const map = canvasTex(S, S, c => {
-    c.fillStyle = '#ffffff'; c.fillRect(0, 0, S, S);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-      const x = i * u, y = j * u;
-      if (kind === 'glass') { c.fillStyle = pick(['#4d7f92', '#5a91a3', '#416f84', '#6aa0ae']); c.fillRect(x, y, u, u); c.fillStyle = '#d9e2e3'; c.fillRect(x, y, 4, u); c.fillRect(x, y, u, 5); c.fillStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(x + 10, y + u); c.lineTo(x + 40, y + 5); c.lineTo(x + 54, y + 5); c.lineTo(x + 24, y + u); c.fill(); lit.push([x + 6, y + 7, u - 8, u - 9]); }
-      else {
-        c.fillStyle = 'rgba(90,70,50,.16)'; c.fillRect(x, y, u, 3); c.fillRect(x, y, 2, u);
-        const bal = kind === 'panel' && i % 2; c.fillStyle = '#e9e6de'; c.fillRect(x + 12, y + 11, 40, bal ? 46 : 38); c.fillStyle = pick(['#35505e', '#2c4350', '#47626d']); c.fillRect(x + 15, y + 14, 34, 32); c.fillStyle = '#e9e6de'; c.fillRect(x + 31, y + 14, 3, 32); lit.push([x + 15, y + 14, 34, 32]);
-        if (rnd() < .4) { c.fillStyle = 'rgba(240,225,190,.55)'; c.fillRect(x + 15, y + 14, 9, 32); }
-        if (bal) { c.fillStyle = pick(['#1f93a0', '#2a7fa3', '#d8b27a']); c.fillRect(x + 6, y + 44, 52, 16); c.fillStyle = 'rgba(255,255,255,.5)'; for (let k = 0; k < 5; k++) c.fillRect(x + 11 + k * 10, y + 47, 4, 10); }
-        else if (rnd() < .3) { c.fillStyle = '#cfd4d4'; c.fillRect(x + 36, y + 49, 14, 9); }
-      }
-    }
-  });
-  const em = canvasTex(S, S, c => { c.fillStyle = '#000'; c.fillRect(0, 0, S, S); for (const r of lit) if (rnd() < .5) { c.fillStyle = pick(['#ffd58a', '#ffe7b8', '#ffc46b', '#cfe4ff']); c.fillRect(...r); } });
-  return new T.MeshStandardMaterial({ map, emissiveMap: em, emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, roughness: kind === 'glass' ? .25 : .85, metalness: kind === 'glass' ? .3 : 0 });
-}
-const noise = (base, spread, S = 256, n = 9000) => canvasTex(S, S, c => { c.fillStyle = base; c.fillRect(0, 0, S, S); for (let i = 0; i < n; i++) { const v = rnd() < .5 ? 0 : 255; c.fillStyle = `rgba(${v},${v},${v},${rnd() * spread})`; c.fillRect(rnd() * S, rnd() * S, rnd(1, 3), rnd(1, 3)); } });
+const facade = kind => new T.MeshStandardMaterial({ map: A.tex['f_' + kind], normalMap: A.tex[`f_${kind}_n`], roughnessMap: A.tex[`f_${kind}_r`], emissiveMap: A.tex[`f_${kind}_e`], emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, roughness: 1, metalness: kind === 'glass' ? .35 : 0, envMapIntensity: kind === 'glass' ? 1.5 : 1 });
+const ground = (k, o = {}) => new T.MeshStandardMaterial({ map: A.tex[k], normalMap: A.tex[k + '_n'], roughness: .95, ...o });
 
+// Do'kon vitrinasi: ichidagi javonlar va mollar
+const vitrina = (k, empty) => canvasTex(1024, 200, c => { const g = c.createLinearGradient(0, 0, 0, 200); g.addColorStop(0, '#6d5a40'); g.addColorStop(1, '#2a241c'); c.fillStyle = g; c.fillRect(0, 0, 1024, 200); for (let i = 0; i < 9; i++) { c.fillStyle = '#ffe9bd'; c.fillRect(40 + i * 112, 6, 60, 5); }
+  if (k === 3) for (let i = 0; i < 26; i++) { const x = 24 + i * 38; c.fillStyle = pick(['#a33a3a', '#2d5d8c', '#e9e2d2', '#23282d', '#d29a3c', '#4d7a5a', '#8c6aa0']); c.beginPath(); c.moveTo(x, 62); c.lineTo(x + 26, 62); c.lineTo(x + 36, 92); c.lineTo(x + 28, 96); c.lineTo(x + 28, 158); c.lineTo(x - 2, 158); c.lineTo(x - 2, 96); c.lineTo(x - 10, 92); c.fill(); c.fillStyle = '#b9b2a4'; c.fillRect(x + 11, 50, 3, 12); }
+  else if (k === 1 || k === 4) for (let i = 0; i < 7; i++) { const x = 40 + i * 145; c.fillStyle = '#7a4a28'; c.fillRect(x, 130, 100, 9); c.fillRect(x + 44, 138, 12, 62); c.fillStyle = '#5a3218'; for (const q of [-14, 98]) { c.fillRect(x + q, 105, 16, 95); } c.fillStyle = k === 1 ? '#f3efe0' : '#9fc3cf'; for (const q of [14, 42, 70]) { c.beginPath(); c.ellipse(x + q + 8, 126, 13, 5, 0, 0, 7); c.fill(); } }
+  else for (let y = 34; y < 190; y += 40) { for (let x = 14; x < 1010; x += 13) { if (empty) continue; c.fillStyle = pick(['#d8432f', '#f0b429', '#3f8f4f', '#2d6fa3', '#f1ead8', '#e87b2e', '#8c3a5a']); const h = rnd(14, 27); c.fillRect(x, y + 28 - h, 10, h); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x + 2, y + 30 - h, 2, h - 4); } c.fillStyle = '#caa978'; c.fillRect(0, y + 28, 1024, 5); }
+}, false);
 export function buildCity() {
+  const vit = [];
   const g = new T.Group, solids = new Solids, night = [], signs = [], trees = [], lamps = [], rects = [];
-  const mats = { plain: new T.MeshStandardMaterial({ vertexColors: true, roughness: .88 }), tiles: new T.MeshStandardMaterial({ map: tileTex(), vertexColors: true, roughness: .35 }), panel: facade('panel'), brick: facade('brick'), glass: facade('glass'), glow: new T.MeshBasicMaterial({ vertexColors: true }) };
+  const mats = { plain: world('suvoq', .22, {}, .72, .6), gisht: world('gisht', .42, {}, [.6, .4, .21]), qizil: world('qizilgisht' in A.tex ? 'qizilgisht' : 'gisht', .5, {}, 1), tom: world('tom', .55, { roughness: .45, metalness: .35 }, .75), pol: world('pol', .45, { roughness: .35 }, .66), yol: world('yolak', .25, {}, .62), tuproq: world('tuproq', .2, {}, .5), tiles: new T.MeshStandardMaterial({ map: tileTex(), vertexColors: true, roughness: .35 }), panel: facade('panel'), brick: facade('brick'), glass: facade('glass'), glow: new T.MeshBasicMaterial({ vertexColors: true }) };
   night.push(mats.panel, mats.brick, mats.glass);
   // --- yer ---
   const plane = (x0, x1, z0, z1, y, mat, k) => { const w = x1 - x0, d = z1 - z0, q = new T.PlaneGeometry(w, d); uvm(q, w / k, d / k); q.rotateX(-Math.PI / 2); const m = new T.Mesh(q, mat); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; g.add(m); return m; };
-  const land = new T.MeshStandardMaterial({ map: noise('#a99a6b', .07), roughness: 1 }), asphalt = new T.MeshStandardMaterial({ map: noise('#4b4d50', .09), roughness: .93 }), pave = new T.MeshStandardMaterial({ map: canvasTex(128, 128, c => { c.fillStyle = '#b9b2a4'; c.fillRect(0, 0, 128, 128); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = rnd(-9, 9); c.fillStyle = `rgb(${190 + v},${183 + v},${168 + v})`; c.fillRect(i * 32 + 1, j * 32 + 1, 30, 30); } }), roughness: .95 });
-  const grass = new T.MeshStandardMaterial({ map: noise('#6f8a45', .1), roughness: 1 });
+  const land = ground('dasht'), asphalt = ground('asfalt', { roughness: .86 }), pave = ground('yolak', { roughness: .85 }), grass = ground('maysa', { color: 0xf2f6d8 });
   plane(-900, 900, -900, CAN0, -.1, land, 14); plane(-900, 900, CAN1, 900, -.1, land, 14);
-  const water = plane(-900, 900, CAN0 - 1, CAN1 + 1, -1.3, new T.MeshStandardMaterial({ color: 0x3f8f95, roughness: .08, metalness: .35, map: noise('#d5ecec', .12) }), 18);
+  const water = plane(-900, 900, CAN0 - 1, CAN1 + 1, -1.3, new T.MeshStandardMaterial({ color: 0x2c6166, roughness: .07, metalness: .1, normalMap: A.tex.dasht_n, normalScale: new T.Vector2(.5, .5), envMapIntensity: 1.4 }), 18);
   for (const l of LINES) { plane(l - RW, l + RW, -247, 247, 0, asphalt, 9); for (let i = 0; i < 4; i++) plane(LINES[i] + RW, LINES[i + 1] - RW, l - RW, l + RW, 0, asphalt, 9); }
   const bags = {}; const bag = (k, uv, id) => bags[id + k] ||= Object.assign(new Bag(uv), { k });
   const mark = bag('plain', false, 'm');
@@ -81,13 +70,13 @@ export function buildCity() {
     bar(x - w / 2, z, .3, d); bar(x + w / 2, z, .3, d); bar(x, z - f * d / 2, w, .3); bar(x - 7.3, zf, 8.4, .3); bar(x + 7.3, zf, 8.4, .3);
     b.box(6, 2.7, .16, gate, x, .15, zf); b.box(.08, 2.5, .2, 0xe5c26a, x, .2, zf); for (const q of [-1.6, 1.6]) b.add(new T.CylinderGeometry(.6, .6, .2, 4), 0xe5c26a, x + q, 1.5, zf, 0, Math.PI / 2, 0); solids.box(x, zf, 6.2, .3);
     const hz = z - f * 6; bld(id, x, hz, 17, 12, 1, 'brick', wall, wall); solids.box(x, hz, 17, 12);
-    const r = new T.ConeGeometry(Math.SQRT1_2, 1, 4, 1); r.rotateY(Math.PI / 4); r.scale(19, 3, 14); b.add(r, roof, x, 5.2, hz); b.box(8, .15, 3, 0x9a7650, x, 3, hz + f * 7.4); for (const q of [-3.8, -1.3, 1.3, 3.8]) b.box(.18, 2.9, .18, 0x7a4f2c, x + q, .15, hz + f * 8.7); // ayvon
+    const r = new T.ConeGeometry(Math.SQRT1_2, 1, 4, 1); r.rotateY(Math.PI / 4); r.scale(19, 3, 14); bag('tom', false, id).add(r, roof, x, 5.2, hz); b.box(8, .15, 3, 0x9a7650, x, 3, hz + f * 7.4); for (const q of [-3.8, -1.3, 1.3, 3.8]) b.box(.18, 2.9, .18, 0x7a4f2c, x + q, .15, hz + f * 8.7); // ayvon
     if (rnd() < .8) tree(x + rnd(-8, 8), z + f * 9, 0, .7);
   };
-  const flats = (id, x, z, w, d, fl) => { bld(id, x, z, w, d, fl, 'panel', pick([0xf0e4cc, 0xe6d2ae, 0xdfe3dc, 0xf2ddc4])); const b = bag('plain', false, id); b.box(w * .3, 1.6, d * .4, 0xa39b8b, x, fl * 3.2 + .5, z); for (let q = -w / 2 + 6; q < w / 2; q += 13) { b.box(3.4, .2, 1.8, 0x1f93a0, x + q, 2.9, z + d / 2 + .9); b.box(1.8, 2.3, .12, 0x5d4130, x + q, .15, z + d / 2 + .1); } };
+  const flats = (id, x, z, w, d, fl) => { const nc = Math.max(1, Math.round(w / 3.2)), cw = w / nc, bb = bag('plain', false, id), bc = pick([0x3f8f98, 0xd8b27a, 0xe8e4da, 0x7d9bb0]); for (let f = 1; f < fl; f++) for (let c = 1; c < nc; c += 2) for (const s of [-1, 1]) { const px = x - w / 2 + (c + .5) * cw, pz = z + s * (d / 2 + .5), y = .15 + f * 3.2; bb.box(2.7, .14, 1, 0xc9c5bb, px, y - .02, pz); bb.box(2.7, .95, .07, bc, px, y + .1, pz + s * .47); for (const q of [-1, 1]) bb.box(.07, .95, .95, bc, px + q * 1.32, y + .1, pz); bb.box(2.76, .06, .12, 0xf0eee8, px, y + 1.05, pz + s * .47); }  bld(id, x, z, w, d, fl, 'panel', pick([0xf0e4cc, 0xe6d2ae, 0xdfe3dc, 0xf2ddc4])); const b = bag('plain', false, id); b.box(w * .3, 1.6, d * .4, 0xa39b8b, x, fl * 3.2 + .5, z); for (let q = -w / 2 + 6; q < w / 2; q += 13) { b.box(3.4, .2, 1.8, 0x1f93a0, x + q, 2.9, z + d / 2 + .9); b.box(1.8, 2.3, .12, 0x5d4130, x + q, .15, z + d / 2 + .1); } };
   // --- kvartallar ---
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-    const cx = -180 + i * 120, cz = -180 + j * 120, id = `${i}${j}`, b = bag('plain', false, id), tl = bag('tiles', true, id);
+    const cx = -180 + i * 120, cz = -180 + j * 120, id = `${i}${j}`, b = bag('plain', false, id), tl = bag('tiles', true, id), gb = bag('gisht', false, id);
     const zs = j === 2 ? [[7, CAN0], [CAN1, 113]] : [[cz - 53, cz + 53]];
     for (const [z0, z1] of zs) {
       const d = z1 - z0; plane(cx - 53, cx + 53, z0, z1, .15, pave, 4); b.box(106.5, .24, d + .5, 0xcfc8b8, cx, -.1, (z0 + z1) / 2);
@@ -95,7 +84,7 @@ export function buildCity() {
       for (let x = cx - 45; x <= cx + 46; x += 15) for (const z of [z0 + 5.6, z1 - 5.6]) { const f = (z < cz) ? -1 : 1; if (['03', '13', '23', '33'].includes(id) && z < cz || ['00', '30', '21', '31'].includes(id) && z > cz) { if (Math.abs(x - cx) < 40) continue; } if (rnd() < .82) tree(x + rnd(-1.5, 1.5), z, rnd() < .25 ? 1 : 0); }
       if (d > 60) for (let z = z0 + 18; z < z1 - 12; z += 16) for (const x of [cx - 47.5, cx + 47.5]) if (rnd() < .8) tree(x, z, rnd() < .3 ? 1 : 0);
     }
-    const houses = own => { for (const f of [-1, 1]) for (let k = 0; k < 4; k++) house(id, cx - 37 + k * 24.6, cz + f * 29, f, own && f === 1 && k === 2); };
+    const houses = own => { for (const f of [-1, 1]) for (let k = 0; k < 4; k++) (own || f < 0 || k % 3 === 0) && house(id, cx - 37 + k * 24.6, cz + f * 29, f, own && f === 1 && k === 2); };
     if (id === '20') { houses(true); addSign('UYIM', 3.4, .9, 61, 3.4, -135.6); }
     else if (id === '01') houses();
     else if (id === '10') { flats(id, cx - 22, cz - 28, 46, 12, 5); flats(id, cx + 26, cz - 26, 34, 12, 9); flats(id, cx - 26, cz + 24, 34, 12, 9); flats(id, cx + 22, cz + 26, 46, 12, 4); for (let k = 0; k < 9; k++) tree(cx + rnd(-40, 40), cz + rnd(-10, 8)); b.box(5, .1, 5, 0xd9b36c, cx, .16, cz); b.box(.15, 2.4, .15, 0xc8202f, cx - 2, .2, cz); b.box(.15, 2.4, .15, 0xc8202f, cx + 2, .2, cz); b.box(4.2, .15, .15, 0xe8a31c, cx, 2.6, cz); }
@@ -106,24 +95,24 @@ export function buildCity() {
       b.add(new T.CapsuleGeometry(.42, .9, 4, 12), br, cx, y + 3.9, cz); b.add(new T.SphereGeometry(.3, 12, 10), br, cx, y + 5, cz); b.add(new T.ConeGeometry(.33, .6, 12), br, cx, y + 5.35, cz); b.add(new T.CylinderGeometry(.09, .09, 1.6, 8), br, cx + .6, y + 4.9, cz + .5, 0, 0, -.6); b.add(new T.BoxGeometry(.06, 1.6, .14), br, cx + 1.3, y + 6, cz + .5, 0, 0, -.5);
       addSign('JALOLIDDIN MANGUBERDI', 4.6, .8, cx, 4, cz + 1.75, 0, '#5b4a33', '#f3dfae');
       for (const [px, pz] of [[-28, -28], [28, -28], [-28, 28], [28, 28]]) { b.cyl(6, 6.2, .7, 0xcfc4ab, cx + px, .15, cz + pz, 28); b.cyl(5.4, 5.4, .1, 0x5cc0c4, cx + px, .8, cz + pz, 28); b.cyl(.2, .5, 1.6, 0xcfc4ab, cx + px, .8, cz + pz, 10); solids.box(cx + px, cz + pz, 10.5, 10.5); for (let a = 0; a < 6.2; a += .78) tree(cx + px + Math.cos(a) * 13, cz + pz + Math.sin(a) * 13, a % 1.56 < .1 ? 1 : 0); }
-      for (let q = -40; q <= 40; q += 10) if (Math.abs(q) > 12) for (const s of [-1, 1]) { b.box(2, .12, .6, 0x8a5a32, cx + q, .62, cz + s * 5); b.box(.15, .5, .5, 0x30363a, cx + q - .8, .15, cz + s * 5); b.box(.15, .5, .5, 0x30363a, cx + q + .8, .15, cz + s * 5); }
+      
     } else if (id === '21') { // savdo ko'chasi
-      const names = ['DORIXONA', 'NONVOYXONA', null, 'KITOBLAR', 'SARTAROSH'], cols = [0xe9efe9, 0xecd9b2, 0xf5ecd8, 0xd7e3ea, 0xeadbd3], aw = [0x2f8a57, 0xc77f2a, 0x12818f, 0x2d5d8c, 0xa33a3a];
-      names.forEach((n, k) => { const x = 60 + (k - 2) * 18.4; bld(id, x, -23, 17.6, 14, 2, 'brick', cols[k]); b.box(14, 2.7, .3, 0x26343b, x, .15, -15.8); for (let q = -6; q <= 6; q += 3) b.box(.14, 2.7, .4, 0xe9e6de, x + q, .15, -15.8); const a = new T.BoxGeometry(15, .1, 2.2); b.add(a, aw[k], x, 3.15, -14.9, 0, .28); if (n) addSign(n, 8, 1.1, x, 4.1, -15.75, 0, '#' + aw[k].toString(16).padStart(6, '0')); });
+      const names = ['OZIQ-OVQAT', 'MILLIY TAOMLAR', null, 'KIYIMLAR', 'SARTAROSH'], cols = [0xe9efe9, 0xecd9b2, 0xf5ecd8, 0xd7e3ea, 0xeadbd3], aw = [0x2f8a57, 0xc77f2a, 0x12818f, 0x2d5d8c, 0xa33a3a];
+      names.forEach((n, k) => { const x = 60 + (k - 2) * 18.4; bld(id, x, -23, 17.6, 14, 2, 'brick', cols[k]); { const q = new T.PlaneGeometry(14, 2.7), t = vitrina(k, k === 2), m = new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .2, roughness: .06, metalness: .1 }); vit.push(m); put(new T.Mesh(q, m), x, 1.5, -15.62); } for (let q = -6; q <= 6; q += 3) b.box(.14, 2.7, .4, 0xe9e6de, x + q, .15, -15.8); const a = new T.BoxGeometry(15, .1, 2.2); b.add(a, aw[k], x, 3.15, -14.9, 0, .28); if (n) addSign(n, 8, 1.1, x, 4.1, -15.75, 0, '#' + aw[k].toString(16).padStart(6, '0')); });
       flats(id, 34, -84, 38, 12, 5); flats(id, 84, -84, 40, 12, 7); bld(id, 60, -56, 30, 10, 3, 'glass', 0xffffff); for (let k = 0; k < 10; k++) tree(rnd(18, 102), -70 + rnd(-3, 3)); for (let k = 0; k < 6; k++) tree(16 + k * 5, -40);
     } else if (id === '31') { // avtosalon
-      bld(id, 180, -30, 50, 24, 2, 'glass', 0xffffff, 0x23343c); b.box(52, 1.2, 1, 0x12818f, 180, 6.4, -17.6); addSign('URGANCH AVTOSALON', 18, 1.5, 180, 7.2, -17, 0, '#0b2f3d'); let k = 0; for (const c of ['amu', 'karvon', 'jayhun', 'gt']) { const x = 154 + k++ * 17.4; b.cyl(3.3, 3.5, .3, 0xe3ddd0, x, .15, -14 + 3.4 - 1.4, 28); put(carMesh(c), x, .45, -12, .6); solids.box(x, -12, 3.6, 4.2); }
+      bld(id, 180, -30, 50, 24, 2, 'glass', 0xffffff, 0x23343c); b.box(52, 1.2, 1, 0x12818f, 180, 6.4, -17.6); addSign('URGANCH AVTOSALON', 18, 1.5, 180, 7.2, -17, 0, '#0b2f3d'); let k = 0; for (const c of ['malika', 'jayhun', 'tog', 'gt']) { const x = 154 + k++ * 17.4; b.cyl(3.3, 3.5, .3, 0xe3ddd0, x, .15, -14 + 3.4 - 1.4, 28); put(carMesh(c), x, .45, -12, .6); solids.box(x, -12, 3.6, 4.2); }
       flats(id, 156, -84, 40, 12, 9); flats(id, 206, -82, 36, 12, 5); for (let q = 0; q < 12; q++) tree(rnd(134, 226), -62 + rnd(-6, 6));
     } else if (j === 2) {
-      flats(id, cx - 24, 30, 40, 12, pick([4, 5, 7])); flats(id, cx + 25, 30, 38, 12, pick([4, 5, 9])); if (i === 1) { bld(id, cx, 90, 44, 16, 3, 'glass', 0xffffff); portal(b, tl, 12, 13, 3, cx, .15, 99.5); addSign('XORAZM TEATRI', 12, 1.3, cx, 14.2, 99.6, 0, '#0b2f3d', '#f3dfae'); solids.box(cx, 99.5, 12, 3); } else { flats(id, cx - 24, 91, 38, 12, pick([4, 5])); flats(id, cx + 24, 91, 40, 12, pick([5, 7, 9])); }
+      flats(id, cx - 24, 30, 40, 12, pick([4, 5, 7])); flats(id, cx + 25, 30, 38, 12, pick([4, 5, 9])); if (i === 1) { bld(id, cx, 90, 44, 16, 3, 'glass', 0xffffff); portal(gb, tl, 12, 13, 3, cx, .15, 99.5); addSign('XORAZM TEATRI', 12, 1.3, cx, 14.2, 99.6, 0, '#0b2f3d', '#f3dfae'); solids.box(cx, 99.5, 12, 3); } else { flats(id, cx - 24, 91, 38, 12, pick([4, 5])); flats(id, cx + 24, 91, 40, 12, pick([5, 7, 9])); }
       for (let x = cx - 44; x < cx + 46; x += 8) { tree(x, 47.5, 2, rnd(.8, 1.1)); tree(x + 4, 72.5, 2, rnd(.8, 1.1)); }
     } else if (id === '00') { // aeroport
-      bld(id, cx, -156, 76, 18, 3, 'glass', 0xffffff, 0xdfe6e6); for (const q of [-28, -14, 0, 14, 28]) portal(b, tl, 11, 11.5, 2, cx + q, .15, -146.4); solids.box(cx, -146.4, 68, 2.4); addSign('URGANCH XALQARO AEROPORTI', 34, 2.2, cx, 13, -145.2, 0, '#0b2f3d'); b.cyl(1.6, 2.2, 18, 0xe6e2d6, cx + 44, .15, -164, 14); b.cyl(3.6, 2.4, 3.4, 0x2f5a68, cx + 44, 18, -164, 10); b.cyl(3.9, 3.9, .5, 0xe6e2d6, cx + 44, 21.4, -164, 10);
+      bld(id, cx, -156, 76, 18, 3, 'glass', 0xffffff, 0xdfe6e6); for (const q of [-28, -14, 0, 14, 28]) portal(gb, tl, 11, 11.5, 2, cx + q, .15, -146.4); solids.box(cx, -146.4, 68, 2.4); addSign('URGANCH XALQARO AEROPORTI', 34, 2.2, cx, 13, -145.2, 0, '#0b2f3d'); b.cyl(1.6, 2.2, 18, 0xe6e2d6, cx + 44, .15, -164, 14); b.cyl(3.6, 2.4, 3.4, 0x2f5a68, cx + 44, 18, -164, 10); b.cyl(3.9, 3.9, .5, 0xe6e2d6, cx + 44, 21.4, -164, 10);
       slab(cx, -205, 98, 40, asphalt); for (let q = -44; q < 45; q += 9) b.box(5, .03, .5, 0xf5f5f0, cx + q, .2, -218); // samolyot
       const P = [cx - 4, 3.4, -196], fu = new T.CapsuleGeometry(1.9, 24, 8, 20); fu.rotateZ(Math.PI / 2); b.add(fu, 0xf7f7f3, ...P); const wg = new T.Shape(); wg.moveTo(3, 0); wg.lineTo(-1, 0); wg.lineTo(-5.5, 14); wg.lineTo(-3.6, 14); wg.closePath(); for (const s of [1, -1]) { const q = new T.ExtrudeGeometry(wg, { depth: .3, bevelEnabled: false }); q.rotateX(Math.PI / 2 * s); b.add(q, 0xdfe5e6, P[0] + 1, 2.9, P[2]); b.add(new T.CylinderGeometry(.9, .8, 3, 14), 0x12818f, P[0] + .6, 2, P[2] + s * 5, 0, 0, Math.PI / 2); b.box(3, .15, 5, 0xdfe5e6, P[0] - 12.4, 4.4, P[2] + s * 2.6); }
       const tf = new T.Shape(); tf.moveTo(0, 0); tf.lineTo(-4, 0); tf.lineTo(-5, 5.4); tf.lineTo(-3, 5.4); tf.closePath(); const tg = new T.ExtrudeGeometry(tf, { depth: .3, bevelEnabled: false }); b.add(tg, 0x12818f, P[0] - 9, 4.6, P[2] - .15); b.box(24, .3, 3.86, 0x12818f, P[0], 3.1, P[2]); for (let q = -9; q < 11; q += 1.2) b.box(.5, .5, 3.84, 0x20323c, P[0] + q, 3.8, P[2]); for (const [q, s] of [[9, 0], [-1, 2], [-1, -2]]) b.box(.7, 1.6, .5, 0x222629, P[0] + q, .2, P[2] + s); solids.box(P[0], P[2], 28, 4);
     } else if (id === '03') { // vokzal
-      bld(id, cx, 152, 64, 16, 2, 'brick', 0xf1e2c0, 0x9c7a50); portal(b, tl, 16, 16, 5, cx, .15, 143, Math.PI * 0 + Math.PI); solids.box(cx, 143, 16, 5); for (const s of [-1, 1]) { minaret(b, tl, 1.5, 15, cx + s * 11, .15, 142); solids.box(cx + s * 11, 142, 3, 3); } addSign('URGANCH VOKZALI', 13, 1.4, cx, 14.6, 140.2, Math.PI, '#0b2f3d', '#f3dfae');
+      bld(id, cx, 152, 64, 16, 2, 'brick', 0xf1e2c0, 0x9c7a50); portal(gb, tl, 16, 16, 5, cx, .15, 143, Math.PI * 0 + Math.PI); solids.box(cx, 143, 16, 5); for (const s of [-1, 1]) { minaret(gb, tl, 1.5, 15, cx + s * 11, .15, 142); solids.box(cx + s * 11, 142, 3, 3); } addSign('URGANCH VOKZALI', 13, 1.4, cx, 14.6, 140.2, Math.PI, '#0b2f3d', '#f3dfae');
       slab(cx, 185, 100, 40, asphalt); for (const z of [176, 184, 196]) { for (const q of [-.75, .75]) b.box(106, .16, .1, 0x8e9499, cx, .3, z + q); for (let x = cx - 52; x < cx + 53; x += 1.6) b.box(.35, .12, 2.6, 0x5d4a38, x, .19, z); } b.box(90, .9, 4, 0xc9bfa8, cx, .15, 180);
       for (let k = 0; k < 4; k++) { const x = cx - 33 + k * 22; b.box(20.6, 2.9, 3, k ? 0xf3f4f1 : 0x12818f, x, .9, 184); b.box(20.7, .9, 3.05, 0x1f3947, x, 2.2, 184); b.box(20.7, .3, 3.06, 0x0f9aa8, x, 1.2, 184); b.box(20, .5, 2.4, 0xb9c0c2, x, 3.8, 184); for (const q of [-7, 7]) b.box(3, .7, 2.4, 0x25282b, x + q, .3, 184); } solids.box(cx, 184, 88, 3.4); solids.box(cx, 180, 90, 4);
     } else if (id === '13') { // bozor
@@ -134,31 +123,30 @@ export function buildCity() {
       b.box(2.5, 2.6, 5.4, 0xe7e3d8, -90, .9, 131); b.box(2.3, 1.9, 2, 0x2d5d8c, -90, .7, 135); b.box(2.2, .8, 1.7, 0x1b2b33, -90, 1.8, 135.4); for (const z of [129.4, 132, 135]) for (const s of [-1, 1]) b.add(new T.CylinderGeometry(.48, .48, .35, 14), 0x15181b, -90 + s * 1.1, .6, z, 0, 0, Math.PI / 2); solids.box(-90, 132, 2.7, 8.4);
     } else if (id === '23') { // kuryer va moyka
       bld(id, 34, 150, 44, 20, 2, 'brick', 0xdbe3e4, 0x54636a); addSign('TEZKOR KURYER', 14, 1.7, 34, 5, 139.8, Math.PI, '#d9541e'); for (const q of [-13, 0, 13]) { b.box(6, 3.4, .2, 0xd9541e, 34 + q, .15, 139.9); for (let y = .5; y < 3.4; y += .5) b.box(6, .05, .24, 0xa53c10, 34 + q, y, 139.9); }
-      for (const q of [-8, 0, 8]) b.box(.5, 4, 9, 0xe9edec, 90 + q, .15, 145); for (const q of [-8, 0, 8]) solids.box(90 + q, 145, .5, 9); b.box(17.5, .6, 10, 0x1c8fd0, 90, 4.1, 145); addSign('AVTOMOYKA', 9, 1.2, 90, 5.3, 139.9, Math.PI, '#1c6fb0'); put(carMesh('amu', 0x8c7a5c), 86, .15, 146, 0); solids.box(86, 146, 2, 4.6);
+      for (const q of [-8, 0, 8]) b.box(.5, 4, 9, 0xe9edec, 90 + q, .15, 145); for (const q of [-8, 0, 8]) solids.box(90 + q, 145, .5, 9); b.box(17.5, .6, 10, 0x1c8fd0, 90, 4.1, 145); addSign('AVTOMOYKA', 9, 1.2, 90, 5.3, 139.9, Math.PI, '#1c6fb0'); 
       flats(id, 38, 200, 40, 12, 5); flats(id, 86, 200, 36, 12, 7); for (let q = 0; q < 10; q++) tree(rnd(18, 104), 180 + rnd(-5, 5));
     } else if (id === '33') { // AYOQSH
       b.box(20, .7, 11, 0xf4f4f0, 160, 5, 141); b.box(20.2, .35, 11.2, 0x2f8a57, 160, 5.2, 141); for (const [x, z] of [[153, 141], [167, 141]]) { b.box(.6, 5, .6, 0xd8dcda, x, .15, z); b.box(1.1, 1.8, .7, 0x2f8a57, x, .3, z - 1); b.box(.8, .5, .75, 0x1b2b33, x, 1.4, z - 1); solids.box(x, z - .5, 1.2, 1.8); } bld(id, 160, 158, 18, 8, 1, 'glass', 0xffffff); addSign('BENZIN', 7, 1.1, 160, 5.35, 135.3, Math.PI, '#2f8a57');
-      flats(id, 206, 150, 34, 12, 9); flats(id, 156, 200, 40, 12, 5); flats(id, 206, 200, 36, 12, 7); for (let q = 0; q < 10; q++) tree(rnd(136, 226), 178 + rnd(-5, 5));
+      bld(id, 206, 156, 36, 10, 1, 'brick', 0xdfe3dc, 0x8a4a3a); addSign('QURILISH MOLLARI', 16, 1.6, 206, 4.4, 150.6, Math.PI, '#8a4a1c'); { const q = bag('qizil', false, id); for (const x of [193, 196, 199]) { q.box(2.2, 1.3, 1.4, 0xffffff, x, .15, 146); solids.box(x, 146, 2.2, 1.4); } for (let k = 0; k < 14; k++) b.box(5, .12, .2, 0xc09259, 216, .15 + Math.floor(k / 5) * .13, 145 + (k % 5) * .24); solids.box(216, 145.5, 5, 1.3); const c = []; for (let k = 0; k < 24; k++) c.push([205 + (k % 4) * .66, .16 + Math.floor(k / 8) * .17, 145.4 + Math.floor(k % 8 / 4) * .95, 0]); g.add(props('cement_bag', c)); solids.box(206, 146, 3, 2); const t = bag('tom', false, id); for (let k = 0; k < 5; k++) t.box(3, .05, 1.8, [0x9a4636, 0x3f6f7a, 0x9aa3ab][k % 3], 211.5, .15 + k * .06, 146); } flats(id, 156, 200, 40, 12, 5); flats(id, 206, 200, 36, 12, 7); for (let q = 0; q < 10; q++) tree(rnd(136, 226), 178 + rnd(-5, 5));
     } else if (id === '30') { // qovun dalasi
-      const soil = new T.MeshStandardMaterial({ map: noise('#80623f', .12), roughness: 1 }); plane(136, 224, -224, -142, .22, soil, 8); for (let z = -220; z < -144; z += 4) { b.box(86, .16, 1.3, 0x5f7d34, 180, .2, z); for (let x = 139; x < 222; x += 2.4) { const q = new T.IcosahedronGeometry(rnd(.35, .65), 0); q.scale(1, .5, 1); b.add(q, pick([0x5c8a34, 0x6d9a3d, 0x4c7a2f]), x + rnd(-.6, .6), .4, z + rnd(-.5, .5)); } }
+      const soil = ground('tuproq'); plane(136, 224, -224, -142, .22, soil, 8); for (let z = -220; z < -144; z += 4) { b.box(86, .16, 1.3, 0x7a5c3c, 180, .2, z); for (let x = 139; x < 222; x += 1.7) trees.push([x + rnd(-.4, .4), z + rnd(-.3, .3), 3, rnd(.8, 1.35)]); }
       b.box(3, .15, 1.8, 0x8a5a32, 150, .8, -139.5); for (const s of [-1, 1]) { b.box(3, .5, .1, 0x8a5a32, 150, .9, -139.5 + s * .9); b.add(new T.TorusGeometry(.5, .08, 6, 18), 0x4a3220, 150, .65, -139.5 + s); } solids.box(150, -139.5, 3, 2); b.box(5, .5, 4, 0x8a5a32, 205, .15, -137); for (const [x, z] of [[-2.4, -1.9], [2.4, -1.9], [-2.4, 1.9], [2.4, 1.9]]) b.box(.16, 3, .16, 0x7a4f2c, 205 + x, .15, -137 + z); const r = new T.ConeGeometry(4.2, 1.4, 4); r.rotateY(Math.PI / 4); b.add(r, 0xc9a25a, 205, 3.8, -137); solids.box(205, -137, 5, 4);
     }
   }
   // atrof: uzoq daraxtzor va uylar
-  for (let k = 0; k < 90; k++) { const a = k / 90 * 6.283, r = rnd(275, 420), x = Math.cos(a) * r * 1.05, z = Math.sin(a) * r * 1.05; if (Math.max(Math.abs(x), Math.abs(z)) > 262 && Math.abs(z - 60) > 15) trees.push([x, z, rnd() < .6 ? 1 : 0, rnd(1, 1.7)]); }
+  for (let k = 0; k < 26; k++) { const a = k / 26 * 6.283 + rnd(-.05, .05), r = rnd(340, 440) * 1.1, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.abs(z - 60) > 24) bld('u' + (k >> 3), x, z, rnd(26, 44), 13, pick([4, 5, 5, 9]), pick(['panel', 'brick']), pick([0xf0e4cc, 0xe6d2ae, 0xdfe3dc])); }
+  for (let k = 0; k < 260; k++) { const a = k / 260 * 6.283, r = rnd(272, 400), x = Math.cos(a) * r * 1.05, z = Math.sin(a) * r * 1.05; if (Math.max(Math.abs(x), Math.abs(z)) > 262 && Math.abs(z - 60) > 15) trees.push([x, z, rnd() < .6 ? 1 : 0, rnd(1, 1.7)]); }
   for (const k in bags) { const b = bags[k], m = b.mesh(mats[b.k], b !== mark); g.add(m); }
   // --- daraxtlar ---
-  const tb = [new Bag, new Bag, new Bag], leaf = (b, r, c, x, y, z, sy = 1) => { const q = new T.IcosahedronGeometry(r, 1), a = q.attributes.position; for (let i = 0; i < a.count; i++) { const n = 1 + Math.sin(a.getX(i) * 9 + a.getY(i) * 7 + a.getZ(i) * 5) * .1; a.setXYZ(i, a.getX(i) * n, a.getY(i) * n * sy, a.getZ(i) * n); } q.computeVertexNormals(); b.add(q, c, x, y, z); };
-  tb[0].cyl(.13, .22, 2.4, 0x6b4c31, 0, 0, 0, 7); leaf(tb[0], 1.5, 0x55792f, 0, 3.6, 0); leaf(tb[0], 1.1, 0x648b38, .9, 3.2, .4); leaf(tb[0], 1.1, 0x4b6d2a, -.8, 3.4, -.5); leaf(tb[0], .9, 0x6f963f, .1, 4.6, .1);
-  tb[1].cyl(.12, .2, 2, 0x8b7a62, 0, 0, 0, 7); leaf(tb[1], 1, 0x4f7a35, 0, 4.4, 0, 3); leaf(tb[1], .7, 0x5f8a3e, .2, 6.6, 0, 2.4);
-  tb[2].cyl(.14, .24, 2.6, 0x6b5a3f, 0, 0, 0, 7); leaf(tb[2], 1.7, 0x7c9a45, 0, 3.5, 0, .85); for (let a = 0; a < 6; a++) leaf(tb[2], .62, 0x8aa950, Math.cos(a) * 1.4, 2.5, Math.sin(a) * 1.4, 1.9);
-  const O = new T.Object3D, treeMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: false });
-  tb.forEach((b, t) => { const l = trees.filter(q => q[2] === t), im = new T.InstancedMesh(b.geo(), treeMat, l.length); l.forEach(([x, z, , s], i) => { O.position.set(x, .1, z); O.rotation.y = x * 7; O.scale.setScalar(s); O.updateMatrix(); im.setMatrixAt(i, O.matrix); }); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; g.add(im); });
+  g.add(plant(trees)); const O = new T.Object3D;
+  const gr = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const id = `${i}${j}`; if (['13', '21', '31', '33', '23', '30', '00', '03'].includes(id)) continue; const cx = -180 + i * 120, cz = -180 + j * 120, l = []; for (let k = 0; k < 800; k++) { const x = cx + rnd(-47, 47), z = cz + rnd(-47, 47), p = { x, z }; if (j === 2 && z > 46 && z < 74 || id === '11' && (Math.abs(x - cx) < 7 || Math.abs(z - cz) < 7 || Math.hypot(x - cx, z - cz) < 18) || id === '01' && z > cz + 13 && Math.abs(x - cx) < 25) continue; if (!solids.push(p, .5)) l.push([x, z]); } const m = tufts(l); m.cx = cx; m.cz = cz; g.add(m); gr.push(m); }
+  const bench = [], bins = []; for (let q = -40; q <= 40; q += 10) if (Math.abs(q) > 12) for (const s of [-1, 1]) bench.push([-60 + q, .2, -60 + s * 5, s > 0 ? Math.PI : 0, 1.1]); for (const l of LINES) for (let i = 0; i < 4; i++) for (const t of [27, 95]) { const p = LINES[i] + t; if (l < 240) bins.push([p, .15, l + 8.3, 0, .8]); } g.add(props('painted_wooden_bench', bench), props('metal_trash_can', bins));
+  const bx = []; for (let k = 0; k < 26; k++) bx.push([-98 + rnd(0, 16) + (k % 2) * 58, .15 + (k % 5 ? 0 : .45), 144.2 + rnd(-.5, .5), rnd(0, 6), 1]); g.add(props('cardboard_box_01', bx));
   O.rotation.set(0, 0, 0); O.scale.setScalar(1);
   // --- chiroqlar ---
   for (const l of LINES) for (let i = 0; i < 4; i++) for (const t of [18, 52, 76, 106]) { const p = LINES[i] + t; if (!(p > 45 && p < 76)) lamps.push([l + 7.6, p, -Math.PI / 2]); lamps.push([p, l + 7.6, Math.PI]); }
   const lb = new Bag; lb.cyl(.07, .11, 6.4, 0x39484f, 0, 0, 0, 7); lb.box(.09, .09, 2.2, 0x39484f, 0, 6.3, 1); lb.box(.3, .1, .7, 0x39484f, 0, 6.28, 2);
-  const inst = (geo, mat, list, f) => { const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { O.rotation.set(0, 0, 0); O.scale.setScalar(1); f(q); O.updateMatrix(); im.setMatrixAt(i, O.matrix); }); im.frustumCulled = false; g.add(im); return im; };
+  const inst = (geo, mat, list, f) => { const im = new T.InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { O.rotation.set(0, 0, 0); O.scale.setScalar(1); f(q); O.updateMatrix(); im.setMatrixAt(i, O.matrix); }); g.add(im); return im; };
   inst(lb.geo(), mats.plain, lamps, ([x, z, r]) => { O.position.set(x, .1, z); O.rotation.y = r; });
   const bulb = new T.MeshBasicMaterial({ color: 0xcfcfc4 }), at = ([x, z, r], y) => O.position.set(x + Math.sin(r) * 2, y, z + Math.cos(r) * 2);
   inst(new T.BoxGeometry(.24, .05, .6), bulb, lamps, q => { at(q, 6.34); O.rotation.y = q[2]; });
@@ -174,7 +162,8 @@ export function buildCity() {
   // do'kon ichidagi mollar (sotib olingach ko'rinadi)
   const goods = new Bag; for (let k = 0; k < 6; k++) { const x = 55 + k * 2; goods.box(1.6, .6, .9, 0x9a6a3a, x, .15, -13.4); for (let m = 0; m < 9; m++) goods.add(new T.IcosahedronGeometry(.19, 1), [0xe8c33a, 0xd9812e, 0xc94b2e, 0x8fae3e, 0xe6b55a, 0x7a9ec2][k], x + rnd(-.6, .6), .88 + (m > 6 ? .2 : 0), -13.4 + rnd(-.25, .25)); }
   const goodsM = goods.mesh(mats.plain); goodsM.visible = false; g.add(goodsM); const shopSign = addSign('SOTILADI', 9, 1.3, 60, 4.2, -15.7, 0, '#8a4a1c');
-  const setShop = own => { if (!own || goodsM.visible) return; goodsM.visible = true; shopSign.visible = false; addSign("MENING DO'KONIM", 11, 1.4, 60, 4.2, -15.6, 0, '#0b7285'); };
-  const setNight = k => { night.forEach(m => m.emissiveIntensity = k * .9); mats.glass.emissiveIntensity = k * .55; signs.forEach(m => m.emissiveIntensity = .12 + k * .75); pool.opacity = k * .55; bulb.color.setRGB(.8 + k * .5, .8 + k * .3, .76); };
-  return { group: g, solids, rects, setNight, signal, setShop, water, mats };
+  const setShop = own => { if (!own || goodsM.visible) return; goodsM.visible = true; vit[2].map = vit[2].emissiveMap = vitrina(2); shopSign.visible = false; addSign("MENING DO'KONIM", 11, 1.4, 60, 4.2, -15.6, 0, '#0b7285'); };
+  const setNight = k => { vit.forEach(m => m.emissiveIntensity = .18 + k * .75); night.forEach(m => m.emissiveIntensity = k * .9); mats.glass.emissiveIntensity = k * .55; signs.forEach(m => m.emissiveIntensity = .12 + k * .75); pool.opacity = k * .55; bulb.color.setRGB(.8 + k * .5, .8 + k * .3, .76); };
+  const tick = (p, t) => { water.material.normalMap.offset.set(t * .012, t * .02); for (const m of gr) m.visible = Math.abs(p.x - m.cx) < 95 && Math.abs(p.z - m.cz) < 95; };
+  return { tick, group: g, solids, rects, setNight, signal, setShop, water, mats };
 }

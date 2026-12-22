@@ -1,10 +1,15 @@
 // O'yin balansi: narxlar, mashinalar, mollar, sayohatlar. Raqamlarni shu yerda o'zgartiring.
 export const CARS = {
-  shovot: { name: 'Shovot', note: 'Bobodan qolgan kichik mashina', price: 0, max: 24, acc: 6, cargo: 6, tank: 30, L: 3.5, W: 1.56, H: 1.48, kind: 'hatch', color: 0xf2f0e6 },
-  amu: { name: 'Amu', note: 'Qulay oilaviy sedan', price: 4e6, max: 33, acc: 8, cargo: 10, tank: 45, L: 4.6, W: 1.82, H: 1.45, kind: 'sedan', color: 0xffffff },
-  karvon: { name: 'Karvon', note: "Furgon: do'kon uchun eng ko'p yuk", price: 6e6, max: 27, acc: 6, cargo: 30, tank: 55, L: 4.7, W: 1.85, H: 1.98, kind: 'van', color: 0xe9e4d4 },
-  jayhun: { name: 'Jayhun', note: "Baland yo'ltanlamas", price: 15e6, max: 38, acc: 9.5, cargo: 16, tank: 65, L: 4.75, W: 1.94, H: 1.78, kind: 'suv', color: 0x1f4e79 },
-  gt: { name: 'Xorazm GT', note: 'Shahardagi eng tez mashina', price: 35e6, max: 56, acc: 15, cargo: 4, tank: 60, L: 4.55, W: 1.96, H: 1.24, kind: 'sport', color: 0xc8202f },
+  shovot: { name: 'Shovot', note: 'Bobodan qolgan eski sedan', price: 0, max: 27, acc: 5.5, cargo: 7, tank: 40, L: 4.35, W: 1.66, H: 1.39, kind: 'nex', color: 0xe9e7dd },
+  qumri: { name: 'Qumri', note: 'Shahar uchun kichkina mashina', price: 2.5e6, max: 26, acc: 6, cargo: 5, tank: 32, L: 3.5, W: 1.5, H: 1.48, kind: 'mini', color: 0xd8c43a },
+  karvon: { name: 'Karvoncha', note: "Mikroavtobus: do'kon uchun eng ko'p yuk", price: 5e6, max: 25, acc: 5.5, cargo: 30, tank: 40, L: 3.5, W: 1.48, H: 1.88, kind: 'micro', color: 0xf2f2ee },
+  amu: { name: 'Amu', note: 'Xalqning sevimli sedani', price: 8e6, max: 33, acc: 7.5, cargo: 11, tank: 48, L: 4.48, W: 1.74, H: 1.51, kind: 'kob', color: 0xffffff },
+  sarbon: { name: 'Sarbon', note: 'Qulay oilaviy sedan', price: 12e6, max: 36, acc: 8.2, cargo: 10, tank: 55, L: 4.52, W: 1.75, H: 1.45, kind: 'sedan', color: 0x2a2d31 },
+  jayhun: { name: 'Jayhun', note: 'Zamonaviy krossover', price: 20e6, max: 38, acc: 9, cargo: 16, tank: 58, L: 4.4, W: 1.82, H: 1.66, kind: 'suv', color: 0x1f4e79 },
+  malika: { name: 'Malika', note: 'Biznes sedan', price: 28e6, max: 44, acc: 11, cargo: 11, tank: 62, L: 4.95, W: 1.87, H: 1.47, kind: 'big', color: 0x15171a },
+  shabada: { name: 'Shabada EV', note: 'Chet el elektromobili: quvvati arzon', price: 35e6, max: 48, acc: 14, cargo: 10, tank: 70, L: 4.95, W: 1.9, H: 1.48, kind: 'ev', color: 0x5d7f8f },
+  tog: { name: 'Tog‘ 500', note: "Chet elning kvadrat yo'ltanlamasi", price: 60e6, max: 46, acc: 11, cargo: 20, tank: 90, L: 4.75, W: 1.92, H: 1.96, kind: 'box', color: 0x1b1d1f },
+  gt: { name: 'Lochin GT', note: 'Shahardagi eng tez mashina', price: 90e6, max: 62, acc: 17, cargo: 3, tank: 65, L: 4.5, W: 1.94, H: 1.24, kind: 'sport', color: 0xb5161f },
 };
 export const COLORS = [0xffffff, 0x1b1d21, 0x9aa3ab, 0xc8202f, 0x1f4e79, 0x0f9aa8, 0xe8a31c, 0x2f6b3c];
 export const PAINT_PRICE = 150000;
@@ -34,7 +39,28 @@ export const TRIPS = {
   parij: { name: 'Parij', from: 'aeroport', price: 12e6, place: 'Eyfel minorasi', souv: 80000 },
 };
 
+// Uy qurish: material birligi = yukxonadagi 1 quti
+export const MATS = {
+  sement: { name: 'Sement', cost: 60000 }, gisht: { name: 'G‘isht', cost: 50000 }, yogoch: { name: 'Yog‘och', cost: 90000 },
+  tunuka: { name: 'Tom tunukasi', cost: 140000 }, oyna: { name: 'Eshik va oyna', cost: 250000 }, boyoq: { name: 'Bo‘yoq va kafel', cost: 120000 },
+};
+export const LAND_PRICE = 2e6;
+export const STAGES = [
+  { name: 'Poydevor', need: { sement: 6 }, pay: 4e5, h: 5 }, { name: 'Devorlar', need: { gisht: 12, sement: 4 }, pay: 8e5, h: 8 }, { name: 'Tom', need: { yogoch: 5, tunuka: 6 }, pay: 7e5, h: 6 },
+  { name: 'Eshik va derazalar', need: { oyna: 4 }, pay: 4e5, h: 4 }, { name: 'Pardoz va hovli', need: { boyoq: 6, sement: 2 }, pay: 6e5, h: 6 },
+];
+export const FOOD = {
+  osh: { name: 'Xorazmcha palov', price: 35000, food: 75, en: 8 }, lagmon: { name: 'Lag‘mon', price: 28000, food: 55, en: 6 }, shashlik: { name: 'Shashlik', price: 45000, food: 60, en: 10 }, somsa: { name: 'Tandir somsa', price: 9000, food: 22, en: 2 }, choy: { name: 'Ko‘k choy', price: 5000, food: 4, en: 14 },
+};
+export const CLOTHES = {
+  p_oddiy: { name: 'Oq futbolka va jinsi', price: 0, note: 'Bor kiyimingiz' }, p_ish: { name: 'Ko‘k futbolka va krossovka', price: 250000, note: 'Yengil: tezroq yurasiz' }, p_usta: { name: 'Ish kiyimi', price: 450000, note: 'Hammollik va dalada haq 15% ko‘p' }, p_sport: { name: 'Uzun yengli kiyim', price: 350000, note: 'Kuryerlikda haq 10% ko‘p' }, p_kastyum: { name: 'Kostyum', price: 2.5e6, note: 'Do‘koningizga xaridor ko‘proq keladi' },
+};
 export const PLACES = {
+  yer: { name: 'Qurilish yeri', x: -167.8, z: -10 },
+  oshxona: { name: 'Milliy taomlar', x: 41.6, z: -11 },
+  kiyim: { name: 'Kiyim do‘koni', x: 78.4, z: -11 },
+  oziq: { name: 'Oziq-ovqat', x: 23.2, z: -11 },
+  qurilish: { name: 'Qurilish mollari', x: 206, z: 133 },
   uy: { name: 'Uyim', x: 60, z: -130 },
   bozor: { name: 'Dehqon bozori', x: -60, z: 133 },
   ulgurji: { name: 'Ulgurji ombor', x: -24, z: 131 },

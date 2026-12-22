@@ -3,25 +3,27 @@ import * as T from 'three';
 import { Bag, portal, minaret, uvm, rnd, canvasTex, sign } from './build3d.js';
 import { Solids } from './world.js';
 import { TRIPS } from './data.js';
+import { A } from './assets.js';
+import { plant } from './nature.js';
 export function buildTrip(id, mats) {
   const g = new T.Group, b = new Bag, t = new Bag(true), gl = new Bag(true), s = new Solids, sand = 0xd2ac78;
   const uz = ['xiva', 'buxoro', 'samarqand'].includes(id), base = { xiva: '#c9ad82', buxoro: '#cdb48c', samarqand: '#c6b79c', toshkent: '#b5b6b0', istanbul: '#c2c0b6', dubay: '#d9cdb4', parij: '#cfc6ac' }[id];
-  const tex = canvasTex(256, 256, c => { c.fillStyle = base; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = rnd(-.07, .07); c.fillStyle = v < 0 ? `rgba(60,40,20,${-v})` : `rgba(255,255,255,${v * 1.6})`; c.fillRect(i * 32 + 1 + (uz && j % 2 ? 16 : 0), j * 32 + 1, 30, 30); } });
-  const gm = (w, y, col, map) => { const q = new T.PlaneGeometry(w, w); if (map) uvm(q, w / 9, w / 9); q.rotateX(-Math.PI / 2); const m = new T.Mesh(q, new T.MeshStandardMaterial({ color: col, map, roughness: .95 })); m.position.y = y; m.receiveShadow = true; g.add(m); };
-  gm(900, -.1, id === 'dubay' ? 0xe0c590 : id === 'parij' ? 0x7d9a52 : 0xbfa777); gm(130, 0, 0xffffff, tex);
-  const tr = (x, z, k = 1) => { b.cyl(.16, .26, 2.6 * k, 0x6b4c31, x, 0, z, 7); for (const [a, r, y] of [[0, 1.7, 3.8], [1, 1.2, 3.2], [4, 1.2, 3.4]]) b.add(new T.IcosahedronGeometry(r * k, 1), [0x55792f, 0x648b38, 0x4b6d2a][a % 3], x + Math.cos(a) * a * .22, y * k, z + Math.sin(a) * .7); s.box(x, z, .6, .6); };
+  const tex = A.tex.yolak.clone(), far = A.tex.dasht.clone(), trs = [], bk = new Bag;
+  const gm = (w, y, col, map) => { const q = new T.PlaneGeometry(w, w); if (map) uvm(q, w / 6, w / 6); q.rotateX(-Math.PI / 2); const m = new T.Mesh(q, new T.MeshStandardMaterial({ color: col, map, roughness: .95 })); m.position.y = y; m.receiveShadow = true; g.add(m); };
+  gm(900, -.1, id === 'dubay' ? 0xe0c590 : id === 'parij' ? 0xa9c078 : 0xffffff, far); gm(130, 0, base, tex);
+  const tr = (x, z, k = 1) => { trs.push([x, z, id === 'parij' ? 1 : 0, 1.15 * k]); s.box(x, z, .6, .6); };
   const palm = (x, z) => { b.cyl(.18, .3, 7, 0x8b6b45, x, 0, z, 8); for (let a = 0; a < 9; a++) { const q = new T.ConeGeometry(.35, 3.4, 4); q.scale(1, 1, .2); q.translate(0, 1.7, 0); q.rotateX(1.9); q.rotateY(a * .698); b.add(q, a % 2 ? 0x5d8a3a : 0x6f9c42, x, 7, z); } s.box(x, z, .7, .7); };
   const tower = (x, z, w, d, h, c = 0xffffff) => { for (const [pw, px, pz, r] of [[w, 0, d / 2, 0], [w, 0, -d / 2, Math.PI], [d, w / 2, 0, Math.PI / 2], [d, -w / 2, 0, -Math.PI / 2]]) { const q = new T.PlaneGeometry(pw, h); uvm(q, pw / 12.8, h / 12.8); gl.add(q, c, x + px, h / 2, z + pz, r); } b.box(w + .3, .5, d + .3, 0xb9c0c2, x, h, z); s.box(x, z, w, d); };
   let spots, L = [0, -40, 22]; // L: rasmdagi nishon
   if (id === 'xiva') {
     const R = 9; b.cyl(6.8, R, 22, 0x158f98, -8, 0, -42, 40); for (let i = 0; i < 7; i++) { const k = i / 7, r = R - 2.2 * k + .06, q = new T.CylinderGeometry(r - .2, r, 1.9, 40, 1, true); uvm(q, 14, .7); t.add(q, 0xffffff, -8, 1.6 + i * 3, -42); } b.cyl(7, 6.8, .8, 0xe6d7ae, -8, 22, -42, 40); s.box(-8, -42, 16, 16); // Kalta minor
-    minaret(b, t, 4, 40, 34, 0, -48); s.box(34, -48, 7, 7); portal(b, t, 16, 17, 4, 14, 0, -40); b.box(26, 8, 14, sand, 14, 0, -50); s.box(14, -46, 26, 16); b.dome(5, 0x17a0a6, 14, 11, -52); b.cyl(5, 5.2, 3.4, sand, 14, 8, -52, 24);
+    minaret(bk, t, 4, 40, 34, 0, -48); s.box(34, -48, 7, 7); portal(bk, t, 16, 17, 4, 14, 0, -40); b.box(26, 8, 14, sand, 14, 0, -50); s.box(14, -46, 26, 16); b.dome(5, 0x17a0a6, 14, 11, -52); b.cyl(5, 5.2, 3.4, sand, 14, 8, -52, 24);
     for (const [x, z, w, d] of [[0, -62, 124, 3], [-62, 0, 3, 124], [62, 0, 3, 124]]) { b.box(w, 9, d, 0xc79f68, x, 0, z); s.box(x, z, w, d); const n = Math.max(w, d) / 2.4; for (let i = 0; i < n; i++) b.box(1.3, 1.3, 1.3, 0xc79f68, w > d ? x - w / 2 + i * 2.4 : x, 9, w > d ? z : z - d / 2 + i * 2.4); for (let q = -48; q <= 48; q += 24) b.cyl(3, 4.4, 10.5, 0xbf955c, w > d ? q : x, 0, w > d ? z : q, 18); }
     L = [-8, -42, 11];
   } else if (id === 'buxoro') {
-    minaret(b, t, 5.4, 44, 0, 0, -46, 0xc59a62); s.box(0, -46, 9.5, 9.5); for (const [x, r] of [[-38, Math.PI / 2], [38, -Math.PI / 2]]) { portal(b, t, 22, 23, 6, x, 0, -14, r); b.box(18, 11, 58, sand, x + Math.sign(x) * 11, 0, -14); s.box(x + Math.sign(x) * 9, -14, 22, 58); for (const z of [-32, 4]) { b.cyl(5.4, 5.6, 4, sand, x + Math.sign(x) * 11, 11, z, 24); b.dome(5.6, 0x17a0a6, x + Math.sign(x) * 11, 15, z); } } L = [0, -46, 24];
+    minaret(bk, t, 5.4, 44, 0, 0, -46, 0xc59a62); s.box(0, -46, 9.5, 9.5); for (const [x, r] of [[-38, Math.PI / 2], [38, -Math.PI / 2]]) { portal(bk, t, 22, 23, 6, x, 0, -14, r); b.box(18, 11, 58, sand, x + Math.sign(x) * 11, 0, -14); s.box(x + Math.sign(x) * 9, -14, 22, 58); for (const z of [-32, 4]) { b.cyl(5.4, 5.6, 4, sand, x + Math.sign(x) * 11, 11, z, 24); b.dome(5.6, 0x17a0a6, x + Math.sign(x) * 11, 15, z); } } L = [0, -46, 24];
   } else if (id === 'samarqand') {
-    for (const [x, z, r] of [[0, -48, 0], [-44, -12, Math.PI / 2], [44, -12, -Math.PI / 2]]) { portal(b, t, 24, 27, 6, x, 0, z, r); const bx = x + (x ? Math.sign(x) * 11 : 0), bz = z - (x ? 0 : 11), w = x ? 18 : 60, d = x ? 60 : 18; b.box(w, 12, d, sand, bx, 0, bz); s.box(x + (x ? Math.sign(x) * 8 : 0), z - (x ? 0 : 8), x ? 24 : 60, x ? 60 : 24); for (const q of [-1, 1]) { minaret(b, t, 2.1, 25, x ? x : q * 31, 0, x ? z + q * 31 : z, 0xcfa873); s.box(x ? x : q * 31, x ? z + q * 31 : z, 4, 4); b.cyl(5, 5.2, 5, sand, x ? bx : q * 19, 12, x ? z + q * 19 : bz, 24); b.dome(5.3, 0x17a0a6, x ? bx : q * 19, 17, x ? z + q * 19 : bz, 1.25); } } L = [0, -48, 14];
+    for (const [x, z, r] of [[0, -48, 0], [-44, -12, Math.PI / 2], [44, -12, -Math.PI / 2]]) { portal(bk, t, 24, 27, 6, x, 0, z, r); const bx = x + (x ? Math.sign(x) * 11 : 0), bz = z - (x ? 0 : 11), w = x ? 18 : 60, d = x ? 60 : 18; b.box(w, 12, d, sand, bx, 0, bz); s.box(x + (x ? Math.sign(x) * 8 : 0), z - (x ? 0 : 8), x ? 24 : 60, x ? 60 : 24); for (const q of [-1, 1]) { minaret(bk, t, 2.1, 25, x ? x : q * 31, 0, x ? z + q * 31 : z, 0xcfa873); s.box(x ? x : q * 31, x ? z + q * 31 : z, 4, 4); b.cyl(5, 5.2, 5, sand, x ? bx : q * 19, 12, x ? z + q * 19 : bz, 24); b.dome(5.3, 0x17a0a6, x ? bx : q * 19, 17, x ? z + q * 19 : bz, 1.25); } } L = [0, -48, 14];
   } else if (id === 'toshkent') {
     b.cyl(1.2, 3, 60, 0xe4e7e6, 0, 12, -52, 16); for (let a = 0; a < 3; a++) { const r = a * 2.094; b.add(new T.CylinderGeometry(.7, 1.2, 34, 10).rotateX(-.42), 0xd2d7d6, Math.sin(r) * 7, 15, -52 + Math.cos(r) * 7, r); s.box(Math.sin(r) * 12, -52 + Math.cos(r) * 12, 3, 3); } b.cyl(7, 4, 4, 0x2f8f9c, 0, 34, -52, 24); b.cyl(7.4, 7.4, 1, 0xeef1f0, 0, 38, -52, 24); b.cyl(4, 3, 2.4, 0x2f8f9c, 0, 50, -52, 20); b.cyl(.15, .7, 28, 0xd43a2a, 0, 72, -52, 8); tower(-42, -46, 14, 14, 58); tower(-24, -58, 12, 12, 36); tower(40, -50, 16, 14, 48); tower(24, -60, 11, 11, 30); for (let k = 0; k < 14; k++) tr(k % 2 ? 26 : -26, 30 - k * 4.4); L = [0, -52, 34];
   } else if (id === 'istanbul') {
@@ -40,5 +42,5 @@ export function buildTrip(id, mats) {
   const sg = sign('ESDALIKLAR', 5, .8, '#8a4a1c'); sg.position.set(12, 3.5, 34.2); sg.rotation.y = Math.PI; g.add(sg); const s2 = sg.clone(); s2.rotation.y = 0; s2.position.z = 37.9; g.add(s2);
   for (const q of [-1, 1]) for (let z = -8; z < 44; z += 13) { b.box(2, .12, .6, 0x8a5a32, q * 11, .5, z); b.box(.2, .5, .5, 0x39484f, q * 11 - .8, 0, z); b.box(.2, .5, .5, 0x39484f, q * 11 + .8, 0, z); }
   for (const q of [-1, 1]) { s.box(q * 64, 0, 4, 132); s.box(0, q * 64, 132, 4); }
-  g.add(b.mesh(mats.plain), t.mesh(mats.tiles), gl.mesh(mats.glass)); return { group: g, solids: s, spots, look: L, name: TRIPS[id].name };
+  g.add(plant(trs, 0, 0), bk.mesh(mats.gisht), b.mesh(mats.plain), t.mesh(mats.tiles), gl.mesh(mats.glass)); return { group: g, solids: s, spots, look: L, name: TRIPS[id].name };
 }

@@ -1,47 +1,70 @@
+// Mashinalar: kuzov egri sirtdan (loft) yasaladi, oyna, chiroq va eshik chiziqlari shu sirtga yopishtiriladi
 import * as T from 'three';
-import { Bag } from './build3d.js';
+import { Bag, tint } from './build3d.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CARS } from './data.js';
-const cache = {};
-// Mashina modeli: paint (rangi o'zgaradi), rest (oyna, g'ildirak, detal), lamp (chiroqlar)
-export function carGeo(id) {
-  if (cache[id]) return cache[id];
-  const { L, W, H, kind } = CARS[id], p = new Bag, r = new Bag, l = new Bag, h = L / 2;
-  const wr = kind === 'suv' ? .39 : kind === 'van' ? .34 : kind === 'hatch' ? .28 : .33, gc = kind === 'suv' ? .28 : kind === 'sport' ? .14 : .19;
-  const belt = H * ({ sport: .62, van: .52, suv: .6 }[kind] || .6), fx = h * .64, rx = -h * .62;
-  const hood = belt * ({ van: .98, sport: .86 }[kind] || .94);
-  const s = new T.Shape(); s.moveTo(-h + .06, gc + .06); s.lineTo(rx - wr - .06, gc); s.absarc(rx, wr, wr + .06, Math.PI, 0, true); s.lineTo(fx - wr - .06, gc); s.absarc(fx, wr, wr + .06, Math.PI, 0, true); s.lineTo(h - .08, gc);
-  s.quadraticCurveTo(h, gc + .05, h, gc + .22); s.lineTo(h - .03, hood * .74); s.quadraticCurveTo(h - .06, hood * .9, h - .3, hood * .93); s.quadraticCurveTo(h * .6, hood, h * .36, belt); s.lineTo(-h + .3, belt * (kind === 'sport' ? 1.06 : 1.01)); s.quadraticCurveTo(-h + .03, belt, -h + .02, belt * .8); s.lineTo(-h, gc + .25); s.closePath();
-  const ext = (sh, d, b = 0) => { const g = new T.ExtrudeGeometry(sh, { depth: d - b * 2, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b * .5, bevelSegments: 3, curveSegments: 8 }); g.translate(0, 0, -d / 2 + b); g.rotateY(-Math.PI / 2); return g; };
-  const taper = g => { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i); if (y > belt) a.setX(i, a.getX(i) * (1 - (y - belt) / (H - belt) * (kind === 'van' ? .1 : .2))); } g.computeVertexNormals(); return g; };
-  p.add(ext(s, W, .09), 0xffffff);
-  const [a0, a1, b1, b0] = { sedan: [.4, .1, -.34, -.66], hatch: [.44, .14, -.72, -.94], van: [.7, .34, -.9, -.97], suv: [.42, .14, -.74, -.93], sport: [.34, -.02, -.3, -.74] }[kind].map(v => v * h);
-  const trap = (k, y0 = belt - .03, y1 = H - .05) => { const t = new T.Shape(); t.moveTo(a0 - k, y0); t.lineTo(a1 - k * .6, y1); t.lineTo(b1 + k * .6, y1); t.lineTo(b0 + k, y0); t.closePath(); return t; };
-  r.add(taper(ext(trap(.02), W - .2)), 0x11181d);
-  const fr = trap(0), n = kind === 'sport' ? 1 : 2, y0 = belt + .05, y1 = H - .12, xa = y => a0 + (a1 - a0) * (y - belt) / (H - belt) - .1, xb = y => b0 + (b1 - b0) * (y - belt) / (H - belt) + .12, mid = (a1 + b1) / 2 + .06;
-  const hole = (q) => { const o = new T.Path(); o.moveTo(...q[0]); q.slice(1).forEach(v => o.lineTo(...v)); o.closePath(); fr.holes.push(o); };
-  if (n === 1) hole([[xa(y0), y0], [xa(y1), y1], [xb(y1), y1], [xb(y0), y0]]);
-  else { hole([[xa(y0), y0], [xa(y1), y1], [mid + .05, y1], [mid + .05, y0]]); if (kind !== 'van') hole([[mid - .05, y0], [mid - .05, y1], [xb(y1), y1], [xb(y0), y0]]); }
-  for (const sd of [-1, 1]) { const g = new T.ExtrudeGeometry(fr, { depth: .05, bevelEnabled: false }); g.translate(0, 0, sd * (W / 2 - .1) - .025); g.rotateY(-Math.PI / 2); p.add(taper(g), 0xffffff); }
-  const rw = W * (kind === 'van' ? .87 : .78), rl = a1 - b1; const roof = new T.BoxGeometry(rw, .06, rl + .06); p.add(roof, 0xffffff, 0, H - .03, (a1 + b1) / 2);
-  if (kind === 'suv') for (const q of [-1, 1]) r.box(.05, .06, rl * .9, 0x9aa3ab, q * rw * .42, H, (a1 + b1) / 2);
-  if (kind === 'sport') { p.box(W * .86, .05, .3, 0xffffff, 0, belt + .24, -h + .22); for (const q of [-1, 1]) r.box(.06, .2, .12, 0x15181b, q * W * .3, belt + .05, -h + .24); }
-  for (const q of [-1, 1]) {
-    for (const z of [fx, rx]) {
-      const X = q * (W / 2 - .13); r.add(new T.CylinderGeometry(wr, wr, .22, 20), 0x14161a, X, wr, z, 0, 0, Math.PI / 2); r.add(new T.CylinderGeometry(wr * .68, wr * .68, .23, 16), 0xb9c0c6, X, wr, z, 0, 0, Math.PI / 2);
-      for (let k = 0; k < 5; k++) { const a = k * 1.2566; r.add(new T.BoxGeometry(.235, wr * .16, wr * .24), 0x2b2f34, X, wr + Math.sin(a) * wr * .42, z + Math.cos(a) * wr * .42, 0, -a); }
-    }
-    p.box(.16, .12, .1, 0xffffff, q * (W / 2 + .06), belt + .02, a0 - .2);
-    for (const z of [mid + .28, mid - .5]) r.box(.03, .03, .16, 0xc9ced2, q * (W / 2 + .005), belt * .86, z);
-    l.box(W * .2, .12, .08, 0xfff4d6, q * W * .35, hood * .7, h - .02); l.box(W * .2, .12, .07, 0xd8121a, q * W * .36, belt * .74, -h - .015);
+const cache = {}, { abs, sin, cos, sign, min, max, PI, pow } = Math, lerp = (a, b, k) => a + (b - a) * k, sp = (v, n) => sign(v) * pow(abs(v), 2 / n);
+const curve = P => x => { let i = 0; while (i < P.length - 2 && x > P[i + 1][0]) i++; const a = P[max(0, i - 1)], b = P[i], c = P[i + 1], d = P[min(P.length - 1, i + 2)], t = max(0, min(1, (x - b[0]) / (c[0] - b[0]))), m1 = (c[1] - a[1]) / (c[0] - a[0]) * (c[0] - b[0]), m2 = (d[1] - b[1]) / (d[0] - b[0]) * (c[0] - b[0]), t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * b[1] + (t3 - 2 * t2 + t) * m1 + (3 * t2 - 2 * t3) * c[1] + (t3 - t2) * m2; };
+// Shakl jadvali. top: [uzunlik ulushi -1 orqa .. 1 old, balandlik m]; g: old oyna tagi, tepasi, tom orqasi, orqa oyna tagi
+const SH = {
+  mini: { n: 5, nx: 7, gc: .17, fx: .66, rx: -.70, wr: .27, top: [[-1, .84], [-.8, .92], [.1, .90], [.5, .85], [.85, .72], [1, .62]], g: [.50, .16, -.74, -.95], r: [.93, .78], doors: [.36, -.10, -.52], hl: [.63, .13, .55, .1], gr: [.42, .55, .62], tl: [.72, .2, .74], pil: [-.12, -.60] },
+  micro: { n: 7, nx: 9, gc: .19, fx: .60, rx: -.56, wr: .26, top: [[-1, .92], [-.5, .95], [.5, .95], [.8, .92], [.94, .80], [1, .66]], g: [.90, .62, -.93, -.975], r: [.95, .85], doors: [.72, .30, -.32], hl: [.66, .15, .60, .02], gr: [.5, .58, .70], tl: [.62, .2, .82], pil: [.30, -.32], clad: 1 },
+  nex: { n: 6, nx: 10, gc: .17, fx: .62, rx: -.58, wr: .29, top: [[-1, .88], [-.62, .92], [.1, .90], [.4, .86], [.85, .74], [1, .66]], g: [.36, .08, -.36, -.64], r: [.93, .77], doors: [.26, -.14, -.52], hl: [.62, .13, .52, .0], gr: [.48, .57, .68], tl: [.74, .16, .50], pil: [-.16, -.52] },
+  kob: { n: 5, nx: 8, gc: .18, fx: .63, rx: -.60, wr: .31, top: [[-1, .98], [-.64, 1.02], [.1, .96], [.42, .92], [.85, .78], [1, .66]], g: [.44, .10, -.40, -.70], r: [.93, .77], doors: [.30, -.12, -.53], hl: [.70, .19, .52, .10], gr: [.46, .44, .72], tl: [.82, .2, .62], pil: [-.14, -.54], bow: 1 },
+  sedan: { n: 5, nx: 8, gc: .17, fx: .63, rx: -.60, wr: .32, top: [[-1, .96], [-.7, 1.0], [.1, .95], [.42, .90], [.85, .77], [1, .62]], g: [.45, .10, -.42, -.76], r: [.93, .76], doors: [.30, -.12, -.53], hl: [.68, .15, .50, .14], gr: [.48, .42, .70], tl: [.82, .17, .52], pil: [-.14, -.55], bow: 1 },
+  big: { n: 4.8, nx: 7.5, gc: .16, fx: .63, rx: -.60, wr: .345, top: [[-1, .93], [-.8, 1.0], [.1, .93], [.42, .89], [.85, .77], [1, .58]], g: [.46, .08, -.44, -.86], r: [.93, .74], doors: [.29, -.13, -.55], hl: [.69, .11, .50, .16], gr: [.55, .33, .66], tl: [.80, .13, .42], pil: [-.15, -.58], bow: 1, bar: 1 },
+  suv: { n: 5.5, nx: 8.5, gc: .24, fx: .64, rx: -.60, wr: .365, top: [[-1, 1.08], [-.6, 1.12], [.1, 1.07], [.42, 1.04], [.86, .95], [1, .74]], g: [.46, .14, -.72, -.94], r: [.93, .77], doors: [.32, -.12, -.52], hl: [.86, .11, .48, .06], gr: [.52, .56, .80], tl: [.92, .17, .60], pil: [-.13, -.55], clad: 1, bow: 1, rails: 1 },
+  box: { n: 11, nx: 16, gc: .27, fx: .62, rx: -.56, wr: .41, top: [[-1, 1.18], [-.5, 1.18], [.3, 1.17], [.5, 1.15], [.9, 1.12], [1, 1.02]], g: [.36, .27, -.94, -.975], r: [.95, .89], doors: [.30, -.10, -.50], hl: [.93, .22, .62, 0, 1], gr: [.42, .80, 1.04], tl: [.72, .14, .74], pil: [-.12, -.52], clad: 1, spare: 1 },
+  ev: { n: 4.4, nx: 6.5, gc: .15, fx: .65, rx: -.64, wr: .35, top: [[-1, .92], [-.8, .99], [.1, .92], [.45, .86], [.85, .73], [1, .54]], g: [.54, .10, -.40, -.92], r: [.92, .72], doors: [.32, -.12, -.56], hl: [.66, .07, .42, .10], gr: [.5, .24, .34], tl: [.80, .06, .0], pil: [-.13, -.60], ev: 1 },
+  sport: { n: 4.2, nx: 6, gc: .13, fx: .62, rx: -.58, wr: .36, top: [[-1, .84], [-.75, .93], [-.4, .90], [.1, .86], [.6, .83], [.88, .69], [1, .48]], g: [.34, -.02, -.20, -.80], r: [.90, .66], doors: [.22, -.24], hl: [.57, .09, .56, .12], gr: [.6, .24, .40], tl: [.78, .07, .30], pil: [-.30], wing: 1 },
+};
+export function carGeo(id, lod = 1) {
+  const key = id + lod; if (cache[key]) return cache[key]; const { L, W, H, kind } = CARS[id], q = SH[kind], h = L / 2, n = q.n, nx = q.nx, top = curve(q.top.map(([x, y]) => [x * h, y])), rest = new Bag, lamp = new Bag, paint = [], K = x => pow(max(0, 1 - pow(min(1, abs(x / h)), nx)), 1 / nx), ym = lerp(q.gc, top(0), .5);
+  const pt = (x, th, zs = 1, ys = 1) => { const k = K(x), s = sp(sin(th), n), c = sp(cos(th), n); return [c * W / 2 * k * zs, ym + s * (s > 0 ? top(x) - ym : ym - q.gc) * k * ys, x]; };
+  const hw = (x, y) => { const k = K(x), t = abs((y - ym) / ((y > ym ? top(x) - ym : ym - q.gc) * k + 1e-6)); return t >= 1 ? 0 : W / 2 * k * pow(1 - pow(t, n), 1 / n); };
+  const nose = (z, y, sd) => { let a = h * .45, b = h; for (let i = 0; i < 26; i++) { const m = (a + b) / 2; hw(sd * m, y) > abs(z) ? a = m : b = m; } return sd * a; };
+  const grid = (f, nu, nv, off = 0, C = [0, ym, 0]) => { nu = Math.ceil(nu * lod); nv = Math.ceil(nv * (lod < 1 ? .7 : 1)); const p = [], ix = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) p.push(...f(i / nu, j / nv)); for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; ix.push(a, b, d, a, d, c); } const g = new T.BufferGeometry; g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const P = g.attributes.position, N = g.attributes.normal; let s = 0; for (let i = 0; i < P.count; i++) s += (P.getX(i) - C[0]) * N.getX(i) + (P.getY(i) - C[1]) * N.getY(i) + (P.getZ(i) - C[2]) * N.getZ(i); if (s < 0) { const a = g.index.array; for (let i = 0; i < a.length; i += 3) { const t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; } g.computeVertexNormals(); } if (off) for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) + N.getX(i) * off, P.getY(i) + N.getY(i) * off, P.getZ(i) + N.getZ(i) * off); return g; };
+  const add = (g, arch) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const P = g.attributes.position, a = new Float32Array(P.count * 4); if (arch) for (let i = 0; i < P.count; i++) { const x = P.getZ(i); a.set([x - q.fx * h, x - q.rx * h, P.getY(i) - q.wr, q.wr + .055], i * 4); } else for (let i = 0; i < P.count; i++) a.set([9, 9, 9, 0], i * 4); g.setAttribute('arch', new T.BufferAttribute(a, 4)); paint.push(tint(g, 0xffffff)); };
+  // pastki kuzov
+  add(grid((u, v) => pt(h * sp(sin((v - .5) * PI), nx * .8), (u * 2 - 1) * PI), 56, 40), true); rest.add(grid((u, v) => pt((v * 2 - 1) * h * .93, (u * 2 - 1) * PI, .74, .93), 16, 8), 0x08090a);
+  // tom qismi
+  const [a0, a1, c1, c0] = q.g.map(v => v * h), yb = u => top(lerp(c0, a0, u)) - .035, yr = u => H * (1 - .03 * pow(2 * u - 1, 2) - (u < .5 ? .03 * pow(1 - 2 * u, 3) : .012 * pow(2 * u - 1, 3))), gn = min(n + .6, 8), zc = v => pow(max(0, 1 - pow(v, gn)), 1 / gn) * W / 2 * lerp(q.r[0], q.r[1], v), pin = u => 1 - .055 * pow(abs(2 * u - 1), 3);
+  const side = (u, v, s) => [s * zc(v) * pin(u), lerp(yb(u), yr(u), v), lerp(lerp(c0, c1, v), lerp(a0, a1, v), u)], ring = (u, w) => { const t = (w - .5) * PI, v = pow(cos(t), 2 / gn), s = sp(sin(t), gn); const p = side(u, v, 1); return [s * W / 2 * lerp(q.r[0], q.r[1], v) * pin(u), p[1], p[2]]; };
+  const cap = (e, w, v) => { const z = (2 * w - 1), y = lerp(yb(e), yr(e), v), b = (1 - z * z) * (e ? .085 : .06) * (kind === 'box' ? .25 : 1) * (1 - v * .35); return [z * zc(v) * pin(e), y, lerp(e ? a0 : c0, e ? a1 : c1, v) + (e ? b : -b)]; }; const GC = [0, H * .7, 0];
+  add(grid((u, v) => ring(v, u), 34, 14, 0, GC)); add(grid((u, v) => cap(1, u, min(.985, v)), 14, 10, 0, GC)); add(grid((u, v) => cap(0, u, min(.985, v)), 14, 10, 0, GC));
+  const GL = 0x0b1115, RB = 0x060708, gl = (f, nu, nv) => rest.add(grid(f, nu, nv, .006, GC), GL), rb = (f, nu, nv) => rest.add(grid(f, nu, nv, .003, GC), RB), map = (f, a, b, c, d) => (u, v) => f(lerp(a, b, u), lerp(c, d, v));
+  for (const e of [1, 0]) { const f = (w, v) => cap(e, w, v); rb(map(f, .035, .965, .03, .95), 14, 8); gl(map(f, .055, .945, .06, .92), 14, 8); }
+  const uOf = x => (x * h - c0) / (a0 - c0), us = [.035, ...q.pil.map(uOf).reverse(), .965];
+  for (const s of [-1, 1]) for (let i = 0; i < us.length - 1; i++) { const f = (u, v) => side(u, v, s), a = us[i] + (i ? .012 : 0), b = us[i + 1] - (i < us.length - 2 ? .012 : 0); if (b - a < .04) continue; const e = kind === 'micro' ? .06 : .10; rb(map(f, a, b, e, .86), 8, 6); gl(map(f, a + .008, b - .008, e + .03, .83), 8, 6); }
+  // yon detallar
+  const SD = (s, x0, x1, y0, y1, c, nu = 1, nv = 8, o = .003, B = rest) => B.add(grid((u, v) => { const x = lerp(x0, x1, u), y = lerp(y0, y1, v); return [s * hw(x, y), y, x]; }, nu, nv, o, [0, ym, (x0 + x1) / 2]), c), FR = (sd, z0, z1, y0, y1, c, o = .004, B = rest, sl = 0, nu = 8, nv = 3) => B.add(grid((u, v) => { const z = lerp(z0, z1, u) * W / 2, y = lerp(y0, y1, v) + sl * (abs(z) / (W / 2) - .5) * .5; return [z, y, nose(z, y, sd)]; }, nu, nv, o), c);
+  const dy0 = q.gc + .13;
+  for (const s of [-1, 1]) {
+    q.doors.forEach((d, i) => { const x = d * h; SD(s, x, x + .011, dy0, top(x) - .05, 0x0a0b0c); if (i < q.doors.length - 1) { const x1 = q.doors[i + 1] * h; SD(s, x1, x, dy0, dy0 + .01, 0x0a0b0c, 10, 1); const hx = x1 + .13, y = lerp(ym, top(hx), .52); rest.add(new T.CapsuleGeometry(.016, .13, 3, 6).rotateX(PI / 2), q.ev || kind === 'box' ? 0x111315 : 0xaeb4b8, s * (hw(hx, y) + .012), y, hx); } });
+    SD(s, -h * .9, h * .9, q.gc + .02, q.gc + (q.clad ? .13 : .07), 0x121416, 26, 2, .004); SD(s, q.doors.at(-1) * h, q.doors[0] * h, lerp(ym, top(0), .16), lerp(ym, top(0), .16) + .012, q.clad ? 0x16181a : 0x3b4044, 14, 1, .002);
+    if (q.clad) for (const ax of [q.fx, q.rx]) { const R = q.wr + .05; rest.add(grid((u, v) => { const t = u * PI, r = R + v * .055, x = ax * h + cos(t) * r, y = q.wr + sin(t) * r; return [s * hw(x, y), y, x]; }, 18, 1, .006, [0, q.wr, ax * h]), 0x141618); }
+    const mx = lerp(a0, a1, .22) - .02, my = lerp(yb(1), H, .2); paint.length; { const g = new T.SphereGeometry(1, 12, 8); g.scale(.1, .072, .06); g.translate(s * (W / 2 + .085), my + .03, mx); add(g); } rest.add(new T.CylinderGeometry(.075, .075, .008, 12).rotateX(PI / 2).scale(1.15, .8, 1), 0x9fb1bb, s * (W / 2 + .085), my + .03, mx - .058); rest.box(.1, .03, .035, 0x0c0d0e, s * (W / 2 + .01), my - .03, mx);
+    // old chiroqlar
+    const [hy, hh, hz, sl, round] = q.hl, za = s * hz, zb = s * .94; if (round) { const z = s * .74 * W / 2, x = nose(z, hy, 1); rest.add(new T.CylinderGeometry(.13, .13, .03, 24).rotateX(PI / 2), 0xb9bfc3, z, hy, x + .005); lamp.add(new T.CylinderGeometry(.105, .105, .03, 24).rotateX(PI / 2), 0xf3f7ff, z, hy, x + .01); lamp.box(.1, .05, .03, 0xffa21f, s * .78 * W / 2, hy + .15, nose(z, hy, 1) - .05); }
+    else { FR(1, za, zb, hy - hh / 2, hy + hh / 2, 0x20262b, .004, rest, sl, 10, 4); FR(1, lerp(za, zb, .08), lerp(za, zb, .5), hy - hh * .3, hy + hh * .28, 0xf2f6ff, .008, lamp, sl, 5, 2); FR(1, lerp(za, zb, .58), lerp(za, zb, .94), hy - hh * .24, hy + hh * .2, q.n > 5.5 ? 0xffb347 : 0xcfd8e2, .008, q.n > 5.5 ? lamp : rest, sl, 5, 2); if (q.bow || q.ev) FR(1, lerp(za, zb, .04), lerp(za, zb, .96), hy + hh * .32, hy + hh * .44, 0xffffff, .009, lamp, sl, 10, 1); }
+    // orqa chiroqlar
+    const [ty, th, tz] = q.tl, ta = s * max(tz, .02), tb = s * .975; FR(-1, ta, tb, ty - th / 2, ty + th / 2, 0x4a0508, .004, rest, 0, 10, 3); FR(-1, lerp(ta, tb, .08), lerp(ta, tb, .92), ty + th * .05, ty + th * .36, 0xd5101a, .008, lamp, 0, 10, 1); if (th > .1) FR(-1, lerp(ta, tb, .3), lerp(ta, tb, .9), ty - th * .34, ty - th * .08, 0xe8dccb, .008, rest, 0, 6, 1);
+    FR(1, s * .66, s * .84, q.gc + .1, q.gc + .19, 0x0b0c0d, .004); lamp.add(new T.CylinderGeometry(.034, .034, .012, 12).rotateX(PI / 2), 0xe9eef2, s * .75 * W / 2, q.gc + .145, nose(.75 * W / 2, q.gc + .145, 1) + .006);
   }
-  r.box(W * .5, .13, .06, 0x15181b, 0, hood * .66, h - .035); r.box(W * .8, .1, .08, 0x1c2024, 0, gc + .05, h - .04); r.box(W * .8, .1, .08, 0x1c2024, 0, gc + .08, -h);
-  r.box(.5, .11, .03, 0xf5f5f0, 0, gc + .2, h + .0); r.box(.5, .11, .03, 0xf5f5f0, 0, belt * .56, -h - .025); r.box(W * .72, .05, L * .5, 0x101214, 0, gc - .02, 0);
-  return cache[id] = { paint: p.geo(), rest: r.geo(), lamp: l.geo() };
+  // panjara, bamper, raqamlar
+  const [gz, g0, g1] = q.gr, chrome = 0xc4cacd; if (!q.ev) { FR(1, -gz - .02, gz + .02, g0 - .012, g1 + .012, chrome, .003, rest, 0, 14, 3); FR(1, -gz, gz, g0, g1, 0x08090a, .005, rest, 0, 14, 3); const bars = q.bar ? 5 : 3; for (let i = 1; i <= bars; i++) { const y = lerp(g0, g1, i / (bars + 1)); FR(1, -gz * .98, gz * .98, y - .006, y + .006, q.bar || kind === 'box' ? chrome : 0x2a2e31, .012, rest, 0, 14, 1); } if (q.bow) { const y = lerp(g0, g1, .58); FR(1, -gz, gz, y - .022, y + .022, kind === 'suv' || kind === 'big' ? 0x15181a : 0xffffff, .014, rest, 0, 14, 1); } const by = lerp(g0, g1, .55); rest.add(new T.CylinderGeometry(.052, .052, .014, 20).rotateX(PI / 2), 0xd9b65a, 0, by, nose(0, by, 1) + .02); rest.add(new T.CylinderGeometry(.038, .038, .018, 20).rotateX(PI / 2), 0x12324a, 0, by, nose(0, by, 1) + .02); }
+  FR(1, -.6, .6, q.gc + .05, q.gc + .17, 0x090a0b, .004, rest, 0, 12, 2); FR(-1, -.66, .66, q.gc + .02, q.gc + .12, 0x0d0f10, .004, rest, 0, 12, 2); FR(1, -.9, .9, g0 - .035, g0 - .028, 0x0a0b0c, .002, rest, 0, 16, 1); { const y = q.tl[0] - q.tl[1] / 2 - .06; FR(-1, -.92, .92, y, y + .008, 0x0a0b0c, .002, rest, 0, 16, 1); }
+  if (q.ev) { FR(1, -.6, .6, q.hl[0] - .006, q.hl[0] + .012, 0xf5faff, .006, lamp, 0, 14, 1); FR(-1, -.8, .8, q.tl[0] - .012, q.tl[0] + .012, 0xd5101a, .009, lamp, 0, 16, 1); }
+  const pf = q.gc + .23, pr = kind === 'box' ? .62 : (q.tl[0] - q.tl[1] / 2) * .84; for (const [y, sd] of [[pf, 1], [pr, -1]]) { const x = nose(.2, y, sd); rest.box(.54, .125, .012, 0x15181a, 0, y - .0625, x + sd * .008); rest.box(.52, .11, .014, 0xf4f4ef, 0, y - .055, x + sd * .01); for (const [z, w] of [[-.2, .05], [-.12, .012], [-.07, .04], [0, .04], [.07, .04], [.15, .035], [.2, .035]]) rest.box(w, .06, .016, z < -.13 ? 0x1b6fb3 : 0x141619, z * -sd, y - .03, x + sd * .011); }
+  if (q.rails) for (const s of [-1, 1]) { rest.add(new T.CapsuleGeometry(.018, (a1 - c1) * .86, 3, 6).rotateX(PI / 2), 0x9aa0a4, s * W * .335, H + .035, (a1 + c1) / 2 - .05); for (const z of [.4, 0, -.4]) rest.box(.03, .05, .06, 0x34393c, s * W * .335, H - .02, (a1 + c1) / 2 - .05 + z * (a1 - c1)); }
+  if (q.spare) { rest.add(new T.CylinderGeometry(.36, .36, .2, 28).rotateX(PI / 2), 0x111315, 0, .98, -h - .1); { const g = new T.CylinderGeometry(.3, .3, .02, 28).rotateX(PI / 2); g.translate(0, .98, -h - .21); add(g); } }
+  if (q.wing) { const g = new T.BoxGeometry(W * .8, .03, .24, 10, 1, 2); g.translate(0, 1.12, -h * .9); add(g); for (const s of [-1, 1]) rest.box(.03, .22, .12, 0x101214, s * W * .3, .9, -h * .87); }
+  // g'ildiraklar
+  const R = q.wr, tw = R * .62, prof = [[R * .66, -tw / 2], [R * .9, -tw / 2], [R * .98, -tw * .36], [R, -tw * .2], [R, tw * .2], [R * .98, tw * .36], [R * .9, tw / 2], [R * .66, tw / 2], [R * .62, tw * .36], [R * .6, -tw * .2]].map(v => new T.Vector2(...v));
+  for (const s of [-1, 1]) for (const ax of [q.fx, q.rx]) { const X = s * (W / 2 - tw / 2 - .012), Z = ax * h, o = X + s * tw * .36; rest.add(new T.LatheGeometry(prof, lod < 1 ? 14 : 30).rotateZ(PI / 2), 0x131415, X, R, Z); rest.add(new T.CylinderGeometry(R * .64, R * .64, .02, 24).rotateZ(PI / 2), 0x25282b, X + s * tw * .1, R, Z); rest.add(new T.TorusGeometry(R * .655, R * .035, lod < 1 ? 3 : 6, lod < 1 ? 14 : 30).rotateY(PI / 2), 0xb4babe, o, R, Z); rest.add(new T.CylinderGeometry(R * .15, R * .17, .05, 14).rotateZ(PI / 2), 0xaab0b4, o - s * .01, R, Z);
+    const sc = q.ev ? 7 : kind === 'mini' || kind === 'micro' || kind === 'nex' ? 8 : 5; for (let k = 0; k < sc; k++) for (const w of sc === 5 ? [-.13, .13] : [0]) { const g = new T.BoxGeometry(.035, R * .56, R * (sc === 5 ? .085 : .13)); g.translate(0, R * .37, 0); g.rotateX(k * 2 * PI / sc + w); rest.add(g, 0xb4babe, o - s * .012, R, Z); } }
+  const cg = geo => { geo.computeBoundingSphere(); return geo; }; return cache[key] = { paint: cg(mergeGeometries(paint)), rest: cg(rest.geo()), lamp: cg(lamp.geo()) };
 }
-export const paintMat = c => new T.MeshStandardMaterial({ color: c, roughness: .28, metalness: .35, vertexColors: true });
-export const restMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .3 });
-export const lampMat = new T.MeshBasicMaterial({ vertexColors: true });
-export function carMesh(id, color) {
-  const g = carGeo(id), o = new T.Group(); o.add(new T.Mesh(g.paint, paintMat(color ?? CARS[id].color)), new T.Mesh(g.rest, restMat), new T.Mesh(g.lamp, lampMat));
-  o.children[0].castShadow = o.children[1].castShadow = true; o.children[0].receiveShadow = true; return o;
-}
+export const paintMat = c => { const m = new T.MeshStandardMaterial({ color: c, roughness: .24, metalness: .22, vertexColors: true, envMapIntensity: 1.25 }); m.onBeforeCompile = s => { s.vertexShader = 'attribute vec4 arch;varying vec4 vArch;varying float vPx;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvArch=arch;vPx=position.x;'); s.fragmentShader = 'varying vec4 vArch;varying float vPx;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(abs(vPx)>.5&&min(length(vArch.xz),length(vArch.yz))<vArch.w)discard;'); }; m.customProgramCacheKey = () => 'kuzov'; return m; };
+export const restMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .2, metalness: .35, envMapIntensity: 1.1 }), lampMat = new T.MeshBasicMaterial({ vertexColors: true });
+export function carMesh(id, color) { const g = carGeo(id), o = new T.Group; o.add(new T.Mesh(g.paint, paintMat(color ?? CARS[id].color)), new T.Mesh(g.rest, restMat), new T.Mesh(g.lamp, lampMat)); o.children[0].castShadow = o.children[1].castShadow = true; o.children[0].receiveShadow = true; return o; }

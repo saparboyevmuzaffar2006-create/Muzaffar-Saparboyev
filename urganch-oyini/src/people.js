@@ -1,42 +1,39 @@
+// Realistik odamlar: bitta skelet, protsedurali yurish. Modellar assets/people.* (tools/bake_people.py yig'adi)
 import * as T from 'three';
-import { Bag } from './build3d.js';
-// Hamma odamlar bitta tizimda: har tana qismi InstancedMesh
-const N = 64, O = new T.Object3D(), Pm = new T.Matrix4(), Mx = new T.Matrix4(), Col = new T.Color();
-function parts() {
-  const torso = new Bag, head = new Bag, hair = new Bag, arm = new Bag, leg = new Bag;
-  const t = new T.CapsuleGeometry(.19, .34, 3, 10); t.scale(1.12, 1, .72); torso.add(t, 0xffffff, 0, 1.16, 0); torso.add(new T.CylinderGeometry(.17, .19, .16, 8), 0xf0f0f0, 0, .88, 0);
-  for (const q of [-1, 1]) torso.add(new T.CapsuleGeometry(.072, .12, 2, 6), 0xf4f4f4, q * .235, 1.31, 0, 0, 0, q * .22);
-  head.add(new T.CylinderGeometry(.055, .065, .12, 8), 0xeeeeee, 0, 1.49, 0); const h = new T.SphereGeometry(.125, 10, 8); h.scale(.92, 1.14, 1); head.add(h, 0xffffff, 0, 1.64, .005); head.add(new T.SphereGeometry(.022, 4, 3), 0xf2dccc, 0, 1.63, .13);
-  for (const q of [-1, 1]) { head.add(new T.SphereGeometry(.015, 4, 3), 0x1a1512, q * .045, 1.665, .115); head.add(new T.SphereGeometry(.027, 4, 3), 0xf0f0f0, q * .118, 1.635, 0); }
-  const hr = new T.SphereGeometry(.137, 10, 5, 0, 6.3, 0, 1.45); hair.add(hr, 0xffffff, 0, 1.665, -.012, 0, -.25);
-  arm.add(new T.CapsuleGeometry(.043, .42, 1, 6), 0xffffff, 0, -.27, 0); arm.add(new T.SphereGeometry(.052, 6, 4), 0xffffff, 0, -.53, .01);
-  leg.add(new T.CapsuleGeometry(.075, .62, 1, 6), 0xffffff, 0, -.4, 0); const s = new T.BoxGeometry(.11, .08, .25); leg.add(s, 0x25211f, 0, -.82, .045);
-  return { torso, head, hair, arm, leg };
+export const OUTFITS = { p_ish: 'Ko‘ylak va jinsi', p_oddiy: 'Yengil kiyim', p_sport: 'Kundalik kiyim', p_usta: 'Ish kiyimi', p_kastyum: 'Kostyum' };
+const B = {}; ['root', 'spine', 'neck', 'head', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'].forEach((k, i) => B[k] = i);
+export async function loadPeople(base = 'assets/', step = () => {}) {
+  const [j, b] = await Promise.all([fetch(base + 'people.json').then(r => r.json()), fetch(base + 'people.bin').then(r => r.arrayBuffer())]), lib = {}, tl = new T.TextureLoader; step();
+  await Promise.all(j.chars.map(async c => {
+    const g = new T.BufferGeometry, n = c.nv, [p, nr, uv, si, sw, ix] = c.o;
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(b, p, n * 3), 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, nr, n * 3), 3, true)); g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(b, uv, n * 2), 2, true));
+    g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(b, si, n * 4), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(b, sw, n * 4), 4, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, ix, c.ni), 1));
+    const map = await tl.loadAsync(base + c.name + '.webp'); map.flipY = false; map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+    const m = new T.MeshStandardMaterial({ map, roughness: .78, metalness: 0, alphaTest: .45, side: T.DoubleSide, envMapIntensity: .7 }); if (c.normal) { m.normalMap = await tl.loadAsync(base + c.name + '_n.webp'); m.normalMap.flipY = false; }
+    lib[c.name] = { g, m, joints: c.joints, parents: j.parents }; step();
+  })); return lib;
 }
+function make(def) {
+  const bones = def.joints.map((q, i) => { const o = new T.Bone, p = def.parents[i], r = p < 0 ? [0, 0, 0] : def.joints[p]; o.position.set(q[0] - r[0], q[1] - r[1], q[2] - r[2]); return o; }); bones.forEach((o, i) => def.parents[i] >= 0 && bones[def.parents[i]].add(o));
+  const m = new T.SkinnedMesh(def.g, def.m), h = new T.Group; m.add(bones[0]); m.updateMatrixWorld(true); m.bind(new T.Skeleton(bones)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; h.add(m); h.bones = bones; h.rootY = bones[0].position.y; h.visible = false; return h;
+}
+const NPC = ['m1', 'w1', 'm3', 'w2', 'm4', 'w3', 'm2', 'w4'];
 export class People {
-  constructor(scene) {
-    const p = parts(), mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }); this.m = {};
-    for (const [k, b] of Object.entries({ torso: p.torso, head: p.head, hair: p.hair, armL: p.arm, armR: p.arm, legL: p.leg, legR: p.leg })) {
-      const im = new T.InstancedMesh(b.geo(), mat, N); im.castShadow = true; im.frustumCulled = false; im.instanceMatrix.setUsage(T.DynamicDrawUsage); this.m[k] = im; scene.add(im);
-      for (let i = 0; i < N; i++) im.setColorAt(i, Col.set(0xffffff));
-    }
-    for (let i = 0; i < N; i++) { this.look(i); this.hide(i); }
+  constructor(scene, lib, n = 60) { this.s = []; this.lib = lib; this.scene = scene; this.n = n; }
+  look(i, name) { const o = this.s[i]; name ||= NPC[i % 8]; if (o?.kind === name) return o; if (o) { this.scene.remove(o); o.children[0].skeleton.dispose(); } const h = make(this.lib[name]); h.kind = name; this.s[i] = h; this.scene.add(h); return h; }
+  hide(i) { if (this.s[i]) this.s[i].visible = false; }
+  // amp: 0 turibdi, ~0.65 yuradi, 1.3 yuguradi. pose: 1 yuk ko'taradi, 2 qo'l siltaydi, 3 bolg'a uradi, 4 o'tiradi
+  set(i, x, y, z, rot, ph = 0, amp = 0, pose = 0, sc = 1) {
+    const h = this.s[i] || this.look(i), b = h.bones; h.visible = true; h.position.set(x, y, z); h.rotation.y = rot; h.scale.setScalar(sc);
+    const R = (k, rx, ry = 0, rz = 0) => b[B[k]].rotation.set(rx, ry, rz), run = Math.max(0, Math.min(1, (amp - .75) / .5)), a = Math.min(1, amp / .6), t = performance.now() * .001 + i * 1.7, sn = Math.sin(ph), cs = Math.cos(ph), br = Math.sin(t * 1.6) * .012 * (1 - a);
+    const st = (.46 + run * .32) * a, bend = p => a * (.12 + (.62 + run * .75) * Math.max(0, Math.sin(p + .55)) ** 1.6);
+    b[0].position.y = h.rootY - a * (.012 + run * .03) + Math.abs(cs) * a * (.022 + run * .035); R('root', 0, sn * .09 * a, cs * .03 * a);
+    R('spine', .03 * a + run * .17 + br, -sn * .17 * a, -cs * .03 * a); R('neck', -run * .07, sn * .06 * a); R('head', -run * .06 - br, Math.sin(t * .35) * .22 * (1 - a) + sn * .03 * a);
+    const kl = bend(ph + Math.PI), kr = bend(ph); R('legL', -sn * st - run * .08); R('legR', sn * st - run * .08); R('shinL', kl); R('shinR', kr); R('footL', -kl * .28 + Math.max(0, sn) * .16 * a); R('footR', -kr * .28 + Math.max(0, -sn) * .16 * a);
+    const sw = (.38 + run * .4) * a, el = -.16 - a * .16 - run * 1.05; R('armL', sn * sw, 0, .03 + run * .05); R('armR', -sn * sw, 0, -.03 - run * .05); R('foreL', el - Math.max(0, -sn) * .22 * a); R('foreR', el - Math.max(0, sn) * .22 * a);
+    if (pose === 1) { R('armL', -.62, 0, -.02); R('armR', -.62, 0, .02); R('foreL', -1.05, 0, -.2); R('foreR', -1.05, 0, .2); }
+    else if (pose === 2) { R('armR', -.25, 0, -2.35); R('foreR', -.2, 0, -.35 + Math.sin(t * 5) * .25); }
+    else if (pose === 3) { const q = Math.sin(t * 7); R('spine', .28); R('armR', -1.35 - q * .55); R('foreR', -.9 - q * .4); R('armL', -.6); R('foreL', -.7); }
   }
-  look(i, o = {}) {
-    const R = a => a[Math.floor(Math.random() * a.length)], skin = o.skin ?? R([0xd9a37c, 0xc98f68, 0xe2b48f]), shirt = o.shirt ?? R([0xb4322f, 0x2d5d8c, 0xe5ddc9, 0x2f7a5f, 0xd18b2c, 0x57406e, 0x3c4147, 0x8fb7c9]), pants = o.pants ?? R([0x23262e, 0x39414f, 0x5a4d40, 0x2b3a55]), hair = o.hair ?? R([0x17120f, 0x17120f, 0x2a1c13, 0x101820, 0x8d8a85]);
-    const c = { torso: shirt, head: skin, hair, armL: skin, armR: skin, legL: pants, legR: pants };
-    for (const k in c) { this.m[k].setColorAt(i, Col.set(c[k])); this.m[k].instanceColor.needsUpdate = true; }
-  }
-  hide(i) { Mx.makeScale(0, 0, 0); for (const k in this.m) this.m[k].setMatrixAt(i, Mx); }
-  set(i, x, y, z, rot, phase = 0, amp = 0, pose = 0, s = 1) { // pose: 1 yuk ko'taradi, 2 rasmga tushadi
-    const bob = Math.abs(Math.sin(phase)) * .035 * Math.min(amp, 1.4);
-    O.position.set(x, y + bob, z); O.rotation.set(amp > 1.2 ? .1 : 0, rot, 0, 'YXZ'); O.scale.setScalar(s); O.updateMatrix(); Pm.copy(O.matrix);
-    const sw = Math.sin(phase) * .55 * amp, put = (k, px, py, rx, rz) => { O.position.set(px, py, 0); O.rotation.set(rx, 0, rz, 'XYZ'); O.scale.setScalar(1); O.updateMatrix(); Mx.multiplyMatrices(Pm, O.matrix); this.m[k].setMatrixAt(i, Mx); };
-    for (const k of ['torso', 'head', 'hair']) this.m[k].setMatrixAt(i, Pm);
-    put('legL', -.095, .86, sw, 0); put('legR', .095, .86, -sw, 0);
-    if (pose === 1) { put('armL', -.25, 1.33, -1.25, .1); put('armR', .25, 1.33, -1.25, -.1); }
-    else if (pose === 2) { put('armL', -.25, 1.33, 0, -.12); put('armR', .25, 1.33, 0, 2.7); }
-    else { put('armL', -.25, 1.33, -sw * .85, -.1); put('armR', .25, 1.33, sw * .85, .1); }
-  }
-  flush() { for (const k in this.m) this.m[k].instanceMatrix.needsUpdate = true; }
+  flush() {}
 }

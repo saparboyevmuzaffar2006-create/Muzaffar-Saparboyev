@@ -1,0 +1,21 @@
+// Daraxt, buta va maysa: barg shodalari tasviri bilan
+import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { A } from './assets.js';
+const R = (a, b) => a + Math.random() * (b - a);
+function cards(list) { // [x,y,z,o'lcham] -> tashqariga qaragan normalli kartalar
+  const c = list.reduce((a, p) => [a[0] + p[0] / list.length, a[1] + p[1] / list.length, a[2] + p[2] / list.length], [0, 0, 0]), E = new T.Euler, Q = new T.Quaternion, out = []; let mr = 0; for (const p of list) mr = Math.max(mr, Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]));
+  for (const [x, y, z, s, up] of list) { const g = new T.PlaneGeometry(s, s); g.applyQuaternion(Q.setFromEuler(E.set(up ? 0 : R(-.7, .7), R(0, 6.3), up ? 0 : R(-.5, .5)))); g.translate(x, y, z); const P = g.attributes.position, N = g.attributes.normal, col = new Float32Array(12); for (let i = 0; i < 4; i++) { const v = [P.getX(i) - c[0], P.getY(i) - c[1] + mr * .8, P.getZ(i) - c[2]], l = Math.hypot(...v) || 1; N.setXYZ(i, v[0] / l, v[1] / l, v[2] / l); const k = .66 + .42 * Math.min(1, Math.hypot(x - c[0], y - c[1], z - c[2]) / mr) * (.75 + .35 * (P.getY(i) - c[1]) / mr); col.set([k, k, k], i * 3); } g.setAttribute('color', new T.BufferAttribute(col, 3)); out.push(g); }
+  return mergeGeometries(out);
+}
+const crown = (n, rx, ry, cy, s) => Array.from({ length: n }, () => { const a = R(0, 6.283), u = R(-1, 1), r = Math.cbrt(R(.25, 1)), q = Math.sqrt(1 - u * u); return [Math.cos(a) * q * r * rx, cy + u * r * ry, Math.sin(a) * q * r * rx, s * R(.8, 1.2)]; });
+const trunk = (r0, r1, h, br = 0) => { const l = [new T.CylinderGeometry(r1, r0, h, 8, 1, true).translate(0, h / 2, 0)]; for (let i = 0; i < br; i++) l.push(new T.CylinderGeometry(r1 * .3, r1 * .7, h * .6, 5, 1, true).translate(0, h * .3, 0).rotateZ(R(.5, .9)).rotateY(i * 6.283 / br).translate(0, h * .8, 0)); return mergeGeometries(l); };
+let K; const kinds = () => K ||= [
+  { t: trunk(.2, .13, 2.8, 4), l: cards(crown(46, 2, 1.45, 4.1, 1.7)), m: 'barg' }, { t: trunk(.18, .1, 4, 0), l: cards(crown(30, .75, 3.1, 4.9, 1.6)), m: 'terak' },
+  { t: trunk(.24, .16, 2.6, 4), l: cards([...crown(20, 1.9, 1.1, 4, 2), ...Array.from({ length: 16 }, (_, i) => [Math.cos(i * .3927) * 1.9, 2.6, Math.sin(i * .3927) * 1.9, 2.1, 1])]), m: 'tol' }, { t: null, l: cards(crown(6, .45, .16, .3, .8)), m: 'barg' }];
+const mat = {}, leafM = k => { if (mat[k]) return mat[k]; const m = mat[k] = new T.MeshStandardMaterial({ map: A.tex[k], alphaTest: .42, side: T.DoubleSide, vertexColors: true, color: k === 'ot' ? 0xb9c79a : 0xf4f6e2, roughness: .95, envMapIntensity: 1.25 }); m.onBeforeCompile = s => s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);'); return m; };
+export function plant(trees, y0 = .1, split = 1) { // [x, z, tur, o'lcham]
+  const g = new T.Group, O = new T.Object3D, bm = mat.bark ||= new T.MeshStandardMaterial({ map: A.tex.bark, roughness: 1 });
+  kinds().forEach((k, t) => { const by = {}; for (const q of trees) if (q[2] === t) (by[split ? `${q[0] > 0}${q[1] > 0}` : 0] ||= []).push(q); for (const l of Object.values(by)) for (const [geo, m] of [[k.t, bm], [k.l, leafM(k.m)]]) { if (!geo) continue; const im = new T.InstancedMesh(geo, m, l.length); l.forEach(([x, z, , s], i) => { O.position.set(x, y0, z); O.rotation.y = x * 7 + z; O.scale.set(s, s * (.9 + (Math.abs(x * 13) % 1) * .3), s); O.updateMatrix(); im.setMatrixAt(i, O.matrix); }); im.castShadow = t < 3; im.receiveShadow = true; g.add(im); } }); return g;
+}
+export function tufts(list) { const p = [0, 1.05, 2.1].map(a => new T.PlaneGeometry(1.1, .42).translate(0, .2, 0).rotateY(a)), g = mergeGeometries(p), N = g.attributes.normal, col = new Float32Array(N.count * 3); for (let i = 0; i < N.count; i++) { N.setXYZ(i, 0, 1, 0); const v = g.attributes.position.getY(i) > .2 ? 1.1 : .75; col.set([v, v, v], i * 3); } g.setAttribute('color', new T.BufferAttribute(col, 3)); const m = new T.InstancedMesh(g, leafM('ot'), list.length), O = new T.Object3D; list.forEach(([x, z], i) => { O.position.set(x, .19, z); O.rotation.y = x * 5; O.scale.setScalar(R(.6, 1.15)); O.updateMatrix(); m.setMatrixAt(i, O.matrix); }); m.receiveShadow = true; return m; }
