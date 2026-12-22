@@ -81,7 +81,7 @@ export function buildCity() {
     for (const [z0, z1] of zs) {
       const d = z1 - z0; plane(cx - 53, cx + 53, z0, z1, .15, pave, 4); b.box(106.5, .24, d + .5, 0xcfc8b8, cx, -.1, (z0 + z1) / 2);
       const green = !(id === '13' || id === '21' || id === '31' || id === '33' || id === '23'); if (green) slab(cx, (z0 + z1) / 2, 98, d - 8, grass);
-      for (let x = cx - 45; x <= cx + 46; x += 15) for (const z of [z0 + 5.6, z1 - 5.6]) { const f = (z < cz) ? -1 : 1; if (['03', '13', '23', '33'].includes(id) && z < cz || ['00', '30', '21', '31'].includes(id) && z > cz) { if (Math.abs(x - cx) < 40) continue; } if (rnd() < .82) tree(x + rnd(-1.5, 1.5), z, rnd() < .25 ? 1 : 0); }
+      for (let x = cx - 45; x <= cx + 46; x += 15) for (const z of [z0 + 5.6, z1 - 5.6]) { const f = (z < cz) ? -1 : 1; if (['03', '13', '23', '33'].includes(id) && z < cz || ['00', '30', '21', '31'].includes(id) && z > cz) { if (Math.abs(x - cx) < 40) continue; } if (id === '01' && z > cz && Math.abs(x - cx) < 28) continue; if (rnd() < .82) tree(x + rnd(-1.5, 1.5), z, rnd() < .25 ? 1 : 0); }
       if (d > 60) for (let z = z0 + 18; z < z1 - 12; z += 16) for (const x of [cx - 47.5, cx + 47.5]) if (rnd() < .8) tree(x, z, rnd() < .3 ? 1 : 0);
     }
     const houses = own => { for (const f of [-1, 1]) for (let k = 0; k < 4; k++) (own || f < 0 || k % 3 === 0) && house(id, cx - 37 + k * 24.6, cz + f * 29, f, own && f === 1 && k === 2); };
