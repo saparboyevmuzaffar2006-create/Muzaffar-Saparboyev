@@ -4,6 +4,7 @@ import * as T from 'three';
 import { M } from './tekstura.js';
 const { PI, sin, cos, abs, min, max, hypot, round, floor, ceil, sqrt } = Math, C = new T.Color, RK = new Map;
 const rg = c => { let r = RK.get(c); if (!r) { C.set(c); RK.set(c, r = [C.r, C.g, C.b].map(v => round(sqrt(v) * 255))); } return r; };
+export const rang = rg;
 class Buf {
   constructor(ich) { this.p = []; this.n = []; this.u = []; this.c = []; this.a = []; this.i = []; this.k = 0; this.ich = ich; }
   geo() { if (!this.k) return null; const g = new T.BufferGeometry, f = (k, A, s, n) => g.setAttribute(k, new T.BufferAttribute(new A(this[{ position: 'p', normal: 'n', uv: 'u', color: 'c', aux: 'a' }[k]]), s, n)); f('position', Float32Array, 3); f('normal', Int8Array, 4, true); f('uv', Float32Array, 2); f('color', Uint8Array, 4, true); f('aux', Uint8Array, 4, false); g.setIndex(new T.BufferAttribute(new (this.k > 65535 ? Uint32Array : Uint16Array)(this.i), 1)); return g; }
@@ -14,13 +15,15 @@ export class Qur {
   constructor(lod = 0) { this.lod = lod; this.b = {}; this.g = 'dev'; this.t = [1, 0, 0, 0, 0]; this.sol_ = []; this.pol_ = []; this.nuq = []; this.esh = []; this.lif = []; this.oy = 0; this.sd = 5; this.ax = [0, 0]; }
   /** Yorug' yuza: tun - kechasi yonadi, doim - har doim yonadi (0..1) */
   nurli(tun, doim, f) { const o = this.ax; this.ax = [round(tun * 255), round(doim * 255)]; f(this); this.ax = o; return this; }
+  /** Ichki yorug'lik ulushi (0..1): usti yopiq, lekin ochiq joylar uchun */
+  yor(k, f) { const o = this.ikl; this.ikl = round(k * 255); f(this); this.ikl = o; return this; }
   /** Guruhni almashtirib chizadi: dev (tashqi), sha (shaffof oyna), och (ochiqmas oyna), ich0.. (ichki qavatlar) */
   gr(g, f) { const o = this.g; this.g = g; f(this); this.g = o; return this; }
   /** Joyni surib/burib chizadi (ry - radian) */
   at(x, y, z, ry, f) { const o = this.t, [c, s, X, Y, Z] = o, c2 = cos(ry), s2 = sin(ry); this.t = [c * c2 - s * s2, s * c2 + c * s2, X + x * c + z * s, Y + y, Z - x * s + z * c]; f(this); this.t = o; return this; }
   rnd(a = 1, b) { this.sd = (this.sd * 16807) % 2147483647; const r = this.sd / 2147483647; return b === undefined ? r * a : a + r * (b - a); }
   xy(x, z) { const [c, s, X, , Z] = this.t; return [X + x * c + z * s, Z - x * s + z * c]; }
-  v(x, y, z, nx, ny, nz, u, v, L, r, ao = 255) { const b = this.b[this.g] ||= new Buf(this.g[0] === 'i' ? 255 : 0), [c, s, X, Y, Z] = this.t; b.p.push(X + x * c + z * s, Y + y, Z - x * s + z * c); b.n.push(round((nx * c + nz * s) * 127), round(ny * 127), round((-nx * s + nz * c) * 127), 0); b.u.push(u, v); b.c.push(r[0], r[1], r[2], b.ich); b.a.push(L, ao, this.ax[0], this.ax[1]); return b.k++; }
+  v(x, y, z, nx, ny, nz, u, v, L, r, ao = 255) { const b = this.b[this.g] ||= new Buf(this.g[0] === 'i' ? 255 : 0), [c, s, X, Y, Z] = this.t; b.p.push(X + x * c + z * s, Y + y, Z - x * s + z * c); b.n.push(round((nx * c + nz * s) * 127), round(ny * 127), round((-nx * s + nz * c) * 127), 0); b.u.push(u, v); b.c.push(r[0], r[1], r[2], this.ikl ?? b.ich); b.a.push(L, ao, this.ax[0], this.ax[1]); return b.k++; }
   /** To'rtburchak: burchaklar tashqaridan qaraganda soat miliga teskari. uv berilmasa a->b va a->d bo'ylab metrda */
   tort(a, b, c, d, mat, o = {}) {
     const m = o.s ? { i: M[mat].i, s: o.s } : M[mat], r = rg(o.c ?? 0xffffff), e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]; let n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = hypot(...n); if (l < 1e-9) { const g = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; n = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]]; l = hypot(...n) || 1; } n = n.map(q => q / l);
@@ -46,13 +49,17 @@ export class Qur {
     for (let i = 1; i < P.length; i++) { vv += hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); V.push(vv); }
     for (let i = 0; i < P.length - 1; i++) { const [ra, ya] = P[i], [rb, yb] = P[i + 1], l = hypot(rb - ra, yb - ya) || 1; N.push([(yb - ya) / l, (ra - rb) / l]); }
     const nr = (i, k) => { if (o.qirra) return N[i]; const a = N[max(0, k - 1)], b = N[min(N.length - 1, k)], d = a[0] * b[0] + a[1] * b[1]; if (d < .5) return N[i]; const s = [a[0] + b[0], a[1] + b[1]], l = hypot(...s); return [s[0] / l, s[1] / l]; };
-    const kv = o.v ? (h => h * o.v / vv) : (h => h / m.s);
+    const kv = o.v ? (h => (o.v0 || 0) + h * o.v / vv) : (h => h / m.s);
     for (let i = 0; i < P.length - 1; i++) { if (hypot(P[i][0] - P[i + 1][0], P[i][1] - P[i + 1][1]) < 1e-5) continue; const na = nr(i, i), nb = nr(i, i + 1), I = []; for (let j = 0; j <= n; j++) { const a = a0 + q * j / n, s = sin(a), c = cos(a), u = U * j / n; I.push(this.v(x + s * P[i][0], y + P[i][1], z + c * P[i][0], s * na[0], na[1], c * na[0], u, kv(V[i]), m.i, r), this.v(x + s * P[i + 1][0], y + P[i + 1][1], z + c * P[i + 1][0], s * nb[0], nb[1], c * nb[0], u, kv(V[i + 1]), m.i, r)); } const B = this.b[this.g].i; for (let j = 0; j < n; j++) { const a = I[j * 2], b = I[j * 2 + 1], c = I[j * 2 + 2], d = I[j * 2 + 3]; if (P[i][0] > 1e-4) B.push(a, c, b); if (P[i + 1][0] > 1e-4) B.push(c, d, b); if (o.ikki) B.push(b, c, a, b, d, c); } }
     return this;
   }
   sil(mat, r0, r1, h, x, y, z, n = 12, o = {}) { this.aylan(mat, [[r0, 0], [r1, h]], x, y, z, n, o); if (o.usti !== 0) this.aylan(mat, [[r1, h], [0, h]], x, y, z, n, o); return this; }
   /** Nayza gumbaz: r radius, k balandlik koeffitsiyenti */
   gumbaz(mat, r, x, y, z, k = 1.1, n = 24, o = {}) { const m = this.lod ? 6 : 11, P = []; for (let i = 0; i <= m; i++) { const t = i / m; P.push([r * cos(t * PI / 2) ** (o.p ?? .92), r * k * sin(t * PI / 2)]); } P[m][0] = 0; return this.aylan(mat, P, x, y, z, this.lod ? max(10, n / 2 | 0) : n, o); }
+  /** Kvadrat (yarim tomoni a) va doira (r) orasini to'ldiradi: gumbaz osti burchaklari */
+  doira(mat, a, r, x, y, z, o = {}) { const n = 6; for (let k = 0; k < 4; k++) this.at(x, y, z, k * PI / 2, q => { for (let i = 0; i < n; i++) { const p = PI / 4 * (i / n - .5) * 2 , u = PI / 4 * ((i + 1) / n - .5) * 2, A = [a * Math.tan(p), 0, a], B = [a * Math.tan(u), 0, a], C = [r * sin(u), 0, r * cos(u)], D = [r * sin(p), 0, r * cos(p)]; o.yuqori ? q.tort(D, A, B, C, mat, { ...o, uv: [D, A, B, C].map(v => [v[0] / M[mat].s, v[2] / M[mat].s]) }) : q.tort(A, D, C, B, mat, { ...o, uv: [A, D, C, B].map(v => [v[0] / M[mat].s, v[2] / M[mat].s]) }); } }); return this; }
+  /** Ichki gumbaz: ichkariga qaragan yuza */
+  ichGumbaz(mat, r, x, y, z, k = .9, n = 28, o = {}) { const m = this.lod ? 5 : 10, P = []; for (let i = m; i >= 0; i--) { const t = i / m * PI / 2; P.push([i === m ? 0 : r * cos(t), r * k * sin(t)]); } return this.aylan(mat, P, x, y, z, this.lod ? 14 : n, o); }
   /** Bruska: ikki nuqta orasidagi yog'och/quvur */
   brus(mat, a, b, w, o = {}) { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = hypot(...d) || 1, f = d.map(q => q / l), u0 = abs(f[1]) > .95 ? [1, 0, 0] : [0, 1, 0], s = [f[1] * u0[2] - f[2] * u0[1], f[2] * u0[0] - f[0] * u0[2], f[0] * u0[1] - f[1] * u0[0]], sl = hypot(...s), S = s.map(q => q / sl * w / 2), U = [S[1] * f[2] - S[2] * f[1], S[2] * f[0] - S[0] * f[2], S[0] * f[1] - S[1] * f[0]].map(q => q * (o.h ?? w) / w), P = (p, i, j) => [p[0] + S[0] * i + U[0] * j, p[1] + S[1] * i + U[1] * j, p[2] + S[2] * i + U[2] * j]; for (const [i, j, k, e] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) this.tort(P(a, k, e), P(a, i, j), P(b, i, j), P(b, k, e), mat, o); if (o.uch) { this.tort(P(a, -1, -1), P(a, 1, -1), P(a, 1, 1), P(a, -1, 1), mat, o); this.tort(P(b, 1, -1), P(b, -1, -1), P(b, -1, 1), P(b, 1, 1), mat, o); } return this; }
   // ---------- to'siq, pol, nuqta ----------
@@ -86,7 +93,7 @@ export class Qur {
     if (p.r) { for (let i = 1; i <= sg * 2; i++) xs.push(p.x - a + p.w * (1 - cos(PI * i / (sg * 2))) / 2); } else xs.push(p.x + a);
     const ys = p.y + p.h - (p.r || 0); this.tort([p.x - a, p.y, z1], [p.x - a, p.y, z0], [p.x - a, ys, z0], [p.x - a, ys, z1], jm, jc); this.tort([p.x + a, p.y, z0], [p.x + a, p.y, z1], [p.x + a, ys, z1], [p.x + a, ys, z0], jm, jc);
     for (let i = 0; i < xs.length - 1; i++) { const q = xs[i], r = xs[i + 1]; this.tort([q, top(q), z0], [r, top(r), z0], [r, top(r), z1], [q, top(q), z1], jm, jc); } if (p.y > .02 || p.tag) this.tort([p.x - a, p.y, z1], [p.x + a, p.y, z1], [p.x + a, p.y, z0], [p.x - a, p.y, z0], jm, jc);
-    this.bezak(p, z1); if (p.tur === 'd') this.rom(p, p.zr ?? z1 - .1); else if (p.tur === 'e') this.eshik(p, p.zr ?? (z1 - .12));
+    this.bezak(p, z1); if (p.tur === 'n') { Qur.ich(p, this.yassi(p.fon || 'gisht', z0 + .02, { c: p.fonc ?? 0xe9dcc6 }), 5); if (p.ichi) this.at(p.x, p.y, z0 + .03, 0, q => p.ichi(q)); } else if (p.tur === 'd') this.rom(p, p.zr ?? z1 - .1); else if (p.tur === 'e') this.eshik(p, p.zr ?? (z1 - .12));
   }
   /** Teshik atrofidagi bezak: hoshiya (oq/koshin), ravoq usti koshini, tokcha */
   bezak(p, z) {
@@ -110,7 +117,7 @@ export class Qur {
     const [X, Z] = this.xy(p.x, z); this.esh.push({ x: X, y: this.t[3] + y, z: Z, w: p.w - 2 * q, h: H, ry: Math.atan2(this.t[1], this.t[0]), tur: p.et || 'yogoch', ikki: !!p.ikki, k: p.k, ich: !!p.ich }); if (p.y < .5 && p.ost !== 0) this.quti('tosh', p.w, .03, .3, p.x, y - .005, z, { c: 0xcfc3aa, f: 'okt' });
   }
   /** Uzoqdan: teshik o'rniga tayyor yuza */
-  teshikUzoq(p, z, o) { if (p.kosh) this.bezak(p, z); if (p.tur === 'o') return Qur.ich(p, this.yassi(p.fon || 'suvoq', z + .02, { c: p.fonc ?? 0x4a4238 }), 3); if (p.tur === 'e') { const k = /sh/.test(p.et) || p.et === 'oq'; if (k) return this.oyna(p, z + .03, { c: 0xd8e0e2 }); return Qur.ich(p, this.yassi(p.et === 'oyma' ? 'oyma' : p.et === 'temir' ? 'oq' : 'yogoch', z + .03, { c: p.uc ?? (p.et === 'temir' ? 0x7f8b90 : p.et === 'oyma' ? 0xffffff : 0xb07a4e) }), 3); } if (this.lod < 2 && p.hosh && !p.r) { const w = p.hosh.w ?? .1; this.yassi('suvoq', z + .012, { c: p.hosh.c ?? 0xf5ecd8 })(p.x - p.w / 2 - w, p.x + p.w / 2 + w, [p.y - .07, p.y - .07, p.y + p.h + w, p.y + p.h + w]); } if (p.panj) return Qur.ich(p, this.yassi(p.panj === 2 ? 'gnaqsh' : 'panjara', z + .025, { k: p.panj === 2 ? [.9, .9] : undefined }), 3); if (p.vit) return this.yassi('vitrin', z + .03, { k: [.5 / p.w, .5 / p.h], o: [p.x - p.w / 2 - p.w * (p.vit === 2 || p.vit === 4 ? 1 : 0), p.y - p.h * (p.vit < 3 ? 1 : 0)] })(p.x - p.w / 2, p.x + p.w / 2, [p.y, p.y, p.y + p.h, p.y + p.h]); this.oyna(p, z + .025); }
+  teshikUzoq(p, z, o) { if (p.kosh) this.bezak(p, z); if (p.tur === 'n') { if (!p.kosh && this.lod < 2) this.bezak(p, z); return Qur.ich(p, this.yassi(p.fon || 'gisht', z + .02, { c: p.uc ?? 0xb7a58c }), 3); } if (p.tur === 'o') return Qur.ich(p, this.yassi(p.fon || 'suvoq', z + .02, { c: p.fonc ?? 0x4a4238 }), 3); if (p.tur === 'e') { const k = /sh/.test(p.et) || p.et === 'oq'; if (k) return this.oyna(p, z + .03, { c: 0xd8e0e2 }); return Qur.ich(p, this.yassi(p.et === 'oyma' ? 'oyma' : p.et === 'temir' ? 'oq' : 'yogoch', z + .03, { c: p.uc ?? (p.et === 'temir' ? 0x7f8b90 : p.et === 'oyma' ? 0xffffff : 0xb07a4e) }), 3); } if (this.lod < 2 && p.hosh && !p.r) { const w = p.hosh.w ?? .1; this.yassi('suvoq', z + .012, { c: p.hosh.c ?? 0xf5ecd8 })(p.x - p.w / 2 - w, p.x + p.w / 2 + w, [p.y - .07, p.y - .07, p.y + p.h + w, p.y + p.h + w]); } if (p.panj) return Qur.ich(p, this.yassi(p.panj === 2 ? 'gnaqsh' : 'panjara', z + .025, { k: p.panj === 2 ? [.9, .9] : undefined }), 3); if (p.vit) return this.yassi('vitrin', z + .03, { k: [.5 / p.w, .5 / p.h], o: [p.x - p.w / 2 - p.w * (p.vit === 2 || p.vit === 4 ? 1 : 0), p.y - p.h * (p.vit < 3 ? 1 : 0)] })(p.x - p.w / 2, p.x + p.w / 2, [p.y, p.y, p.y + p.h, p.y + p.h]); this.oyna(p, z + .025); }
   /** Pol yoki shift: to'rtburchak, teshiklari bilan ([x0, x1, z0, z1]). o.shift: pastga qaragan; o.yur: yurish yuzasi */
   taxta(mat, x0, x1, z0, z1, y, tesh = [], o = {}) {
     const X = [...new Set([x0, x1, ...tesh.flatMap(t => [t[0], t[1]])])].filter(v => v >= x0 && v <= x1).sort((a, b) => a - b), Z = [...new Set([z0, z1, ...tesh.flatMap(t => [t[2], t[3]])])].filter(v => v >= z0 && v <= z1).sort((a, b) => a - b), s = o.s ?? M[mat].s, U = (x, z) => o.yot ? [z / s, x / s] : [x / s, -z / s];
