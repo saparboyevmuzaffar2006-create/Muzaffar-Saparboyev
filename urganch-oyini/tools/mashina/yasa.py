@@ -41,7 +41,7 @@ wz = [L / 2 - (w - S['x'][0]) * px for w in C['ax']]; wy = (S['y'][1] - C['wv'])
 def f(x, y, z, arch=True):
     ax = np.abs(x); q = ax / (W / 2); zz = z + ax ** 2 * (.33 * np.clip((z + .3) / .9, 0, 1) - .2 * np.clip((-z - .6) / .7, 0, 1)) * np.clip((y - .75) / .2, 0, 1); yy = y + .045 * q ** 2.6 * np.clip((1.25 - y) / .2, 0, 1)
     u = ((L / 2 - zz) / px + S['x'][0] - x0 + .5) * UP; v = (S['y'][1] - yy / py - y0 + .5) * UP; a = samp(sd_s, v, u) * px
-    b = samp(fd, (y - fo) * fs_, fc + x * fs_); c = samp(td, (z - to) * ts, tc + x * ts); d = smax(smax(a, b, .075), c, .09)
+    b = samp(fd, (y - fo) * fs_, fc + x * fs_); c = samp(td, (z - to) * ts, tc + x * ts); kk = np.clip((y - .2) / .35, .22, 1); d = smax(smax(a, b, .075 * kk), c, .09 * kk)
     if arch:
         for w in wz: e = np.maximum(np.hypot(z - w, y - wy) - Ra, .5 - ax); d = np.maximum(d, -e)
     return d
@@ -54,7 +54,7 @@ meta = {'L': L, 'W': W, 'H': H, 'wz': [round(float(w), 4) for w in wz], 'wr': ro
 for n in (10000, 1500):
     a, N, b = lod(n); meta['lod'].append([len(a), len(b)]); out += np.round(a / 4 * 32767).astype('<i2').tobytes() + np.round(N * 127).astype('i1').tobytes() + (b'\0' * (-(len(a) * 9) % 4)) + b.astype('<u2').tobytes(); out += b'\0' * (-len(out) % 4); print('uchburchak', len(b), 'nuqta', len(a))
 # --- tekstura ---
-AT = {'side': (0, 0, 1024, 340), 'top': (0, 340, 1024, 300), 'front': (0, 640, 512, 384), 'rear': (512, 640, 512, 384)}; col = np.zeros((1024, 1024, 3), np.float32); msk = np.zeros((1024, 1024, 3), np.float32); lin = lambda c: (c / 255) ** 2.2
+AT = {'side': (0, 0, 2048, 680), 'top': (0, 680, 2048, 600), 'front': (0, 1280, 1024, 768), 'rear': (1024, 1280, 1024, 768)}; col = np.zeros((2048, 2048, 3), np.float32); msk = np.zeros((2048, 2048, 3), np.float32); lin = lambda c: (c / 255) ** 2.2
 for k, (ax, ay, aw, ah) in AT.items():
     q = C[k]; J = im.copy(); poly = lambda ls: [np.int32(np.array(p) * 16) for p in ls]; mk = lambda ls: (lambda g: (cv2.fillPoly(g, poly(ls), 255, lineType=cv2.LINE_AA, shift=4) if ls else 0, g.astype(np.float32) / 255)[1])(np.zeros(im.shape[:2], np.uint8))
     for a, b, c, d in q.get('heal', []): g_ = np.zeros(im.shape[:2], np.uint8); g_[b:d, a:c] = 1; J = cv2.inpaint(J.clip(0, 255).astype(np.uint8), g_, 5, cv2.INPAINT_TELEA).astype(np.float32)
@@ -67,11 +67,11 @@ for k, (ax, ay, aw, ah) in AT.items():
     if k in ('front', 'rear'): r0, wd = fr, fw; yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]; h_ = (q['y'][1] - yy) / (q['y'][1] - q['y'][0]) * H; sil &= np.abs(xx - q['c']) * W / (q['x'][1] - q['x'][0]) < np.interp(h_, hy[::-1], (fw * kx)[::-1]) - .012
     if k == 'top': yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]; sil &= np.abs(yy - q['c']) < np.interp(xx, tr, tw) - 2
     if k == 'side': sil[:, C['side']['x'][0]:C['side']['x'][1]] &= np.arange(im.shape[0])[:, None] > np.interp(np.arange(*C['side']['x']), xs, top + y0) + 1.5
-    lum = lin(J).mean(2); pw = ((raw == 0) & (gls == 0) & sil & (flt == 0) & (lum > .12)).astype(np.float32); bl = cv2.GaussianBlur(lum * pw, (0, 0), 14) / (cv2.GaussianBlur(pw, (0, 0), 14) + 1e-3); ratio = lum / np.maximum(bl, .05) ** .85 / np.median(lum[pw > 0]) ** .15; pc = np.repeat((ratio * .62 * (1 - flt) + .62 * flt).clip(0, 1)[:, :, None], 3, 2); w = cv2.GaussianBlur(raw.astype(np.float32), (0, 0), .6)[:, :, None]; c_ = lin(J) * w + pc * (1 - w)
+    lum = lin(J).mean(2); pw = ((raw == 0) & (gls == 0) & sil & (flt == 0) & (lum > .12)).astype(np.float32); bl = cv2.GaussianBlur(lum * pw, (0, 0), 14) / (cv2.GaussianBlur(pw, (0, 0), 14) + 1e-3); ratio = lum / np.maximum(bl, .05) ** .5 / np.median(lum[pw > 0]) ** .5; pc = np.repeat((ratio * .62 * (1 - flt) + .62 * flt).clip(0, 1)[:, :, None], 3, 2); w = cv2.GaussianBlur(raw.astype(np.float32), (0, 0), .6)[:, :, None]; c_ = lin(J) * w + pc * (1 - w)
     ix = nd.distance_transform_edt(~sil, return_distances=False, return_indices=True); c_ = c_[tuple(ix)]; m_ = np.stack([1 - w[:, :, 0], gls, lmp], 2).astype(np.float32)[tuple(ix)]
     M = np.array([[aw / (q['x'][1] - q['x'][0]), 0, 0], [0, ah / (q['y'][1] - q['y'][0]), 0]], np.float32); M[:, 2] = [-(q['x'][0]) * M[0, 0], -(q['y'][0]) * M[1, 1]]; wa = lambda g, i: cv2.warpAffine(g, M, (aw, ah), flags=i, borderMode=cv2.BORDER_REPLICATE)
-    e = wa(c_, cv2.INTER_CUBIC); e += .5 * (e - cv2.GaussianBlur(e, (0, 0), 1.3)); 
+    e = wa(c_, cv2.INTER_LANCZOS4); e += .5 * (e - cv2.GaussianBlur(e, (0, 0), 2.4)); 
     if PL: p_, a, b, c, d = PL; X0, Y0 = M @ [a, b, 1]; X1, Y1 = M @ [c, d, 1]; X0, Y0, X1, Y1 = map(round, (X0, Y0, X1, Y1)); e[Y0:Y1, X0:X1] = lin(cv2.resize(p_, (X1 - X0, Y1 - Y0), interpolation=cv2.INTER_AREA))
     col[ay:ay + ah, ax:ax + aw] = e.clip(0, 1); msk[ay:ay + ah, ax:ax + aw] = wa(m_, cv2.INTER_LINEAR)
-sv = lambda n, a, q: cv2.imwrite(O + n, (a * 255).clip(0, 255).astype(np.uint8)[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, q]); i = C['id']; sv(i + '.webp', col ** (1 / 2.2), 88); sv(i + '_m.webp', msk, 90)
+sv = lambda n, a, q: cv2.imwrite(O + n, (a * 255).clip(0, 255).astype(np.uint8)[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, q]); i = C['id']; sv(i + '.webp', col ** (1 / 2.2), 84); sv(i + '_m.webp', cv2.resize(msk, (1024, 1024), interpolation=cv2.INTER_AREA), 90)
 open(O + i + '.bin', 'wb').write(out); json.dump(meta, open(O + i + '.json', 'w')); print({n: os.path.getsize(O + n) for n in sorted(os.listdir(O))})
