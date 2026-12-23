@@ -15,7 +15,7 @@ const rid = n => b64(crypto.getRandomValues(new Uint8Array(n))).replace(/[-_]/g,
 const hisob = e => e.HISOB.get(e.HISOB.idFromName('hisob')), hudud = (e, z) => e.HUDUD.get(e.HUDUD.idFromName('hudud-' + z)), ZONES = ['1'];
 const page = (t, b, st = 200) => new Response(`<!DOCTYPE html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b3a5e;color:#fff;font:18px/1.5 system-ui;text-align:center;padding:24px;box-sizing:border-box}a{display:inline-block;background:#ffc93c;color:#2b2100;font-weight:700;padding:16px 32px;border-radius:14px;text-decoration:none}</style><main><h1>${t}</h1>${b}</main></html>`, { status: st, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'none';style-src 'unsafe-inline'" } });
 
-const TUR = { html: 'text/html;charset=utf-8', webp: 'image/webp', json: 'application/json', woff2: 'font/woff2', glb: 'model/gltf-binary' };
+const TUR = { html: 'text/html;charset=utf-8', webp: 'image/webp', png: 'image/png', json: 'application/json', woff2: 'font/woff2', glb: 'model/gltf-binary' };
 /** O'yinning brauzer versiyasi: fayllar KV omborida, metadata.h - mazmun xeshi */
 async function fayl(q, e, k) {
   if (q.method !== 'GET' && q.method !== 'HEAD' || k.length > 200) return new Response(null, { status: 405 });
@@ -43,7 +43,7 @@ export default {
       const k = await sign(e, 'kod', { uid: 'g' + (await mac(e, 'google:' + c.sub)).slice(0, 24), ch: s.ch }, 180); // Google raqami ham, email ham saqlanmaydi
       return s.app ? page('Tayyor', `<p>Hisobingiz tasdiqlandi.</p><p><a href="uz.urganch.hayot://kirish?k=${k}">O‘yinga qaytish</a></p>`) : new Response(null, { status: 302, headers: { location: '/#k=' + k, 'cache-control': 'no-store' } });
     }
-    if (u.pathname === '/holat') return Response.json({ google: !!e.GOOGLE_ID, versiya: '1.3.1' });
+    if (u.pathname === '/holat') return Response.json({ google: !!e.GOOGLE_ID, versiya: '1.3.2' });
     return fayl(q, e, u.pathname === '/' ? 'index.html' : u.pathname.slice(1));
   },
 };

@@ -19,7 +19,7 @@ public class MainActivity extends Activity {
 
     static String mime(String p) {
         if (p.endsWith(".html")) return "text/html";
-        if (p.endsWith(".webp")) return "image/webp";
+        if (p.endsWith(".webp")) return "image/webp"; if (p.endsWith(".png")) return "image/png";
         if (p.endsWith(".json")) return "application/json";
         if (p.endsWith(".woff2")) return "font/woff2";
         if (p.endsWith(".glb")) return "model/gltf-binary";
