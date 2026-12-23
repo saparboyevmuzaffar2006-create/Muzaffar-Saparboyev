@@ -3,13 +3,14 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { loadPeople } from './people.js';
 import { loadAvto } from './avto.js';
+export const YOL = ['shovot', 'qumri', 'karvon', 'amu', 'sarbon', 'jayhun', 'malika', 'laylak']; // yo'lda yuradigan mashinalar
 export const A = { tex: {}, people: null, mod: {} };
 const COLOR = 'asfalt yolak maysa tuproq dasht tom gisht qizilgisht pol suvoq bark osmon shom f_panel f_brick f_glass f_panel_e f_brick_e f_glass_e barg tol terak ot'.split(' '), DATA = 'asfalt_n yolak_n maysa_n tuproq_n dasht_n tom_n gisht_n pol_n suvoq_n f_panel_n f_brick_n f_glass_n f_panel_r f_brick_r f_glass_r'.split(' ');
 const MOD = 'cardboard_box_01 painted_wooden_bench sofa_02 Television_01 dining_table electric_stove vintage_day_bed exterior_aircon_unit metal_trash_can cement_bag dining_chair_02 modern_wooden_cabinet'.split(' ');
 export async function loadAll(on) {
-  let n = 0; const all = COLOR.length + DATA.length + MOD.length + 15, step = () => on(++n / all), tl = new T.TextureLoader, gl = new GLTFLoader().register(p => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'rasm' }; }); // blob'ni fetch qilmaydi: qat'iy CSP'da ham ishlaydi
+  let n = 0; const all = COLOR.length + DATA.length + MOD.length + 14 + YOL.length, step = () => on(++n / all), tl = new T.TextureLoader, gl = new GLTFLoader().register(p => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'rasm' }; }); // blob'ni fetch qilmaydi: qat'iy CSP'da ham ishlaydi
   await Promise.all([...COLOR, ...DATA].map(async k => { const t = await tl.loadAsync(`assets/tex/${k}.webp`), sky = k === 'osmon' || k === 'shom'; if (COLOR.includes(k)) t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.wrapT = sky ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = 8; if (sky) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } A.tex[k] = t; step(); }).concat(
-    MOD.map(async k => { const g = await gl.loadAsync(`assets/mod/${k}.glb`); g.scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); A.mod[k] = g.scene; step(); }), loadAvto('assets/car/', step), loadPeople('assets/', step).then(p => A.people = p)));
+    MOD.map(async k => { const g = await gl.loadAsync(`assets/mod/${k}.glb`); g.scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); A.mod[k] = g.scene; step(); }), loadAvto(YOL, step), loadPeople('assets/', step).then(p => A.people = p)));
 }
 export const prop = (k, x = 0, y = 0, z = 0, r = 0, s = 1) => { const o = A.mod[k].clone(); o.position.set(x, y, z); o.rotation.y = r; o.scale.setScalar(s); return o; };
 export function props(k, list) { // bir xil jihozdan ko'p nusxa: [x, y, z, burilish]

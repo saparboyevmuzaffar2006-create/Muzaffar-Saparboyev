@@ -30,6 +30,12 @@ Android: `ANDROID_SDK=... KEYSTORE=... KEYPASS=... android/build.sh Urganch-1.2.
 ## Manbalar
 Odamlar: MakeHuman (CC0). Teksturalar, osmon, jihozlar: Poly Haven (CC0). three.js (MIT). Shrift: Rubik (SIL OFL 1.1).
 
+## 1.3.1
+- Avtosalonda 23 ta mashina, 20 tasi rasm asosida qurilgan (`src/avto.js`). O'yindagi nomlari o'ylab topilgan, belgilar yo'q.
+- Modellarni qayta yasash: `python3 tools/mashina/kop.py <rasmlar papkasi> [id...]`, o'lchovlar `tools/mashina/mashinalar.json` da. Asl rasmlar omborga qo'yilmagan.
+- Ro'yxat suratlari: `tools/mashina/surat.cjs`.
+- Hamma mashinaga kichik rasm, faqat o'yinchining o'z mashinasiga katta rasm yuklanadi.
+
 ## 1.3.0
 
 - Amu mashinasi butunlay yangi: chizmadan yasalgan kuzov, shaffof oyna, salon, aylanadigan va buriladigan g'ildirak, tormoz va tungi chiroqlar. Boshqa mashinalar shu usulda birma-bir yangilanadi.

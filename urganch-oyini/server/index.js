@@ -43,7 +43,7 @@ export default {
       const k = await sign(e, 'kod', { uid: 'g' + (await mac(e, 'google:' + c.sub)).slice(0, 24), ch: s.ch }, 180); // Google raqami ham, email ham saqlanmaydi
       return s.app ? page('Tayyor', `<p>Hisobingiz tasdiqlandi.</p><p><a href="uz.urganch.hayot://kirish?k=${k}">O‘yinga qaytish</a></p>`) : new Response(null, { status: 302, headers: { location: '/#k=' + k, 'cache-control': 'no-store' } });
     }
-    if (u.pathname === '/holat') return Response.json({ google: !!e.GOOGLE_ID, versiya: '1.3.0' });
+    if (u.pathname === '/holat') return Response.json({ google: !!e.GOOGLE_ID, versiya: '1.3.1' });
     return fayl(q, e, u.pathname === '/' ? 'index.html' : u.pathname.slice(1));
   },
 };
