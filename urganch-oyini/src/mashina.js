@@ -1,0 +1,59 @@
+// O'z mashinasi: gaz, tormoz, qo'l tormozi, avtomat korobka (P R N D), burilish, sirpanish, to'qnashuv, yoqilg'i
+import * as T from 'three';
+import { scene } from './sahna.js';
+import { CARS } from './data.js';
+import { cheklov } from './dunyo.js';
+import { S, G, P, car, mode, $, sin, cos, abs, min, max, PI, hypot, clamp, lerp, sign, exp, ceil } from './umumiy.js';
+import { keys, inp } from './boshqaruv.js';
+import { carMesh } from './cars.js';
+import { tun } from './avto.js';
+import { toast } from './ekran.js';
+import { sound, dvigatel } from './tovush.js';
+import { traffic } from './harakat.js';
+import { tos, yerda, tayyor } from './yurish.js';
+export let carM = null; const spot = new T.SpotLight(0xfff0cf, 0, 60, .55, .6, 1.2); scene.add(spot, spot.target);
+export const setCar = () => { if (carM) { scene.remove(carM); carM.userData.yoq = true; } carM = carMesh(S.car, S.colors[S.car], true); scene.add(carM); car.y = carM.position.y = max(0, yerda(car.x, car.z, 1)); S.fuel[S.car] ??= CARS[S.car].tank; };
+export const mashinaKor = k => { if (carM) carM.visible = k; };
+/** Vites. Yurib ketayotganda P va qarama-qarshi yo'nalish qo'yilmaydi */
+export function vites(g) { if (!mode.in || car.g === g) return; if (g === 'P' && abs(car.v) > 1 || g === 'R' && car.v > 1.2 || g === 'D' && car.v < -1.2) return toast('Avval to‘xtang'); car.g = g; sound(240, .05, 'square', .04); }
+const UZAT = [0, .14, .28, .46, .7, 1.02]; // avtomat korobkaning 5 pog'onasi (eng katta tezlikdan ulush)
+let quruq = false, chir = 0;
+export function mashinaQadam(dt) {
+  const c = CARS[S.car]; let gas = 0, brk = 0, st = 0, qol = car.qol;
+  if (mode.in) { // klaviatura: oldinga va orqaga tugmalari vitesni o'zi almashtiradi
+    if (keys.u) { if (car.v < -.4) brk = 1; else { vites('D'); gas = 1; } } if (keys.d) { if (car.v > .4) brk = 1; else { vites('R'); gas = 1; } } gas = max(gas, inp.gas); brk = max(brk, inp.brk); if (gas && !brk && car.g === 'P') vites('D'); st = inp.rul; if (keys.b || inp.qol) qol = 1; if (gas && car.qol && !keys.b) { car.qol = 0; qol = keys.b || inp.qol ? 1 : 0; }
+  } else { qol = 1; car.g = 'P'; }
+  car.gas += clamp(gas - car.gas, -dt * 6, dt * 3.4); car.brk += clamp(brk - car.brk, -dt * 9, dt * 7); const F = S.fuel[S.car] ?? 0, bosh = F <= 0, top = bosh ? 4.5 : c.max, tr = car.g === 'R' ? 8 : top, yo = car.g === 'R' ? -1 : car.g === 'D' ? 1 : 0, sv = abs(car.v); if (mode.in && bosh && !quruq) toast('Yoqilg‘i tugadi. Sekin yurib shoxobchaga boring'); quruq = bosh;
+  // tortish, tormoz, qarshilik
+  let a = 0; if (yo) { const v = car.v * yo; a = yo * c.acc * (car.g === 'R' ? .62 : 1) * car.gas * max(0, 1 - max(0, v / tr) ** 1.7); if (!car.gas && !car.brk && v < 1.6 && !qol && !bosh && mode.in) a += yo * .7; } // avtomat: tormoz qo'yib yuborilsa sekin siljiydi
+  let sek = .18 + sv * .032 + sv * sv * .0009 + car.brk * 12.5 + (qol ? 6.2 : 0) + (car.g === 'P' ? 9 : 0); const dv = sek * dt; car.v += a * dt; car.v = abs(car.v) <= dv && !(a && car.brk < .1 && !qol) ? (a && !qol && car.brk < .1 ? car.v : 0) : car.v - sign(car.v) * dv;
+  // burilish: old g'ildirak rulga, tezlik oshsa kamroq buriladi; shina ushlay olmasa sirpanadi
+  car.st = lerp(car.st, st, min(1, dt * 13)); const ang = car.st * lerp(.62, .075, clamp(sv / 34, 0, 1)), g = qol && sv > 3 ? 1 : 0, wm = 9.2 / max(1, sv); let w = car.v / (c.L * .6) * Math.tan(ang); w = clamp(w, -wm, wm) * (g ? 1.5 : 1); car.w += (w - car.w) * min(1, dt * (g ? 5 : 11));
+  const s0 = sin(car.h), k0 = cos(car.h); let vx = s0 * car.v + k0 * car.vl, vz = k0 * car.v - s0 * car.vl; car.h -= car.w * dt; const s = sin(car.h), k = cos(car.h); car.v = vx * s + vz * k; car.vl = (vx * k - vz * s) * exp(-dt * (g ? 1.9 : 13));
+  if (sv < .3 && !car.gas) car.vl = 0; vx = s * car.v + k * car.vl; vz = k * car.v - s * car.vl; const ox = car.x, oz = car.z, n = max(1, ceil(hypot(vx, vz) * dt / .35)); let zarb = 0; const yaqin = mode.in || sv > .05;
+  for (let i = 0; i < n; i++) { car.x += vx * dt / n; car.z += vz * dt / n; if (!yaqin) continue; const o = c.L * .29, r = c.W * .54, u = (vx * s + vz * k < 0 ? -.47 : .47) * c.L; if (tos().tepa(car.x + s * u, car.z + k * u, car.y, .42)) { car.x -= vx * dt / n; car.z -= vz * dt / n; zarb = max(zarb, hypot(vx, vz)); vx *= -.12; vz *= -.12; }
+    for (const e of [1, -1]) { const px = car.x + s * o * e, pz = car.z + k * o * e, p = { x: px, z: pz }; let nn = tos().push(p, r, car.y, 1.3, .34); const H = [];
+      for (const t of traffic) { if (!t.kor) continue; for (const q of [1.15, -1.15]) { const tx = t.x + sin(t.h) * q, tz = t.z + cos(t.h) * q, dx = p.x - tx, dz = p.z - tz, d = hypot(dx, dz), R = r + .92; if (d < R && d > .01) { p.x = tx + dx / d * R; p.z = tz + dz / d * R; H.push([t, dx / d, dz / d, q]); } } }
+      for (const t of G.net.mashinalar()) { const d2 = { x: p.x, z: p.z }; for (const q of [1.15, -1.15]) { const tx = t.x + sin(t.h) * q, tz = t.z + cos(t.h) * q, dx = p.x - tx, dz = p.z - tz, d = hypot(dx, dz), R = r + .92; if (d < R && d > .01) { p.x = tx + dx / d * R; p.z = tz + dz / d * R; nn = { x: dx / d, z: dz / d }; } } void d2; }
+      for (const [t, nx, nz, q] of H) { const rv = (vx - sin(t.h) * t.v - (t.vx || 0)) * nx + (vz - cos(t.h) * t.v - (t.vz || 0)) * nz; if (rv < 0) { const J = -rv * .62; vx += nx * J; vz += nz * J; t.vx = (t.vx || 0) - nx * J * .8; t.vz = (t.vz || 0) - nz * J * .8; t.vw = (t.vw || 0) + (sin(t.h) * nz - cos(t.h) * nx) * J * q * .35; t.stop = 2.6; t.v *= .3; car.w += (s * nz - k * nx) * e * J * .16; zarb = max(zarb, -rv); } }
+      if (nn) { const vn = vx * nn.x + vz * nn.z; if (vn < 0) { const J = -vn * 1.14; vx += nn.x * J; vz += nn.z * J; const fr = 1 - min(.5, dt * 5); vx *= fr; vz *= fr; car.w += (s * nn.z - k * nn.x) * e * J * .2; zarb = max(zarb, -vn); } }
+      car.x += p.x - px; car.z += p.z - pz; }
+    car.v = vx * s + vz * k; car.vl = vx * k - vz * s; }
+  if (zarb > 2.2) { sound(90, .22, 'square', min(.2, .05 + zarb * .012), 38); if (zarb > 6) sound(1500, .18, 'sawtooth', .03, 300); G.silkin = min(.5, zarb * .045); } cheklov(car);
+  const yl = hypot(car.x - ox, car.z - oz); if (mode.in) S.fuel[S.car] = max(0, F - yl * .0022 * (1 + car.gas * .25));
+  // balandlik, qiyalik va osma
+  const f1 = yerda(car.x + s * c.L * .3, car.z + k * c.L * .3, car.y, .45), f2 = yerda(car.x - s * c.L * .3, car.z - k * c.L * .3, car.y, .45), ty = (f1 + f2) / 2; if (tayyor(car) || ty > car.y) car.y = ty > car.y - .5 ? lerp(car.y, ty, min(1, dt * 12)) : max(ty, car.y - dt * 7); const ax = (car.v - (car.v0 ?? car.v)) / max(dt, .001); car.v0 = car.v; car.pt = lerp(car.pt, clamp(-ax * .0042, -.035, .035) - Math.atan2(f1 - f2, c.L * .6), min(1, dt * 7)); car.rl = lerp(car.rl, clamp(car.w * car.v * .0075, -.07, .07), min(1, dt * 5));
+  carM.position.set(car.x, car.y, car.z); carM.rotation.set(car.pt, car.h, car.rl * .6, 'YXZ'); carM.userData.yur?.((car.x - ox) * s + (car.z - oz) * k, ang, mode.in && (car.brk > .05 || qol) ? 1 : 0); tun.value = G.night;
+  // tovush va pog'ona
+  const u = sv / c.max; let i = 1; while (i < 5 && u > UZAT[i]) i++; if (car.g === 'D') { if (i > (car.vit || 1) || u < UZAT[(car.vit || 1) - 1] - .03) car.vit = i; } else car.vit = 1; const lo = UZAT[car.vit - 1], hi = UZAT[car.vit], ay = car.g === 'N' || car.g === 'P' ? .12 + car.gas * .7 : .16 + .78 * clamp(car.g === 'R' ? sv / 9 : (u - lo * .7) / (hi - lo * .7), 0, 1); car.rpm = lerp(car.rpm || .12, ay, min(1, dt * 7)); chir = lerp(chir, clamp((abs(car.vl) - 1.4) / 5, 0, 1), min(1, dt * 9)); dvigatel(mode.in, car.rpm, car.gas, sv, chir);
+  if (mode.in) { P.x = car.x; P.z = car.z; P.y = car.y; P.r = car.h; P.v = 0; }
+  const on = G.night > .3 && mode.in; spot.intensity = on ? 90 * G.night : 0; if (on) { spot.position.set(car.x + s * 1.6, car.y + 1.1, car.z + k * 1.6); spot.target.position.set(car.x + s * 20, car.y, car.z + k * 20); }
+}
+/** Mashinadan chiqish joyi: chap, o'ng, orqa — qaysi biri bo'sh bo'lsa */
+export function chiqish(x, z, h, W, L) { const s = sin(h), k = cos(h); for (const [a, b] of [[.2, W / 2 + .62], [.2, -W / 2 - .62], [-L / 2 - .7, 0], [L / 2 + .7, 0]]) { const p = { x: x + s * a + k * b, z: z + k * a - s * b }, o = { ...p }; tos().push(p, .3, car.y, 1.7, .48); if (hypot(p.x - o.x, p.z - o.z) < .25) return p; } return { x: x + k * (W / 2 + .7), z: z - s * (W / 2 + .7) }; }
+export function minTush() {
+  if (mode.trip) return; if (mode.yol) return G.net.tush(); const c = CARS[S.car];
+  if (mode.in) { if (abs(car.v) > 4) return toast('Avval to‘xtang'); mode.in = false; car.g = 'P'; const p = chiqish(car.x, car.z, car.h, c.W, c.L); P.x = p.x; P.z = p.z; P.y = yerda(P.x, P.z, car.y + .5); P.vy = 0; P.r = car.h; G.camP = .3; }
+  else if (P.pose === 1) toast('Avval yukni qo‘ying'); else { P.otir = null; mode.in = true; P.v = 0; car.g = 'P'; car.qol = 0; G.camP = .24; G.camY = car.h; G.camFree = 0; G.birinchi = true; G.people.hide(0); sound(110, .3, 'sawtooth', .06, 180); }
+}
+void $; void PI;

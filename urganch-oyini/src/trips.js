@@ -1,7 +1,7 @@
 // Sayohat joylari: har biri kichik maydon va mashhur bino
 import * as T from 'three';
 import { Bag, portal, minaret, uvm, rnd, canvasTex, sign } from './build3d.js';
-import { Solids } from './world.js';
+import { Solids } from './eski.js';
 import { TRIPS } from './data.js';
 import { A } from './assets.js';
 import { plant } from './nature.js';

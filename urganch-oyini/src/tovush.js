@@ -1,0 +1,17 @@
+// Tovushlar: tugma, pul, dvigatel, shina. Hammasi kod bilan yasaladi. Ovozli chat balandligi bunga bog'liq emas
+import { S, once, clamp, lerp, max, min, abs, random } from './umumiy.js';
+let AC = null, bosh, eng;
+export const kontekst = () => AC;
+const kuch = () => S.soz.mute ? 0 : S.soz.ov ?? .8;
+export const kuchQoy = () => { if (bosh) bosh.gain.value = kuch(); };
+export function tovushOch() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return AC; } AC = once(() => new AudioContext()); if (!AC) return null; bosh = AC.createGain(); bosh.gain.value = kuch(); bosh.connect(AC.destination);
+  const o1 = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(), g2 = AC.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; g2.gain.value = .35; f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = 0; o1.connect(f); o2.connect(g2).connect(f); f.connect(g).connect(bosh); o1.start(); o2.start();
+  const n = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; const s = AC.createBufferSource(), bf = AC.createBiquadFilter(), sg = AC.createGain(); s.buffer = n; s.loop = true; bf.type = 'bandpass'; bf.frequency.value = 900; bf.Q.value = 1.4; sg.gain.value = 0; s.connect(bf).connect(sg).connect(bosh); s.start(); eng = { o1, o2, f, g, bf, sg }; return AC;
+}
+export const sound = (f = 660, d = .12, t = 'sine', v = .12, to) => { if (!AC || S.soz.mute) return; const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = t; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + d); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(bosh); o.start(); o.stop(n + d); };
+export const coin = () => { sound(880, .1); setTimeout(() => sound(1320, .18), 80); };
+export const xato = () => sound(160, .2, 'square', .06);
+/** on: dvigatel yoniq, rpm 0..1, gas 0..1, v tezlik (m/s), sir: shina sirpanishi 0..1 */
+export function dvigatel(on, rpm = 0, gas = 0, v = 0, sir = 0) { if (!eng) return; const q = (p, x, k = .12) => p.value = lerp(p.value, x, k); q(eng.g.gain, on ? .022 + gas * .03 + rpm * .012 : 0); const f = 34 + rpm * 118; q(eng.o1.frequency, f, .3); q(eng.o2.frequency, f * .5, .3); q(eng.f.frequency, 170 + rpm * 520 + gas * 260, .2); q(eng.sg.gain, on ? min(.05, v * .0011) + sir * .16 : 0, .2); q(eng.bf.frequency, 420 + v * 16 + sir * 900, .2); }
+void clamp; void max; void abs;

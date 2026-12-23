@@ -22,7 +22,7 @@ export class People {
   constructor(scene, lib, n = 60) { this.s = []; this.lib = lib; this.scene = scene; this.n = n; }
   look(i, name) { const o = this.s[i]; name ||= NPC[i % 8]; if (o?.kind === name) return o; if (o) { this.scene.remove(o); o.children[0].skeleton.dispose(); } const h = make(this.lib[name]); h.kind = name; this.s[i] = h; this.scene.add(h); return h; }
   hide(i) { if (this.s[i]) this.s[i].visible = false; }
-  // amp: 0 turibdi, ~0.65 yuradi, 1.3 yuguradi. pose: 1 yuk ko'taradi, 2 qo'l siltaydi, 3 bolg'a uradi, 4 o'tiradi
+  // amp: 0 turibdi, ~0.65 yuradi, 1.3 yuguradi. pose: 1 yuk ko'taradi, 2 qo'l siltaydi, 3 bolg'a uradi, 4 stulda, 5 yerda o'tiradi
   set(i, x, y, z, rot, ph = 0, amp = 0, pose = 0, sc = 1) {
     const h = this.s[i] || this.look(i), b = h.bones; h.visible = true; h.position.set(x, y, z); h.rotation.y = rot; h.scale.setScalar(sc);
     const R = (k, rx, ry = 0, rz = 0) => b[B[k]].rotation.set(rx, ry, rz), run = Math.max(0, Math.min(1, (amp - .75) / .5)), a = Math.min(1, amp / .6), t = performance.now() * .001 + i * 1.7, sn = Math.sin(ph), cs = Math.cos(ph), br = Math.sin(t * 1.6) * .012 * (1 - a);
@@ -33,6 +33,8 @@ export class People {
     const sw = (.38 + run * .4) * a, el = -.16 - a * .16 - run * 1.05; R('armL', sn * sw, 0, .03 + run * .05); R('armR', -sn * sw, 0, -.03 - run * .05); R('foreL', el - Math.max(0, -sn) * .22 * a); R('foreR', el - Math.max(0, sn) * .22 * a);
     if (pose === 1) { R('armL', -.62, 0, -.02); R('armR', -.62, 0, .02); R('foreL', -1.05, 0, -.2); R('foreR', -1.05, 0, .2); }
     else if (pose === 2) { R('armR', -.25, 0, -2.35); R('foreR', -.2, 0, -.35 + Math.sin(t * 5) * .25); }
+    else if (pose === 4) { b[0].position.y = .1; R('root', -.06); R('spine', .05 + br); R('legL', -1.46, 0, .07); R('legR', -1.46, 0, -.07); R('shinL', 1.5); R('shinR', 1.5); R('footL', 0); R('footR', 0); R('armL', -.42, 0, .1); R('armR', -.42, 0, -.1); R('foreL', -.95, 0, -.12); R('foreR', -.95, 0, .12); } // stulda: y - o'rindiq balandligi
+    else if (pose === 5) { b[0].position.y = .1; R('root', -.05); R('spine', .1 + br); R('legL', -1.42, 0, .92); R('legR', -1.38, 0, -.92); R('shinL', 0, 0, -2.2); R('shinR', .1, 0, 2.2); R('footL', .5); R('footR', .5); R('armL', -.5, 0, .22); R('armR', -.5, 0, -.22); R('foreL', -.75, 0, -.2); R('foreR', -.75, 0, .2); } // yerda chordana
     else if (pose === 3) { const q = Math.sin(t * 7); R('spine', .28); R('armR', -1.35 - q * .55); R('foreR', -.9 - q * .4); R('armL', -.6); R('foreL', -.7); }
   }
   flush() {}

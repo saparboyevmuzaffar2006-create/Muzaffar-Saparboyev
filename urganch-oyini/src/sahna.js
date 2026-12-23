@@ -11,8 +11,8 @@ const tx = A.tex, skyU = { day: { value: tx.osmon }, dusk: { value: tx.shom }, k
 const sky = new T.Mesh(new T.SphereGeometry(1200, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: skyU, vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 v;uniform sampler2D day,dusk;uniform float kd,nt,gain;uniform vec2 rot;uniform vec3 s,gr;uniform float lo;
 float hs(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.71)))*43758.5);}
 void main(){vec3 n=normalize(v);float a=atan(n.z,n.x)/6.28319+.5,y=clamp(asin(clamp(n.y,-1.,1.))/1.5708,.004,.996);vec3 c=mix(texture2D(day,vec2(a+rot.x,y)).rgb,texture2D(dusk,vec2(a+rot.y,y)).rgb*1.15,kd);
-vec3 q=floor(n*170.);float st=step(.9975,hs(q))*smoothstep(.05,.3,n.y);vec3 ng=mix(vec3(.022,.036,.075),vec3(.004,.008,.024),pow(max(n.y,0.),.5))+st*.7;float mo=dot(n,s);ng+=nt*(smoothstep(.9993,.9995,mo)*vec3(.9,.92,.85)+pow(max(mo,0.),60.)*.05);
-c=mix(c,ng+c*.03,nt);c=mix(gr,c,smoothstep(lo,lo+.05,n.y));gl_FragColor=vec4(c*gain,1.);
+vec3 q=n*150.;float st=step(.997,hs(floor(q)))*smoothstep(.34,.1,length(fract(q)-.5))*smoothstep(.05,.3,n.y);vec3 ng=mix(vec3(.022,.036,.075),vec3(.004,.008,.024),pow(max(n.y,0.),.5))+st*.7;float mo=dot(n,s);ng+=nt*(smoothstep(.9993,.9995,mo)*vec3(.9,.92,.85)+pow(max(mo,0.),60.)*.05);
+c=mix(c,ng+c*.03,nt);c=mix(gr,c,smoothstep(lo,lo+.17,n.y));gl_FragColor=vec4(c*gain,1.);
 #include <colorspace_fragment>
 }` })); sky.frustumCulled = false; scene.add(sky);
 const pm = new T.PMREMGenerator(R), envS = new T.Scene, envSky = sky.clone(); envSky.material = sky.material.clone(); envSky.material.uniforms = envU; envSky.scale.setScalar(.05); envS.add(envSky); let envT = null, envKey = ''; // osmon yorug'ligi: bino, mashina va odamga tushadi

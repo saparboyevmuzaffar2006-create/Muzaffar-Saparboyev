@@ -16,6 +16,8 @@ const QATOR = [[-38.5, -1], [-15.5, 1], [15.5, -1], [38.5, 1]];
 export const HOVLILAR = KVARTAL.filter(k => k.t === 'm').sort((a, b) => hypot(a.x, a.z) - hypot(b.x, b.z) || a.j - b.j || a.i - b.i).flatMap(k => QATOR.flatMap(([dz, f]) => [0, 1, 2, 3].map(n => { const x = +(k.x + (n - 1.5) * HOV.w).toFixed(2), z = k.z + dz; return { x, z, f, gx: +(x + f * HOV.dx).toFixed(2), gz: z + f * (HOV.d / 2 + 1.6), i: k.i, j: k.j }; })));
 /** Hovli ichidagi nuqtani dunyo koordinatasiga (va teskarisiga) o'tkazadi */
 export const hovDan = (h, x, z) => [h.x + h.f * x, h.z + h.f * z], hovGa = (h, x, z) => [(x - h.x) * h.f, (z - h.z) * h.f];
+/** Uy turining hovlidagi o'rni: 0 paxsa, 1 g'isht, 2 ikki qavatli */
+export const UYJOY = [[3.6, -3.6], [4.4, -5.6], [4.6, -5.4]];
 export const hovIchida = (h, x, z, r = 0) => abs(x - h.x) < HOV.w / 2 + r && abs(z - h.z) < HOV.d / 2 + r;
 
 // ---------- do'kon joylari: x, z - eshik oldi, f: 1 janubga, -1 shimolga qaragan. Bino markazi DM m orqada ----------

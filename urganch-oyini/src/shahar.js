@@ -1,13 +1,11 @@
 // Shahar joylashuvi: qaysi bino, daraxt va jihoz qayerda turadi. Faqat ma'lumot: three.js'siz
-import { KVARTAL, HOVLILAR, HOV, SHOPS, dokMarkaz, LINES, CHET, QADAM, SON, XIVA, REGISTON, KALON, hovDan, tur } from './dunyo.js';
+import { KVARTAL, HOVLILAR, HOV, UYJOY, SHOPS, dokMarkaz, LINES, CHET, QADAM, SON, XIVA, REGISTON, KALON, hovDan, tur } from './dunyo.js';
 const { PI, abs, floor, max, min, round, sin, cos, hypot } = Math;
 /** Tasodif, lekin har doim bir xil: 0..1 */
 export const hz = (a, b = 0) => { let h = Math.imul(round(a * 10) + 1013, 374761393) + Math.imul(round(b * 10) + 77, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const tus = (a, b, k = .06) => { const h = hz(a + .3, b + 5), g = hz(b, a + 9); return [1 - k * h, 1 - k * h * .9 - k * .3 * g, 1 - k * h - k * .5 * g]; };
 
 // ---------- hovli: yer, uy, darvoza va hovli jihozlari ----------
-const UYJOY = [[3.6, -3.6], [4.4, -5.6], [4.6, -5.4]];
-export const uyJoy = t => UYJOY[t];
 /** Hovli jihozlari turadigan joylar (hovli markazidan) */
 export const BOGJOY = { tapchan: [-2.2, 8.7, 0], ishkom: [2.6, 8.9, 0], hovuz: [8.6, 8.9, 0], garaj: [-9.7, -7.9, 0], tandir: [-11.1, 1.2, PI / 2], orindiq: [-6.2, -1.6, PI / 2] };
 /** Egasi yo'q hovlida turadigan uy (raqamidan) */

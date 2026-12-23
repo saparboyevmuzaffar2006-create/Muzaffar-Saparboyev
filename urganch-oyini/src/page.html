@@ -1,25 +1,34 @@
 <!DOCTYPE html>
 <html lang="uz"><head><meta charset="utf-8">
 <title>Urganch: ish, savdo, sayohat</title>
-<meta name="claude:search" content="Brauzerda ishlaydigan 3D ochiq dunyo oyini, Urganch shahridan ilhomlangan. Oyinchi hammollik, dala, kuryerlik va moykada ishlab pul topadi, ovqat va kiyim oladi, yer olib uy quradi, mashina va dokon oladi, sayohatga chiqadi. 3D open-world life simulator in Uzbek with driving, jobs, house building, a shop and travel.">
+<meta name="claude:search" content="Brauzerda ishlaydigan 3D ochiq dunyo oyini, Urganch shahridan ilhomlangan. Oyinchi ishlab pul topadi, uy quradi, mashina va dokon oladi, kop qavatli uylar va Xiva obidalari ichida yuradi. 3D open-world life simulator in Uzbek with driving, jobs, house building, a shop, voice chat and travel.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b7285">
 <style>/*CSS*/</style></head><body>
 <canvas id="view"></canvas>
 <div id="hud" hidden>
-  <div id="top"><div class="chip money"><b id="money">0</b><span>so'm</span></div><div class="chip"><b id="lvl">1</b><span>daraja</span><i class="bar"><i id="xp"></i></i></div><div class="chip" id="clock">08:00</div><div class="chip" id="needs"><span>To‘qlik</span><i class="bar"><i id="fd"></i></i><span>Kuch</span><i class="bar"><i id="en"></i></i></div></div>
-  <button id="mapbox" aria-label="Xaritani ochish"><canvas id="mini" width="300" height="300"></canvas></button>
+  <div id="top"><div class="chip money"><b id="money">0</b><span>so‘m</span></div><div class="chip" title="Daraja"><b id="lvl">1</b><i class="bar"><i id="xp"></i></i></div><div class="chip" id="clock">08:00</div><div class="chip" id="needs"><svg viewBox="0 0 24 24"><path d="M7 2v9M4 2v6a3 3 0 0 0 6 0V2M7 11v11M17 2c-3 2-3 9 0 11v9"/></svg><i class="bar"><i id="fd"></i></i><svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg><i class="bar"><i id="en"></i></i></div></div>
   <div id="task"><small id="tcap">Maqsad</small><p id="ttext"></p><button id="tbtn" hidden></button></div>
-  <button id="menu">Menyu</button>
-  <div id="dash" hidden><b id="spd">0</b><span>km/soat</span><i class="bar"><i id="fuel"></i></i><small>yoqilg'i</small></div>
-  <button id="net" hidden>Onlayn</button><div id="feed" hidden></div>
+  <div id="burchak">
+    <button id="mapbox" aria-label="Xaritani ochish"><canvas id="mini" width="220" height="220"></canvas></button>
+    <button id="tel" class="ik" aria-label="Telefon"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18.5h3"/></svg><i id="telb" hidden></i></button>
+    <button id="chatb" class="ik" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H11l-5 4v-4H3z"/></svg><i id="chatn" hidden></i></button>
+    <button id="mic" class="ik" aria-label="Mikrofon"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/><path class="yoq" d="M3 3l18 18"/></svg></button>
+  </div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="chat" hidden></div>
+  <div id="dash" hidden><b id="spd">0</b><span>km/soat</span><u id="vit">P</u><i class="bar"><i id="fuel"></i></i></div>
   <button id="act" hidden></button>
   <button id="carbtn" hidden>Mashinaga</button>
+  <button id="kam" class="ik" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
   <div id="stick"><i></i></div>
-  <div id="pedals" hidden><button id="brk">Tormoz</button><button id="gas">Gaz</button></div>
+  <div id="rul"></div>
+  <div id="strel"><button id="chap" aria-label="Chapga"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button id="ong" aria-label="O‘ngga"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
+  <div id="pedals"><div id="kpp"><button data-g="P">P</button><button data-g="R">R</button><button data-g="N">N</button><button data-g="D">D</button></div><button id="qol" aria-label="Qo‘l tormozi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6"/><path d="M10.4 15.4V8.7h2.2a2 2 0 0 1 0 4h-2.2M4 5a10.5 10.5 0 0 0 0 14M20 5a10.5 10.5 0 0 1 0 14"/></svg></button><button id="brk">Tormoz</button><button id="gas">Gaz</button></div>
+  <div id="joybar" hidden><button id="jchap" aria-label="Chapga burish"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 14"/></svg></button><button id="jong" aria-label="O‘ngga burish"><svg viewBox="0 0 24 24"><path d="M20 4v6h-6M19.4 10A8 8 0 1 0 20 14"/></svg></button><button id="jok">Qo‘yish</button><button id="jomb">Omborga</button><button id="jyoq">Bekor</button></div>
 </div>
-<div id="floats"></div><div id="toast" role="status"></div><div id="flash"></div>
+<div id="nomlar"></div><div id="floats"></div><div id="toast" role="status"></div><div id="flash"></div>
 <div id="panel" hidden><section role="dialog" aria-modal="true"><header><h2 id="ph"></h2><button id="px">Yopish</button></header><div id="pb"></div></section></div>
 <div id="fade"><p></p></div>
-<div id="start"><div><h1>Urganch</h1><p>Ishla. Uy qur. O'z hayotingni yarat.</p><button id="onl" disabled>Onlayn o‘ynash</button><button id="play" disabled>Yuklanmoqda…</button><button id="fresh" hidden>Yangidan boshlash</button><form id="nform" hidden><input id="nm" maxlength="16" autocomplete="off" placeholder="Ismingiz"><button id="nb">Shaharga kirish</button><b id="ne" role="alert"></b></form><p id="nmsg" role="status"></p><small>Telefon: chapda joystik, o'ngda tugmalar. Kompyuter: WASD, E, F, sichqoncha.</small></div></div>
+<div id="start"><div><h1>Urganch</h1><p>Ishla. Uy qur. O‘z hayotingni yarat.</p><button id="onl" disabled>Onlayn o‘ynash</button><button id="play" disabled>Yuklanmoqda…</button><button id="fresh" hidden>Yangidan boshlash</button><div id="kirish" hidden></div><form id="nform" hidden><input id="nm" maxlength="16" autocomplete="off" placeholder="Ismingiz"><button id="nb">Shaharga kirish</button><b id="ne" role="alert"></b></form><p id="nmsg" role="status"></p><small>Telefon: chapda joystik yoki rul, o‘ngda tugmalar. Kompyuter: WASD, E, F, sichqoncha.</small></div></div>
 <script>/*JS*/</script></body></html>

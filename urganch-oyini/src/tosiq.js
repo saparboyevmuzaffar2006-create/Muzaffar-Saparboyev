@@ -17,8 +17,15 @@ export class Tosiq {
         if (d < 1e-4) { const e0 = p.x - s[0], e1 = s[1] - p.x, e2 = p.z - s[2], e3 = s[3] - p.z, m = min(e0, e1, e2, e3); dx = m === e0 ? -1 : m === e1 ? 1 : 0; dz = dx ? 0 : m === e2 ? -1 : 1; p.x += dx * (m + r); p.z += dz * (m + r); } else { dx /= d; dz /= d; p.x += dx * (r - d); p.z += dz * (r - d); } hit = { x: dx, z: dz }; bor = true; } }
       if (!bor) break; } return hit;
   }
+  /** Burilgan to'rtburchak (yarim eni w, yarim bo'yi d, burchak a) y0..y1 oralig'ida biror to'siqqa tegadimi */
+  tegadi(x, z, w, d, a, y0, y1) {
+    const s = Math.sin(a), c = Math.cos(a), ex = abs(w * c) + abs(d * s), ez = abs(w * s) + abs(d * c); for (let i = floor((x - ex) / K), I = floor((x + ex) / K); i <= I; i++) for (let j = floor((z - ez) / K), J = floor((z + ez) / K); j <= J; j++) for (const b of this.b.get(kal(i, j)) || []) {
+      if (b[5] <= y0 || b[4] >= y1 || b[1] <= x - ex || b[0] >= x + ex || b[3] <= z - ez || b[2] >= z + ez) continue; const hx = (b[1] - b[0]) / 2, hz = (b[3] - b[2]) / 2, X = (b[0] + b[1]) / 2 - x, Z = (b[2] + b[3]) / 2 - z; if (abs(X * c - Z * s) >= w + hx * abs(c) + hz * abs(s) || abs(X * s + Z * c) >= d + hx * abs(s) + hz * abs(c)) continue; return true; } return false;
+  }
   /** Oyoq ostidagi eng baland yuza (y + qadam dan past) yoki null */
   yer(x, z, y, qadam = .5) { const l = this.p.get(kal(floor(x / K), floor(z / K))); let b = null; if (l) for (const s of l) if (x >= s[0] && x <= s[1] && z >= s[2] && z <= s[3]) { const h = max(s[7], min(s[8], s[4] * x + s[5] * z + s[6])); if (h <= y + qadam && (b === null || h > b)) b = h; } return b; }
+  /** Oldinda tizza-ko'krak balandligidagi pol cheti bormi (baland supa, taxt, zina osti): uning ostiga kirib bo'lmaydi */
+  tepa(x, z, y, a = .5, b = 1.3) { const l = this.p.get(kal(floor(x / K), floor(z / K))); if (l) for (const s of l) if (x >= s[0] && x <= s[1] && z >= s[2] && z <= s[3]) { const h = max(s[7], min(s[8], s[4] * x + s[5] * z + s[6])); if (h > y + a && h < y + b) return true; } return false; }
   /** a dan b gacha nur: to'siqqacha bo'lgan ulush (0..1). Kamera devor va shiftdan o'tmasligi uchun */
   nur(ax, ay, az, bx, by, bz, r = .12) {
     const dx = bx - ax, dy = by - ay, dz = bz - az, kor = new Set; let t = 1; const n = max(1, Math.ceil(hypot(dx, dz) / (K * .5)));

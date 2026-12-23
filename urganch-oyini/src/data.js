@@ -28,24 +28,40 @@ export const COLORS = [0xffffff, 0x1b1d21, 0x9aa3ab, 0xc8202f, 0x1f4e79, 0x0f9aa
 export const PAINT_PRICE = 150000;
 export const FUEL_PRICE = 4000;
 
+/** Mollar. box - bitta qutida nechta, tur - qaysi do'konda tezroq sotiladi, tal - xaridor olish ehtimoli, bir - bittadan sotiladi */
 export const GOODS = {
-  non: { name: 'Non', cost: 3000, sell: 5500, box: 20 },
-  suv: { name: 'Ichimlik', cost: 6000, sell: 10500, box: 20 },
-  qovun: { name: 'Qovun', cost: 12000, sell: 21000, box: 10 },
-  kiyim: { name: 'Kiyim', cost: 60000, sell: 98000, box: 5 },
-  esdalik: { name: 'Sayohat esdaligi', cost: 0, sell: 150000, box: 5 },
+  non: { name: 'Non', cost: 3000, sell: 5500, box: 20, tur: 'oziq' },
+  suv: { name: 'Ichimlik', cost: 6000, sell: 10500, box: 20, tur: 'oziq' },
+  meva: { name: 'Meva', cost: 9000, sell: 15500, box: 15, tur: 'oziq' },
+  qovun: { name: 'Qovun', cost: 12000, sell: 21000, box: 10, tur: 'oziq' },
+  kiyim: { name: 'Kiyim', cost: 60000, sell: 98000, box: 5, tur: 'kiyim', bir: 1 },
+  atlas: { name: 'Atlas ko‘ylak', cost: 110000, sell: 178000, box: 4, tur: 'kiyim', bir: 1, tal: .65 },
+  aksessuar: { name: 'Telefon aksessuari', cost: 35000, sell: 60000, box: 10, tur: 'telefon', bir: 1 },
+  telefon: { name: 'Telefon', cost: 900000, sell: 1200000, box: 2, tur: 'telefon', bir: 1, tal: .13 },
+  dori: { name: 'Dori', cost: 15000, sell: 25500, box: 20, tur: 'dori' },
+  vitamin: { name: 'Vitamin', cost: 24000, sell: 40000, box: 12, tur: 'dori', bir: 1 },
+  asbob: { name: 'Asbob-uskuna', cost: 45000, sell: 76000, box: 8, tur: 'qurilish', bir: 1 },
+  emal: { name: 'Bo‘yoq, chelakda', cost: 70000, sell: 114000, box: 6, tur: 'qurilish', bir: 1, tal: .85 },
+  choy: { name: 'Choy va shirinlik', cost: 4000, sell: 8500, box: 25, tur: 'choyxona' },
+  somsa: { name: 'Somsa', cost: 5000, sell: 10000, box: 20, tur: 'choyxona' },
+  esdalik: { name: 'Sayohat esdaligi', cost: 0, sell: 150000, box: 5, bir: 1 },
 };
+/** Do'kon darajalari (rasm: "Shop levels"): cap - necha quti sig'adi, rate - xaridor necha soniyada keladi */
 export const SHOP = [
-  { price: 1.5e6, cap: 12, rate: 5.5 },
-  { price: 3e6, cap: 30, rate: 3.8 },
-  { price: 8e6, cap: 60, rate: 2.6 },
+  { name: 'Eski do‘kon', price: 1.5e6, cap: 12, rate: 5.5 },
+  { name: 'Ta’mirlangan do‘kon', price: 3e6, cap: 30, rate: 3.8 },
+  { name: 'Zamonaviy do‘kon', price: 8e6, cap: 60, rate: 2.6 },
+  { name: 'Xorazm peshtoqli do‘kon', price: 20e6, cap: 110, rate: 1.9 },
 ];
+/** Do'kon turlari (rasm: 6 xil ichki ko'rinish) */
+export const SHOPT = { oziq: 'Oziq-ovqat', kiyim: 'Kiyim', telefon: 'Telefon', dori: 'Dorixona', qurilish: 'Qurilish mollari', choyxona: 'Choyxona' };
+export const SHOPT_PRICE = 400000;
 export const SELLER_PRICE = 600000;
-/** Sotiladigan do'konlar: eshik oldi (x, z) va qaragan tomoni (f: 1 janub, -1 shimol). Tartib raqami serverda saqlanadi, o'rnini almashtirmang */
-export const SHOPS = [{ x: 60, z: -11, f: 1 }, ...[60, -60, 180, -180].flatMap(c => [-3, -2, -1, 0, 1, 2, 3].map(k => ({ x: c + k * 13.6, z: 9.8, f: -1 })))];
+/** Sotiladigan do'konlar dunyo rejasida: tartib raqami serverda saqlanadi */
+export { SHOPS } from './dunyo.js';
 
 export const TRIPS = {
-  xiva: { name: 'Xiva', from: 'vokzal', price: 4e5, place: "Ichan Qal'a", souv: 40000, sky: 1 },
+  xiva: { name: 'Xiva', from: 'vokzal', price: 4e5, place: "Ichan Qal'a", souv: 40000 },
   buxoro: { name: 'Buxoro', from: 'vokzal', price: 8e5, place: 'Minorai Kalon', souv: 45000 },
   samarqand: { name: 'Samarqand', from: 'vokzal', price: 1.2e6, place: 'Registon', souv: 50000 },
   toshkent: { name: 'Toshkent', from: 'vokzal', price: 1.5e6, place: 'Teleminora', souv: 50000 },
@@ -64,29 +80,46 @@ export const STAGES = [
   { name: 'Poydevor', need: { sement: 6 }, pay: 4e5, h: 5 }, { name: 'Devorlar', need: { gisht: 12, sement: 4 }, pay: 8e5, h: 8 }, { name: 'Tom', need: { yogoch: 5, tunuka: 6 }, pay: 7e5, h: 6 },
   { name: 'Eshik va derazalar', need: { oyna: 4 }, pay: 4e5, h: 4 }, { name: 'Pardoz va hovli', need: { boyoq: 6, sement: 2 }, pay: 6e5, h: 6 },
 ];
+const KATTA = [[{ sement: 10 }, 8e5, 7], [{ gisht: 24, sement: 8 }, 1.6e6, 11], [{ yogoch: 9, tunuka: 10 }, 1.3e6, 8], [{ oyna: 8 }, 8e5, 6], [{ boyoq: 11, sement: 4 }, 1.2e6, 8]];
+/** Uylar (rasm: 3 xil uy). 0 - har bir o'yinchiga boshida beriladi, keyingisini eskisining o'rniga quradi */
+export const UYLAR = [
+  { name: 'Eski paxsa uy', note: 'Bobongizdan qolgan hovli' },
+  { name: 'G‘ishtli uy', note: 'Bir qavatli, 4 xonali yangi uy', ruxsat: LAND_PRICE, bosq: STAGES },
+  { name: 'Ikki qavatli uy', note: 'Naqshli peshtoqli katta uy', ruxsat: 5e6, bosq: STAGES.map((s, i) => ({ name: s.name, need: KATTA[i][0], pay: KATTA[i][1], h: KATTA[i][2] })) },
+];
+/** Darvoza va panjara (rasm: 4 xil) */
+export const DARVOZA = [{ name: 'Oddiy temir panjara', price: 4e5 }, { name: 'O‘yma yog‘och', price: 9e5 }, { name: 'G‘isht ustunli', price: 1.8e6 }, { name: 'Koshinli va naqshli', price: 4e6 }];
+/** Hovli jihozlari */
+export const BOG = {
+  tapchan: { name: 'Tapchan', price: 5e5, note: 'Hovlida dam olish va uxlash' }, orindiq: { name: 'Bog‘ o‘rindig‘i', price: 4e5, note: 'G‘isht va yog‘ochdan' }, tandir: { name: 'Tandir', price: 7e5, note: 'Uydagi ovqat yanada to‘yimli' },
+  ishkom: { name: 'Uzum ishkomi', price: 1.2e6, note: 'Soya va uzum' }, hovuz: { name: 'Koshinli hovuz', price: 3e6, note: 'Hovli o‘rtasida suv' }, garaj: { name: 'Garaj', price: 4e6, note: 'Mashina uchun usti yopiq joy' },
+};
 export const FOOD = {
   osh: { name: 'Xorazmcha palov', price: 35000, food: 75, en: 8 }, lagmon: { name: 'Lag‘mon', price: 28000, food: 55, en: 6 }, shashlik: { name: 'Shashlik', price: 45000, food: 60, en: 10 }, somsa: { name: 'Tandir somsa', price: 9000, food: 22, en: 2 }, choy: { name: 'Ko‘k choy', price: 5000, food: 4, en: 14 },
 };
 export const CLOTHES = {
   p_oddiy: { name: 'Oq futbolka va jinsi', price: 0, note: 'Bor kiyimingiz' }, p_ish: { name: 'Ko‘k futbolka va krossovka', price: 250000, note: 'Yengil: tezroq yurasiz' }, p_usta: { name: 'Ish kiyimi', price: 450000, note: 'Hammollik va dalada haq 15% ko‘p' }, p_sport: { name: 'Uzun yengli kiyim', price: 350000, note: 'Kuryerlikda haq 10% ko‘p' }, p_kastyum: { name: 'Kostyum', price: 2.5e6, note: 'Do‘koningizga xaridor ko‘proq keladi' },
 };
+/** Xaritadagi asosiy joylar. uy va dokon o'yinchinikiga qarab o'zgaradi */
 export const PLACES = {
-  yer: { name: 'Qurilish yeri', x: -167.8, z: -10 },
-  oshxona: { name: 'Milliy taomlar', x: 41.6, z: -11 },
-  kiyim: { name: 'Kiyim do‘koni', x: 78.4, z: -11 },
-  oziq: { name: 'Oziq-ovqat', x: 23.2, z: -11 },
-  qurilish: { name: 'Qurilish mollari', x: 206, z: 133 },
-  uy: { name: 'Uyim', x: 60, z: -130 },
-  bozor: { name: 'Dehqon bozori', x: -60, z: 133 },
-  ulgurji: { name: 'Ulgurji ombor', x: -24, z: 131 },
-  dala: { name: 'Qovun dalasi', x: 150, z: -133 },
-  kuryer: { name: 'Tezkor kuryer', x: 32, z: 132 },
-  moyka: { name: 'Avtomoyka', x: 90, z: 132 },
-  dokon: { name: "Do'kon", x: 60, z: -11 },
-  salon: { name: 'Avtosalon', x: 180, z: -11 },
-  ayoqsh: { name: "Yoqilg'i shoxobchasi", x: 165, z: 134 },
-  vokzal: { name: 'Temir yo‘l vokzali', x: -180, z: 133 },
-  aeroport: { name: 'Urganch aeroporti', x: -180, z: -131 },
+  uy: { name: 'Uyim', x: -176, z: -8 },
+  dokon: { name: 'Do‘kon', x: 60, z: -11 },
+  oshxona: { name: 'Milliy taomlar', x: 41.6, z: -10 },
+  oziq: { name: 'Oziq-ovqat', x: 23.2, z: -10.6 },
+  kiyim: { name: 'Kiyim do‘koni', x: 78.4, z: -10.6 },
+  dori: { name: 'Dorixona', x: 96.8, z: -10.6 },
+  qurilish: { name: 'Qurilish mollari', x: 206, z: 131.6 },
+  bozor: { name: 'Dehqon bozori', x: -60, z: 131 },
+  ulgurji: { name: 'Ulgurji ombor', x: -26, z: 137 },
+  dala: { name: 'Qovun dalasi', x: 150, z: -134.6 },
+  kuryer: { name: 'Tezkor kuryer', x: 34, z: 138 },
+  moyka: { name: 'Avtomoyka', x: 92, z: 130.6 },
+  salon: { name: 'Avtosalon', x: 180, z: -28 },
+  ayoqsh: { name: 'Yoqilg‘i shoxobchasi', x: 159.5, z: 140 },
+  vokzal: { name: 'Temir yo‘l vokzali', x: -180, z: 139 },
+  aeroport: { name: 'Urganch aeroporti', x: -180, z: -140 },
+  xiva: { name: 'Xiva: Ichan Qal’a', x: -1561, z: -9 },
 };
+export const BUS = 3000, BUS_XIVA = 10000, TOW = 20000;
 export const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 export const short = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0).replace('.', ',') + ' mln' : fmt(n / 1e3) + ' ming';
