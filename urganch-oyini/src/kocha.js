@@ -1,6 +1,6 @@
 // Ko'cha jihozlari va bozor (rasmlar 1-25, 58-77 va "bozor rastalari")
 import { Qur, ravoq, rang } from './qur.js';
-import { M } from './tekstura.js';
+import { M } from './qatlam.js';
 import { QOLIP, devorlar, lavha, pogona } from './binolar.js';
 import { peshtoq, soyvon } from './jamoat.js';
 import { mol, javon, muz, peshtaxta, kassa, kompyuter, osma, lampa, gilam, qoplar, chelak, MOL } from './jihoz.js';

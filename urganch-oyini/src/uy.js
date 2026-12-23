@@ -2,6 +2,7 @@
 import { Qur } from './qur.js';
 import { QOLIP, DARV, devorlar, sokl, pogona } from './binolar.js';
 import { tapchan, lola, gilam } from './jihoz.js';
+import { HOV } from './dunyo.js';
 const { PI, max, min, round, abs, hypot, cos, sin } = Math, KR = 0xf3e9d2, YOG = 0xe9cba6, TQ = 0xd9cdb4;
 const E = (x, w, y, h, o = {}) => ({ tur: 'e', x, w, y, h, ...o }), D = (x, w, y, h, o = {}) => ({ tur: 'd', x, w, y, h, ...o });
 const ICHE = { et: 'ich', ich: 1, rm: 'oq', rc: 0xf1e9da, jc: 0xf4efe4, ost: 0 };
@@ -61,7 +62,7 @@ export const UYT = [
 ];
 
 // ---------- darvoza va panjara (rasm: "Gates & Fences") ----------
-export const HOVLI = { w: 24.6, d: 24.5, dw: 4.2, dx: -4.6 }; // darvoza eni va o'rni
+export const HOVLI = HOV; // darvoza eni va o'rni: dunyo.js
 const DAR = {
   0(q, w, x0, x1) { const L = x1 - x0, n = max(1, round(L / 3)), c = { c: 0x70787c }; q.at((x0 + x1) / 2, 0, 0, 0, q => { q.quti('oq', L, .045, .03, 0, .28, 0, { ...c, f: 'okt' }); q.quti('oq', L, .045, .03, 0, 1.75, 0, { ...c, f: 'okt' }); const m = round(L / (q.lod ? .5 : .16)); if (q.lod < 2) for (let i = 0; i < m; i++) q.quti('oq', .025, 1.9, .025, -L / 2 + (i + .5) * L / m, .1, 0, { ...c, f: q.lod ? 'ok' : 'okcn' }); for (let i = 0; i <= n; i++) { const x = -L / 2 + i * L / n; q.quti('oq', .1, 2.1, .1, x, 0, 0, { c: 0x5f676b, f: 'okcn' }); if (!q.lod) q.gumbaz('oq', .07, x, 2.1, 0, 1, 8, { c: 0x5f676b }); } q.sol(0, 0, L, .1, 0, 2.1); }); },
   1(q, w, x0, x1) { const L = x1 - x0, n = max(1, round(L / 2.5)); q.at((x0 + x1) / 2, 0, 0, 0, q => { for (let i = 0; i < n; i++) { const x = -L / 2 + (i + .5) * L / n, l = L / n - .14; if (q.lod) q.quti('yogoch', l, 1.9, .06, x, .06, 0, { f: 'okt', c: 0xf3d9ba }); else { q.quti('yogoch', l, 1.92, .035, x, .06, 0, { f: 'okt', c: 0xb98f63 }); for (const y of [.06, .42, 1.5, 1.9]) q.quti('yogoch', l, .09, .07, x, y, 0, { f: 'okpt', yot: 1 }); const m = 3; for (let j = 0; j <= m; j++) q.quti('yogoch', .09, 1.9, .07, x - l / 2 + j * l / m, .06, 0, { f: 'okcn' }); for (const s of [1, -1]) q.at(0, 0, 0, s < 0 ? PI : 0, q => { for (let j = 0; j < m; j++) { const X = s * x - l / 2 + (j + .5) * l / m, W = l / m - .16; Qur.ich({ x: X, w: W, y: .54, h: .92, r: .26 }, q.yassi('panjara', .022, {}), 3); for (const y of [.18, 1.62]) q.tort([X - W / 2, y, .022], [X + W / 2, y, .022], [X + W / 2, y + .22, .022], [X - W / 2, y + .22, .022], 'panjara'); } }); } } for (let i = 0; i <= n; i++) { const x = -L / 2 + i * L / n; q.quti('oyma', .16, 2.12, .16, x, 0, 0, { f: 'okcnt' }); if (!q.lod) q.aylan('yogoch', [[.05, 0], [.05, .04], [.085, .1], [.05, .18], [0, .27]], x, 2.12, 0, 8); } q.sol(0, 0, L, .16, 0, 2.1); }); },

@@ -1,5 +1,4 @@
 // Bino qoliplari: foydalanuvchi rasmlaridagi do'kon, uy va shahar binolari. Kalit: 'dokon:3', 'npc:oziq', ...
-import * as T from 'three';
 import { Qur, ravoq } from './qur.js';
 import { dokonIchi, POL, DEV } from './jihoz.js';
 const { PI, max, min, round, abs, floor } = Math;
@@ -30,28 +29,28 @@ const E = (x, w, h, o = {}) => ({ tur: 'e', x, w, y: PY, h, ...o }), D = (x, w, 
 export function kartush(q, L, y0, y1, zz, o = {}) { const ym = (y0 + y1) / 2, yh = (y1 - y0) / 2, k = yh / .6, c = { c: o.c ?? 0xf7eed9 }, X = [[-L / 2, .28], [-L / 2 + .2 * k, .62], [-L / 2 + .36 * k, .62], [-L / 2 + .56 * k, 1]], m = L - 1.12 * k; q.tort([-m / 2, y0, zz], [m / 2, y0, zz], [m / 2, y1, zz], [-m / 2, y1, zz], 'suvoq', c); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const [x, k] = X[i], [x2, k2] = X[i + 1], A = [[s * x, ym - yh * k, zz], [s * x2, ym - yh * k2, zz], [s * x2, ym + yh * k2, zz], [s * x, ym + yh * k, zz]]; q.tort(...(s < 0 ? [A[1], A[0], A[3], A[2]] : A), 'suvoq', c); } if (!q.lod) { const r = { c: 0xb98f56 }, P = []; for (const s of [1, -1]) for (const [x, k] of s > 0 ? X : [...X].reverse()) P.push([x * s, 0, k]); const up = P.map(([x, , k]) => [x, ym + yh * k, zz]), dn = P.map(([x, , k]) => [x, ym - yh * k, zz]); for (const R of [up, dn]) for (let i = 0; i < R.length - 1; i++) q.brus('oyma', R[i], R[i + 1], .05, r); for (const e of [0, up.length - 1]) q.brus('oyma', dn[e], up[e], .05, r); } q.nuqta('yozuv', 0, ym, zz + .02, 0, { w: L * .8, h: (y1 - y0) * .62, fg: o.fg ?? '#6b3a16' }); return q; }
 const DK = {
   1(q) {
-    const { w, d, h, H } = DOKON[1], op = { old: [D(-1.15, 2.3, 1.12, 1.9, { rc: 0xb9b3a4, rm: 'oq', nx: 3, fr: .7, tokc: 0xb9ad97 }), E(1.65, 1.42, 2.95, { et: 'temir', tep: .5, rc: 0x7f7a6c, rm: 'oq', uc: 0x9aa7ab })], ong: [], orqa: [E(-2.2, 1, 2.2, { et: 'temir', rm: 'oq', rc: 0x8f979a, k: 'orqa' })] };
+    const { w, d, h, H } = DOKON[1], op = { old: [D(-1.15, 2.3, 1.12, 1.9, { rc: 0xb9b3a4, rm: 'oq', nx: 3, fr: .7, tokc: 0xb9ad97 }), E(1.65, 1.42, 2.95, { et: 'temir', tep: .5, rc: 0x7f7a6c, rm: 'oq', uc: 0x9aa7ab })], ong: [], orqa: [] };
     devorlar(q, { w, d, h: H, m: 'eski', ...op }); sokl(q, w, d, .48, .07, 'beton', 0xd9cfba, op); polShift(q, w - .5, d - .5, PY, h, { pm: 'beton', pc: 0xe7e0d2 }); pogona(q, 1.8, .55, PY, d / 2, 1, 1.65, { c: 0xbdb19c });
     if (!q.lod) { q.quti('yogoch', 2.6, .14, .1, -1.15, 3.04, d / 2 + .03, { c: 0xb9ad9a, yot: 1, f: 'ocntp' }); q.quti('yogoch', 1.7, .14, .1, 1.65, 3.13, d / 2 + .03, { c: 0xb9ad9a, yot: 1, f: 'ocntp' }); }
     q.belbog('eski', w, d, H, .1, .05, { c: 0xe6dccb }); q.belbog('eski', w, d, H + .1, .1, .14, { c: 0xf0e6d4 }); q.yassiTom(w, d, H, { h: .22, m: 'eski' });
     lavha(q, 4.6, .84, 0, 4.2, d / 2 - .02, { c: 0xefe9dc, rc: 0x8f8069, r: .1 }); q.at(-.2, 0, d / 2, 0, q => q.gofra(6.9, 1.3, 3.98, { m: 'gofra', c: 0xf2e3d2, h: .5, tir: [-3, 0, 3] }));
   },
   2(q) {
-    const { w, d, h, H } = DOKON[2], c = 0xefdcc0, op = { old: [D(-1.1, 2.6, 1.08, 1.98, { rc: 0xf7f7f3, rm: 'oq', nx: 3, fr: .76, tokc: 0xcfc6b2 }), E(1.7, 1.42, 2.95, { et: 'oq', tep: .5, rc: 0xf7f7f3, rm: 'oq' })], orqa: [E(-2.4, 1, 2.2, { et: 'temir', rm: 'oq', rc: 0xcfd3d2, k: 'orqa' })] };
+    const { w, d, h, H } = DOKON[2], c = 0xefdcc0, op = { old: [D(-1.1, 2.6, 1.08, 1.98, { rc: 0xf7f7f3, rm: 'oq', nx: 3, fr: .76, tokc: 0xcfc6b2 }), E(1.7, 1.42, 2.95, { et: 'oq', tep: .5, rc: 0xf7f7f3, rm: 'oq' })], orqa: [] };
     devorlar(q, { w, d, h: H, m: 'suvoq', c, ...op }); sokl(q, w, d, .54, .12, 'beton', 0xdad5c9, op); polShift(q, w - .5, d - .5, PY, h); pogona(q, 1.9, .6, PY, d / 2, 1, 1.7);
     for (const s of [-1, 1]) for (const [y0, y1] of [[.54, 4.03], [4.27, H]]) { q.quti('gisht', .88, y1 - y0, .08, s * (w / 2 - .42), y0, d / 2 + .04, { f: 'ocn' }); q.quti('gisht', .08, y1 - y0, .88, s * (w / 2 + .04), y0, d / 2 - .4, { f: s > 0 ? 'nok' : 'cok' }); }
     for (const y of [4.03, H]) { q.belbog('suvoq', w, d, y, .1, .12, { c: 0xcfc5ae }); q.belbog('suvoq', w, d, y + .1, .14, .2, { c: 0xe2d9c4 }); } q.yassiTom(w, d, H, { h: .25, m: 'suvoq', c: 0xe8dcc4 });
     lavha(q, 4.8, .82, 0, 4.42, d / 2 - .02, { rc: 0xe6dabd }); q.at(-.1, 0, d / 2, 0, q => q.soyabon(5.9, 1.3, 4, { c: 0xfaeedb, h: .72 }));
   },
   3(q) {
-    const { w, d, h, H } = DOKON[3], k = 0x4d555a, R = { rc: 0x343a3e, rm: 'oq' }, op = { old: [D(-1.95, 2.05, .58, 2.82, { ...R, nx: 1, fr: .8, tok: 0 }), E(0, 1.85, 3.24, { et: 'shisha', ikki: 1, tep: .58, ...R }), D(1.95, 2.05, .58, 2.82, { ...R, nx: 1, fr: .8, tok: 0 })], orqa: [E(-2.7, 1, 2.2, { et: 'temir', rm: 'oq', rc: 0x5a6266, k: 'orqa' })] };
+    const { w, d, h, H } = DOKON[3], k = 0x4d555a, R = { rc: 0x343a3e, rm: 'oq' }, op = { old: [D(-1.95, 2.05, .58, 2.82, { ...R, nx: 1, fr: .8, tok: 0 }), E(0, 1.85, 3.24, { et: 'shisha', ikki: 1, tep: .58, ...R }), D(1.95, 2.05, .58, 2.82, { ...R, nx: 1, fr: .8, tok: 0 })], orqa: [] };
     devorlar(q, { w, d, h: H, ...op }); sokl(q, w, d, .58, .09, 'beton', 0x9a9c98, op); polShift(q, w - .5, d - .5, PY, h, { pc: 0xe9e9e4 }); pogona(q, 2.4, .6, PY, d / 2, 1, 0, { m: 'beton', c: 0xd5d2c9 });
     for (const [l, x, z, r] of [[w, 0, d / 2, 0], [d, w / 2, 0, PI / 2], [w, 0, -d / 2, PI], [d, -w / 2, 0, -PI / 2]]) q.at(x, 0, z, r, q => { const n = round(l / 1.5); for (let i = 0; i < n; i++) q.quti('suvoq', l / n - .025, H - 4.32, .07, -l / 2 + (i + .5) * l / n, 4.32, .035, { c: 0xf2e6d2, f: 'ocn' }); });
     q.belbog('oq', w, d, 4.1, .22, .13, { c: k }); q.belbog('oq', w, d, H - .02, .27, .15, { c: k }); q.yassiTom(w, d, H, { h: .25, m: 'oq', c: k, kc: k }); lavha(q, 5.5, .88, 0, 4.55, d / 2 + .04, { c: 0xffffff, rc: k, r: .1, fg: '#1d2a33' });
     q.at(0, 0, d / 2, 0, q => { const c = { c: 0x5c656a }, W = 3.25; q.tort([-W, 3.56, 1.05], [W, 3.56, 1.05], [W, 4.06, .1], [-W, 4.06, .1], 'oq', c); q.tort([W, 3.5, 1.05], [-W, 3.5, 1.05], [-W, 4, .1], [W, 4, .1], 'oq', c); q.quti('oq', 2 * W, .2, .06, 0, 3.38, 1.05, c); for (const s of [-1, 1]) q.tort(...(s > 0 ? [[W, 3.38, 1.05], [W, 3.38, .1], [W, 4.06, .1], [W, 3.56, 1.05]] : [[-W, 3.38, .1], [-W, 3.38, 1.05], [-W, 3.56, 1.05], [-W, 4.06, .1]]), 'oq', c); });
   },
   4(q) {
-    const { w, d, h, H, P } = DOKON[4], W = w - .5, dd = d - 1.4, R = { rc: 0xffffff }, op = { old: [D(-1.9, 1.05, .75, 2.85, { ...R, nx: 1, fr: .78, zr: -.05, tok: 0 }), E(0, 2.4, 3.6, { et: 'oyma', ikki: 1, tep: .7, tepp: 'panjara', ...R, zr: -.03 }), D(1.9, 1.05, .75, 2.85, { ...R, nx: 1, fr: .78, zr: -.05, tok: 0 })], orqa: [E(-2.6, 1, 2.2, { et: 'yogoch', k: 'orqa' })] };
+    const { w, d, h, H, P } = DOKON[4], W = w - .5, dd = d - 1.4, R = { rc: 0xffffff }, op = { old: [D(-1.9, 1.05, .75, 2.85, { ...R, nx: 1, fr: .78, zr: -.05, tok: 0 }), E(0, 2.4, 3.6, { et: 'oyma', ikki: 1, tep: .7, tepp: 'panjara', ...R, zr: -.03 }), D(1.9, 1.05, .75, 2.85, { ...R, nx: 1, fr: .78, zr: -.05, tok: 0 })], orqa: [] };
     q.at(0, 0, -.7, 0, q => { devorlar(q, { w: W, d: dd, h: H, ...op }); sokl(q, W, dd, .72, .08, 'tosh', TQ, { ...op, old: [{ x: 0, w: 99, y: 0 }] }); q.karniz('gisht', W, dd, H, { f: 'kcn' }); q.yassiTom(W, dd, H, { h: .5 }); polShift(q, W - .5, dd - .5, PY, h, { pm: 'marmar', sm: 'shift', sc: 0xffffff }); });
     const z = d / 2, a = 3.28, top = 4.7, kx = w / 2 - .8, B = 1.35, zz = z - B / 2, n = 1.4; // peshtoq
     for (const s of [-1, 1]) { q.quti('gisht', w / 2 - a, P, B, s * (w / 2 + a) / 2, 0, zz, { f: 'okcn', sol: 1 }); q.koshin(0, s * kx, .8, z + .012, .7, P - 1.42, 1); if (!q.lod) for (const e of [-.4, .4]) q.quti('gisht', .07, P - 1.5 + (e * s > 0 ? .78 : 0), .05, s * kx + e, .78, z + .025, { f: 'ocn', c: 0xf5e6c8 }); q.quti('tosh', w / 2 - a + .16, .75, B + .14, s * (w / 2 + a) / 2 + s * .04, 0, zz, { c: TQ, f: 'okcnt' }); q.quti('tosh', .6, .75, .6, s * (a - .45), 0, z - .42, { c: TQ, f: 'okcnt' }); q.ustun(top - .4 - .75, .17, s * (a - .45), .75, z - .42, { asos: .12, tc: TQ }); }
@@ -118,5 +117,3 @@ export function tabaqa(tur, w, h) {
   for (const s of [1, -1]) if (tur !== 'oyma') { q.quti('oq', .03, .03, .06, w - .1, h * .47, s * .05, { c: 0x8a8f92, f: 'okcntp' }); q.quti('oq', /sh/.test(tur) ? .03 : .13, /sh/.test(tur) ? .5 : .025, .025, w - (/sh/.test(tur) ? .1 : .15), h * .47 - (/sh/.test(tur) ? .2 : 0), s * .085, { c: 0xb9bdbd, f: 'okcntp' }); }
   return TABAQA[k] = q;
 }
-/** Sinov uchun: eshik tabaqalari bitta guruhda */
-export function eshikMesh(e, mat, och = 0) { const g = new T.Group; const n = e.ikki ? 2 : 1, w = e.w / n; for (let i = 0; i < n; i++) { const q = tabaqa(e.tur, w, e.h), h = new T.Group; for (const k in q.b) { if (k === 'sha') continue; const m = new T.Mesh(q.b[k].geo(), mat); m.castShadow = true; h.add(m); } h.position.set(i ? e.w / 2 : -e.w / 2, 0, 0); h.rotation.y = i ? PI + (och || 0) * -1.4 + 0 : (och || 0) * 1.4; g.add(h); } g.position.set(e.x, e.y, e.z); g.rotation.y = e.ry; return g; }

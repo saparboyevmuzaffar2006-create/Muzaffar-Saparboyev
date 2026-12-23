@@ -1,13 +1,13 @@
 // Bino quruvchi: devor, ravoq, deraza, ustun, tom, zina. Shakl bilan birga to'siq, pol va nuqtalarni ham yozib boradi.
 // Mahalliy o'qlar: x - eni, y - balandlik (tagidan), z - old tomoni +z. lod: 0 yaqin, 1 o'rta, 2 uzoq.
-import * as T from 'three';
-import { M } from './tekstura.js';
-const { PI, sin, cos, abs, min, max, hypot, round, floor, ceil, sqrt } = Math, C = new T.Color, RK = new Map;
-const rg = c => { let r = RK.get(c); if (!r) { C.set(c); RK.set(c, r = [C.r, C.g, C.b].map(v => round(sqrt(v) * 255))); } return r; };
+import { M } from './qatlam.js';
+const { PI, sin, cos, abs, min, max, hypot, round, floor, ceil, sqrt } = Math, RK = new Map, lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+const rg = c => { let r = RK.get(c); if (!r) RK.set(c, r = [c >> 16 & 255, c >> 8 & 255, c & 255].map(v => round(sqrt(lin(v)) * 255))); return r; };
 export const rang = rg;
 class Buf {
   constructor(ich) { this.p = []; this.n = []; this.u = []; this.c = []; this.a = []; this.i = []; this.k = 0; this.ich = ich; }
-  geo() { if (!this.k) return null; const g = new T.BufferGeometry, f = (k, A, s, n) => g.setAttribute(k, new T.BufferAttribute(new A(this[{ position: 'p', normal: 'n', uv: 'u', color: 'c', aux: 'a' }[k]]), s, n)); f('position', Float32Array, 3); f('normal', Int8Array, 4, true); f('uv', Float32Array, 2); f('color', Uint8Array, 4, true); f('aux', Uint8Array, 4, false); g.setIndex(new T.BufferAttribute(new (this.k > 65535 ? Uint32Array : Uint16Array)(this.i), 1)); return g; }
+/** Tayyor massivlar: position, normal, uv, color, aux, index */
+  geo() { return this.k ? { p: new Float32Array(this.p), n: new Int8Array(this.n), u: new Float32Array(this.u), c: new Uint8Array(this.c), a: new Uint8Array(this.a), i: new (this.k > 65535 ? Uint32Array : Uint16Array)(this.i), k: this.k } : null; }
 }
 /** Nayza ravoq: t = |x|/yarim eni (0..1) -> balandlik ulushi */
 export const ravoq = (t, k = .42) => sqrt(max(0, 1 - ((t + k) / (1 + k)) ** 2)) / sqrt(1 - (k / (1 + k)) ** 2);
