@@ -1,4 +1,5 @@
 // Mashinalar: kuzov egri sirtdan (loft) yasaladi, oyna, chiroq va eshik chiziqlari shu sirtga yopishtiriladi
+import { avtoBor, avtoGeo, avtoMesh } from './avto.js';
 import * as T from 'three';
 import { Bag, tint } from './build3d.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -19,6 +20,7 @@ const SH = {
   sport: { n: 4.2, nx: 6, gc: .13, fx: .62, rx: -.58, wr: .36, top: [[-1, .84], [-.75, .93], [-.4, .90], [.1, .86], [.6, .83], [.88, .69], [1, .48]], g: [.34, -.02, -.20, -.80], r: [.90, .66], doors: [.22, -.24], hl: [.57, .09, .56, .12], gr: [.6, .24, .40], tl: [.78, .07, .30], pil: [-.30], wing: 1 },
 };
 export function carGeo(id, lod = 1) {
+  if (avtoBor(id)) return avtoGeo(id, lod);
   const key = id + lod; if (cache[key]) return cache[key]; const { L, W, H, kind } = CARS[id], q = SH[kind], h = L / 2, n = q.n, nx = q.nx, top = curve(q.top.map(([x, y]) => [x * h, y])), rest = new Bag, lamp = new Bag, paint = [], K = x => pow(max(0, 1 - pow(min(1, abs(x / h)), nx)), 1 / nx), ym = lerp(q.gc, top(0), .5);
   const pt = (x, th, zs = 1, ys = 1) => { const k = K(x), s = sp(sin(th), n), c = sp(cos(th), n); return [c * W / 2 * k * zs, ym + s * (s > 0 ? top(x) - ym : ym - q.gc) * k * ys, x]; };
   const hw = (x, y) => { const k = K(x), t = abs((y - ym) / ((y > ym ? top(x) - ym : ym - q.gc) * k + 1e-6)); return t >= 1 ? 0 : W / 2 * k * pow(1 - pow(t, n), 1 / n); };
@@ -67,4 +69,4 @@ export function carGeo(id, lod = 1) {
 }
 export const paintMat = c => { const m = new T.MeshStandardMaterial({ color: c, roughness: .24, metalness: .22, vertexColors: true, envMapIntensity: 1.25 }); m.onBeforeCompile = s => { s.vertexShader = 'attribute vec4 arch;varying vec4 vArch;varying float vPx;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvArch=arch;vPx=position.x;'); s.fragmentShader = 'varying vec4 vArch;varying float vPx;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(abs(vPx)>.5&&min(length(vArch.xz),length(vArch.yz))<vArch.w)discard;'); }; m.customProgramCacheKey = () => 'kuzov'; return m; };
 export const restMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .2, metalness: .35, envMapIntensity: 1.1 }), lampMat = new T.MeshBasicMaterial({ vertexColors: true });
-export function carMesh(id, color) { const g = carGeo(id), o = new T.Group; o.add(new T.Mesh(g.paint, paintMat(color ?? CARS[id].color)), new T.Mesh(g.rest, restMat), new T.Mesh(g.lamp, lampMat)); o.children[0].castShadow = o.children[1].castShadow = true; o.children[0].receiveShadow = true; return o; }
+export function carMesh(id, color) { if (avtoBor(id)) return avtoMesh(id, color ?? CARS[id].color); const g = carGeo(id), o = new T.Group; o.add(new T.Mesh(g.paint, paintMat(color ?? CARS[id].color)), new T.Mesh(g.rest, restMat), new T.Mesh(g.lamp, lampMat)); o.children[0].castShadow = o.children[1].castShadow = true; o.children[0].receiveShadow = true; return o; }

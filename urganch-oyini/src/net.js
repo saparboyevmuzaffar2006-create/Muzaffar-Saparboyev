@@ -74,7 +74,7 @@ export function makeNet(g) {
   function draw(o, dt) { // serverdan 0,2 soniyada bir keladi, orasini silliqlaymiz
     if (o.x === null || o.tx === undefined) return; o.t += dt; const k = Math.min(1, o.t / .24), ex = Math.min(.35, Math.max(0, o.t - .24)); const ox = o.x, oz = o.z; o.x = o.fx + (o.tx - o.fx) * k; o.z = o.fz + (o.tz - o.fz) * k; if (ex && Math.abs(o.v) > .3) { o.x += Math.sin(o.tr) * o.v * ex; o.z += Math.cos(o.tr) * o.v * ex; } o.r = o.fr + Math.atan2(Math.sin(o.tr - o.fr), Math.cos(o.tr - o.fr)) * k;
     const show = !hid(o.p) && !g.trip(), y = g.gy(o.x, o.z), inCar = o.m === 1; o.sp += (Math.hypot(o.x - ox, o.z - oz) / Math.max(dt, .001) - o.sp) * Math.min(1, dt * 8); const s = o.sp;
-    if (inCar && show) { if (!o.cm) { o.cm = carMesh(o.car, o.col); g.scene.add(o.cm); } o.cm.position.set(o.x, y, o.z); o.cm.rotation.y = o.r; } if (o.cm) o.cm.visible = inCar && show;
+    if (inCar && show) { if (!o.cm) { o.cm = carMesh(o.car, o.col); g.scene.add(o.cm); } { const d = (o.x - o.cm.position.x) * Math.sin(o.r) + (o.z - o.cm.position.z) * Math.cos(o.r); o.cm.userData.yur?.(Math.abs(d) < 5 ? d : 0); } o.cm.position.set(o.x, y, o.z); o.cm.rotation.y = o.r; } if (o.cm) o.cm.visible = inCar && show;
     if (o.slot >= 0) { if (show && !inCar) { o.ph += s * dt * (s > 3.6 ? 1.75 : 2.3); g.people.set(o.slot, o.x, y, o.z, o.r, o.ph, s < 3.4 ? s / 5 : Math.min(1.3, Math.max(.7, s / 4.4)), o.m === 3 ? 1 : 0); } else g.people.hide(o.slot); }
     const h = y + (inCar ? CARS[o.car].H + .35 : 1.95); if (o.tag) { o.tag.visible = show; o.tag.position.set(o.x, h, o.z); } if (o.bub) { o.bt -= dt; if (o.bt < 0) { unlabel(o.bub); o.bub = null; } else { o.bub.visible = show; o.bub.position.set(o.x, h + .4, o.z); } }
   }
