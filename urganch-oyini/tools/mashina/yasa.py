@@ -12,7 +12,7 @@ fon = im.min(2) < 243
 def crop(v, m=6): x0, x1 = v['x']; y0, y1 = v['y']; return int(x0) - m, int(y0) - m, int(x1) + m, int(y1) + m
 def fill(a, ok): i = np.arange(len(a)); return np.interp(i, i[ok], a[ok])
 # --- konturlar ---
-x0, y0, x1, y1 = crop(S); m = fon[y0:y1, x0:x1]; m = nd.binary_fill_holes(nd.binary_opening(m)); bx, by = zip(*S['bottom']); xs = np.arange(x0, x1); yb = np.interp(xs, bx, by); ad = np.zeros(m.shape, np.uint8); [cv2.fillPoly(ad, [np.int32(np.array(p) - [x0, y0])], 1) for p in S.get('add', [])]; m |= ad > 0; m &= np.arange(y0, y1)[:, None] < yb
+x0, y0, x1, y1 = crop(S); m = fon[y0:y1, x0:x1]; m = nd.binary_fill_holes(nd.binary_opening(m)); bx, by = zip(*S['bottom']); xs = np.arange(x0, x1); yb = np.interp(xs, bx, by); ad = np.zeros(m.shape, np.uint8); [cv2.fillPoly(ad, [np.int32(np.array(p) - [x0, y0])], 1) for p in S.get('add', [])]; m |= ad > 0; m[C['side']['chek'][1] - y0:, C['side']['chek'][0] - x0:] = 0; m &= np.arange(y0, y1)[:, None] < yb
 for w in C['ax']: # g'ildirak qirqilmasin: arka tagigacha to'ldiramiz
     a, b = w - C['arch'] - 4 - x0, w + C['arch'] + 4 - x0; m[:, a:b] |= (np.arange(y0, y1)[:, None] > 300) & (np.arange(y0, y1)[:, None] < yb[a:b])
 top = np.where(m.any(0), m.argmax(0), 999).astype(float); ok = top < 999
@@ -69,13 +69,16 @@ for k, (ax, ay, aw, ah) in AT.items():
     if k in C.get('plate', {}): # davlat raqami: 4 barobar katta chizib, so'ng kichraytiramiz
         a, b, c, d = C['plate'][k]; P_ = Image.new('RGB', ((c - a) * 8, (d - b) * 8), (236, 236, 230)); dr = ImageDraw.Draw(P_); ft = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', int((d - b) * 5.2)); dr.text((P_.width / 2, P_.height / 2), C['plate']['matn'], font=ft, fill=(18, 20, 24), anchor='mm'); PL = (np.asarray(P_, np.float32), a, b, c, d)
     else: PL = None
-    raw, gls, lmp = cv2.erode(mk(q['raw']), np.ones((3, 3))), cv2.dilate(mk(q['glass']), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))), mk(q['lamp']); flt = mk(q.get('flat', [])); sil = nd.binary_erosion(nd.binary_fill_holes(fon), iterations=2) | (gls > 0)
+    raw, gls, lmp = cv2.erode(mk(q['raw']), np.ones((3, 3))), cv2.dilate(mk(q['glass']), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))), mk(q['lamp']); qz = ((J[:, :, 0] - J[:, :, 1] > 28) & (cv2.dilate(mk(q['raw']), np.ones((7, 7))) > 0)).astype(np.float32); raw = np.maximum(raw, qz) if k in ('side', 'rear') else raw; raw = np.maximum(raw, (cv2.GaussianBlur((mk(q.get('qora', [])) > 0) * np.float32(lin(J).mean(2) < .17), (0, 0), .6) * (cv2.dilate(mk(q['glass']), np.ones((3, 3))) == 0)).astype(np.float32)); flt = mk(q.get('flat', [])); sil = nd.binary_erosion(nd.binary_fill_holes(fon), iterations=2) | (gls > 0)
     if k in ('front', 'rear'): r0, wd = fr, fw; yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]; h_ = (q['y'][1] - yy) / (q['y'][1] - q['y'][0]) * H; sil &= np.abs(xx - q['c']) * W / (q['x'][1] - q['x'][0]) < np.interp(h_, hy[::-1], (fw * kx)[::-1]) - .012
+    if 'yoq' in q: sil &= mk(q['yoq']) == 0
     if k == 'top': yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]; sil &= np.abs(yy - q['c']) < np.interp(xx, tr, tw) - 2
     if k == 'side': sil[:, C['side']['x'][0]:C['side']['x'][1]] &= np.arange(im.shape[0])[:, None] > np.interp(np.arange(*C['side']['x']), xs, top + y0) + 1.5
     lum = lin(J).mean(2); pw = ((raw == 0) & (gls == 0) & sil & (flt == 0) & (lum > .12)).astype(np.float32); bl = cv2.GaussianBlur(lum * pw, (0, 0), 14) / (cv2.GaussianBlur(pw, (0, 0), 14) + 1e-3); ratio = lum / np.maximum(bl, .05) ** .5 / np.median(lum[pw > 0]) ** .5; pc = np.repeat((ratio * .62 * (1 - flt) + .62 * flt).clip(0, 1)[:, :, None], 3, 2); w = cv2.GaussianBlur(raw.astype(np.float32), (0, 0), .6)[:, :, None]; c_ = lin(J) * w + pc * (1 - w)
     ix = nd.distance_transform_edt(~sil, return_distances=False, return_indices=True); c_ = c_[tuple(ix)]; m_ = np.stack([1 - w[:, :, 0], gls, lmp], 2).astype(np.float32)[tuple(ix)]
     M = np.array([[aw / (q['x'][1] - q['x'][0]), 0, 0], [0, ah / (q['y'][1] - q['y'][0]), 0]], np.float32); M[:, 2] = [-(q['x'][0]) * M[0, 0], -(q['y'][0]) * M[1, 1]]; wa = lambda g, i: cv2.warpAffine(g, M, (aw, ah), flags=i, borderMode=cv2.BORDER_REPLICATE)
+    if 'sur' in q: # burchakda bamper chiziqlari yon rasmdagi balandlikka tushsin
+        yy, xx = np.mgrid[:im.shape[0], :im.shape[1]].astype(np.float32); py_ = H / (q['y'][1] - q['y'][0]); h_ = (q['y'][1] - yy) * py_; w_ = np.clip((np.abs(xx - q['c']) * W / (q['x'][1] - q['x'][0]) - .42) / .22, 0, 1); w_ = w_ * w_ * (3 - 2 * w_); my = (yy + np.interp(h_, *zip(*[(a + b, b) for a, b in q['sur']])) * w_ / py_).astype(np.float32); c_, m_ = (cv2.remap(g_.astype(np.float32), xx, my, cv2.INTER_CUBIC if g_ is c_ else cv2.INTER_LINEAR) for g_ in (c_, m_))
     e = wa(c_, cv2.INTER_LANCZOS4); e += .5 * (e - cv2.GaussianBlur(e, (0, 0), 2.4)); 
     if PL: p_, a, b, c, d = PL; X0, Y0 = M @ [a, b, 1]; X1, Y1 = M @ [c, d, 1]; X0, Y0, X1, Y1 = map(round, (X0, Y0, X1, Y1)); e[Y0:Y1, X0:X1] = lin(cv2.resize(p_, (X1 - X0, Y1 - Y0), interpolation=cv2.INTER_AREA))
     col[ay:ay + ah, ax:ax + aw] = e.clip(0, 1); msk[ay:ay + ah, ax:ax + aw] = wa(m_, cv2.INTER_LINEAR)

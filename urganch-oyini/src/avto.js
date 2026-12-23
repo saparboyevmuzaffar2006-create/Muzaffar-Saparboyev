@@ -30,7 +30,7 @@ export function avtoGeo(id, lod = 1) {
     const g = quti([.108, .078, .085], [0, 0, 0], .66, lod < 1 ? 5 : 16), p = g.attributes.position, X = s * (A.W / 2 + .035); for (let i = 0; i < p.count; i++) { const a = p.getX(i) / .108, b = p.getY(i); p.setXYZ(i, s * p.getX(i), b * (1 - .22 * a * a) + (b < 0 ? .02 * a : -.012 * a), Math.max(p.getZ(i), -.05) * (1 - .25 * Math.max(a, 0)) - .02 * a); } if (s < 0) { const x = g.index.array; for (let i = 0; i < x.length; i += 3) [x[i], x[i + 1]] = [x[i + 1], x[i]]; } g.computeVertexNormals(); g.translate(X, y - .005, z); const f = fin(g, 2), q = f.attributes.q, yy = f.attributes.position; for (let i = 0; i < q.count; i++) if (yy.getY(i) < y - .02) q.setXYZ(i, 3, .025, 0); L.push(f);
     L.push(fin(quti([.07, .028, .05], [s * (A.W / 2 - .075), y - .058, z + .005], .6, 6), 3, .02, 0)); if (lod === 1) L.push(fin(new T.CircleGeometry(1, 28).scale(.088, .058, 1).rotateY(PI).translate(X, y - .004, z - .074), 3, .2, .35)); }
   if (lod === 1) { const a = A.L * .032, h = A.H * .978; L.push(fin(new T.CylinderGeometry(.0025, .004, .24, 5).translate(0, .12, 0).rotateX(-.86).translate(0, h + .02, a), 3, .03, 0), fin(new T.SphereGeometry(1, 10, 6).scale(.02, .024, .04).translate(0, h, a), 3, .03, 0)); }
-  if (lod === 1) { const e = (r, c, d) => fin(new T.CylinderGeometry(r, r, .2, 18).rotateX(PI / 2).translate(.5, .245, -A.L / 2 + .2 - d), 3, c, c > .1 ? .6 : 0); L.push(e(.034, .07, 0), e(.027, .004, .002)); } // tutun trubasi
+  if (lod === 1) { const e = (r, c, d) => fin(new T.CylinderGeometry(r, r, .13, 18).rotateX(PI / 2).translate(.5, .245, -A.L / 2 + .19 - d), 3, c, c > .1 ? .6 : 0); L.push(e(.034, .07, 0), e(.027, .004, .002)); } // tutun trubasi
   const w = gildirak(A, lod); if (lod < 1) for (const j of joy(A)) L.push(w.clone().rotateY(j.s < 0 ? PI : 0).translate(j.x, A.wr, j.z));
   const g = mergeGeometries(L); g.computeBoundingSphere(); return cache[key] = { paint: g, wheel: w, ich: lod === 1 ? salon(A) : null, rest: null, lamp: null };
 }
@@ -48,9 +48,9 @@ vec2 ic(vec2 t,vec4 r){return r.xy+clamp(t,.004,.996)*r.zw;}
 ` + s.fragmentShader.replace('#include <color_fragment>', `
       ch=vec3(0.);ds=0.;nq=vec3(1.,0.,0.);
       if(vQ.x<.5){ ${proj(A)}
-        vec3 body=diffuse*vColor*min(c/.62,vec3(1.35)); vec3 k=mix(c,body,nq.r); k=mix(pow(k,vec3(1.18))*.78,k,nq.r); float g=smoothstep(.35,.65,nq.g); ${ochiq ? 'if(g>.5)discard;g=0.;' : 'k=mix(k,vec3(.03,.038,.038)+c*.16,g);'} nq.g=g;
-        float d=min(length(vP.zy-vec2(${n(A.wz[0])},${n(A.wr)})),length(vP.zy-vec2(${n(A.wz[1])},${n(A.wr)}))); d-=.045*(1.-smoothstep(.5,.75,a.x)); float ich=max(1.-smoothstep(${n(A.wr * 1.17 - .02)},${n(A.wr * 1.17)},d),max(smoothstep(-.75,-.92,o.y),(1.-smoothstep(.215,.24,vP.y))*step(abs(vP.z),1.))); k=mix(k,vec3(.008),ich); nq.r*=1.-ich;
-        float ol=step(0.,vP.z); ch=c*nq.b*(ol>.5?vec3(.04+tun*2.2):vec3(1.,.25,.2)*(.12+tun*.6+tormoz*2.6)); ch*=1.-ich; ds=ich; ${ochiq ? 'if(!gl_FrontFacing){k=vP.y>1.3?vec3(.42):vec3(.035,.037,.04);ch=vec3(0.);ds=1.;}' : ''} diffuseColor.rgb=k; }
+        vec3 body=diffuse*vColor*min(c/.62,vec3(1.16)); nq.r=smoothstep(.08,.45,nq.r); vec3 k=mix(c,body,nq.r); k=mix(pow(k,vec3(1.18))*.78,k,nq.r); float g=smoothstep(.35,.65,nq.g); ${ochiq ? 'if(g>.5)discard;g=0.;' : 'k=mix(k,vec3(.03,.038,.038)+c*.16,g);'} nq.g=g;
+        float d=min(length(vP.zy-vec2(${n(A.wz[0])},${n(A.wr)})),length(vP.zy-vec2(${n(A.wz[1])},${n(A.wr)}))); d-=.045*(1.-smoothstep(.5,.75,a.x)); float ich=max(1.-smoothstep(${n(A.wr * 1.17 - .02)},${n(A.wr * 1.17)},d),max(vP.z<-1.5?smoothstep(-.93,-.99,o.y):smoothstep(-.75,-.92,o.y),(1.-smoothstep(.215,.24,vP.y))*step(abs(vP.z),1.))); k=mix(k,vec3(.008),ich); nq.r*=1.-ich;
+        float ol=step(0.,vP.z); ch=c*nq.b*(ol>.5?vec3(.04+tun*2.2):vec3(1.,.4,.35)*(.24+tun*.6+tormoz*2.6)); ch*=1.-ich; ds=ich; ${ochiq ? 'if(!gl_FrontFacing){k=vP.y>1.3?vec3(.42):vec3(.035,.037,.04);ch=vec3(0.);ds=1.;}' : ''} diffuseColor.rgb=k; }
       else if(vQ.x<1.5){ diffuseColor.rgb=texture2D(rasm,vQ.yz).rgb; nq.r=0.; }
       else if(vQ.x<2.5) diffuseColor.rgb=diffuse*vColor;
       else { diffuseColor.rgb=vec3(vQ.y); nq=vec3(0.,0.,0.); }`)
@@ -73,7 +73,7 @@ function salon(A) { // o'rindiqlar, panel, rul. Rul chapda (+X)
   orin(0, z0 - .92, .66); for (const x of [.4, -.4]) ad(quti([.13, .075, .05], [x, 1.12, z0 - 1.28], .6), .06);
   ad(quti([.7, .13, .24], [0, .86, M - .62], .4), .05); ad(quti([.13, .22, .12], [0, .7, M - .82], .4), .07); ad(quti([.17, .06, .1], [.37, .98, M - .76], .6), .04); ad(quti([.1, .1, .45], [0, .42, z0 + .1], .4), .05);
   const R = new T.TorusGeometry(.185, .016, 10, 36), rul = g => g.rotateX(.42).translate(.37, .93, M - .98); ad(rul(R), .025); ad(rul(quti([.06, .05, .025], [0, 0, 0], .6)), .035); for (const a of [0, PI, -PI / 2]) ad(rul(new T.BoxGeometry(.15, .03, .014).translate(.1, 0, 0).rotateZ(a)), .035);
-  ad(quti([.12, .035, .015], [0, 1.27, M - 1.02], .6), .03); ad(new T.BoxGeometry(A.W * .86, .03, 2.5).translate(0, .3, z0 - .35), .03); ad(new T.BoxGeometry(A.W * .72, .03, .3).translate(0, .98, z0 - 1.42), .06); return mergeGeometries(L);
+  ad(quti([.12, .035, .015], [0, 1.27, M - 1.02], .6), .03); ad(new T.BoxGeometry(A.W * .86, .03, 2.5).translate(0, .3, z0 - .35), .03); ad(quti([.2, .03, .05], [0, 1.02, z0 - 1.5], .5, 8), .02); ad(new T.BoxGeometry(A.W * .72, .03, .3).translate(0, .98, z0 - 1.42), .06); return mergeGeometries(L);
 }
 
 export function avtoMesh(id, color) { // children[0] - kuzov; g'ildiraklar alohida aylanadi va buriladi
