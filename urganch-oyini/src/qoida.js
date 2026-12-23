@@ -7,6 +7,9 @@ const { floor, sqrt, min, max, round, abs, PI } = Math;
 export const VER = 2, JIHOZ_MAX = 60;
 const bor = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), son = (v, a, b, d = a) => typeof v === 'number' && Number.isFinite(v) ? max(a, min(b, v)) : d, butun = (v, a, b, d) => floor(son(v, a, b, d));
 
+/** Shahar soati (onlaynda hammada bir xil): haqiqiy vaqtdan hisoblanadi, bir o'yin kuni taxminan 11 daqiqa */
+export const shaharSoati = ms => max(0, (ms - 1798000000000 + 864e5 * 30) / 1000 * .035);
+
 // ---------- daraja va ish haqi ----------
 export const daraja = s => floor(sqrt(s.xp / 40)) + 1, ustama = s => 1 + (daraja(s) - 1) * .08;
 const haq = (s, kiyim) => ustama(s) * (kiyim && s.outfit === kiyim ? (kiyim === 'p_usta' ? 1.15 : 1.1) : 1), ming = n => round(n) * 1000;
@@ -89,6 +92,9 @@ const A = {
   sur(s, a) { const o = s.uy.jih[a.i], j = o && jihJoy({ ...a, k: o[0] }); if (!j) return 'Joyi noto‘g‘ri'; s.uy.jih[a.i] = j; },
   yig(s, a) { const o = s.uy.jih[a.i]; if (!o) return 'Jihoz yo‘q'; s.uy.jih.splice(a.i, 1); hisobla(s.uy.ombor, o[0], 1); return { k: o[0] }; },
   kirish(s, a) { if (![0, 1, 2].includes(a.v)) return 'Xato'; s.uy.kir = a.v; },
+  // odamlar: blok (xabari ham, ovozi ham, o'zi ham ko'rinmaydi) va faqat ovozini o'chirish
+  blok(s, a) { return royxatga(s, 'hid', a); },
+  jim(s, a) { return royxatga(s, 'jim', a); },
   // sayohat
   chipta(s, a) { if (!bor(TRIPS, a.k) || s.safar) return 'Avval bu safarni tugating'; return pul(s, TRIPS[a.k].price, () => { s.safar = { k: a.k, r: 0, e: 0 }; }); },
   esdalik(s) { const f = s.safar; if (!f || f.e >= 4) return 'Boshqa olib bo‘lmaydi'; return pul(s, TRIPS[f.k].souv * 5, () => { f.e++; hisobla(s.shop.stock, 'esdalik', 5); }); },
@@ -97,6 +103,7 @@ const A = {
   // to'qlik, kuch, yoqilg'i va joylashuv: faqat kamayishi mumkin
   holat(s, a) { if (Array.isArray(a.p)) s.pos = joyi(a.p) || s.pos; if (typeof a.f === 'number') s.food = son(a.f, 0, s.food, s.food); if (typeof a.e === 'number') s.en = son(a.e, 0, s.en, s.en); if (typeof a.y === 'number') s.fuel[s.car] = son(a.y, 0, s.fuel[s.car] ?? 0, s.fuel[s.car] ?? 0); if (a.z && typeof a.z === 'object') s.soz = sozla(a.z); },
 };
+const royxatga = (s, k, a) => { if (typeof a.p !== 'string' || !a.p || a.p.length > 11) return 'Xato'; const L = s[k].filter(p => p !== a.p); if (a.v) { if (L.length >= 200) L.shift(); L.push(a.p); } s[k] = L; };
 const ovqat = (s, f, e) => { s.food = max(0, min(100, s.food + f)); s.en = max(0, min(100, s.en + e)); };
 const jihJoy = a => { const x = jadid(a.x, -HOV.w / 2, HOV.w / 2), z = jadid(a.z, -HOV.d / 2, HOV.d / 2), r = jadid(a.r, -7, 7), f = [-1, 0, 1].includes(a.f) ? a.f : null; return bor(JIHOZ, a.k) && x !== null && z !== null && r !== null && f !== null ? [a.k, x, z, r, f] : null; };
 const joyi = p => Array.isArray(p) && p.length >= 5 && p.slice(0, 6).every(Number.isFinite) ? [p[0], p[1], p[2], p[3], p[4], p[5] ?? .15].map((v, i) => i === 4 ? round(son(v, -100, 100) * 100) / 100 : round(son(v, -4000, 4000) * 100) / 100) : null;
@@ -113,7 +120,7 @@ export function yoqligida(s, sek, rnd = Math.random) { if (!s.shop.lvl || !s.sho
 export function uyOldi(no) { const h = HOVLILAR[no], ichki = abs(((h.gz % 120) + 120) % 120 - 60) < 8; return { x: h.gx, z: h.gz + h.f * .6, r: h.f > 0 ? 0 : PI, car: [round((h.gx + h.f * 7.2) * 100) / 100, round((ichki ? h.gz + h.f * .5 : h.gz + h.f * 4.1) * 100) / 100, h.f > 0 ? PI / 2 : -PI / 2] }; }
 export const boshJoy = no => { const u = uyOldi(no); return [u.x, u.z, u.car[0], u.car[1], round(u.car[2] * 100) / 100, .15]; };
 const boshUy = no => ({ no, tur: 0, quril: null, mats: {}, dar: 1, bog: ['tapchan'], kir: 0, jih: [odatiy(0, 'xontaxta'), odatiy(0, 'korpacha')], ombor: {} });
-export const yangi = (no = 30) => ({ ver: VER, money: 100000, xp: 0, day: 1, hour: 8, cars: ['shovot'], car: 'shovot', colors: {}, fuel: { shovot: 22 }, trunk: {}, stats: { jobs: 0, sold: 0, earned: 0, quti: 0 }, shop: { lvl: 0, no: -1, tur: 'oziq', seller: false, till: 0, stock: {}, price: {}, kir: 0, chiq: 0, kun: [] }, trips: {}, safar: null, pos: boshJoy(no), food: 80, en: 90, fridge: 0, outfit: 'p_oddiy', clothes: ['p_oddiy'], uy: boshUy(no), hid: [], soz: {} });
+export const yangi = (no = 30) => ({ ver: VER, money: 100000, xp: 0, day: 1, hour: 8, cars: ['shovot'], car: 'shovot', colors: {}, fuel: { shovot: 22 }, trunk: {}, stats: { jobs: 0, sold: 0, earned: 0, quti: 0 }, shop: { lvl: 0, no: -1, tur: 'oziq', seller: false, till: 0, stock: {}, price: {}, kir: 0, chiq: 0, kun: [] }, trips: {}, safar: null, pos: boshJoy(no), food: 80, en: 90, fridge: 0, outfit: 'p_oddiy', clothes: ['p_oddiy'], uy: boshUy(no), hid: [], jim: [], soz: {} });
 /** 1.3 va undan oldingi hisobni yangi ko'rinishga o'tkazadi: pul, mashina, do'kon, uy va jihozlar saqlanadi */
 export function kochir(o, no = 30) {
   if (o?.ver >= VER) return tozala(o, no); const s = yangi(no), l = o?.land || {}, sh = o?.shop || {}; if (!o || typeof o !== 'object') return s;
@@ -122,6 +129,7 @@ export function kochir(o, no = 30) {
   return tozala(s, no);
 }
 const lugat = (v, o, f) => { const r = {}; if (v && typeof v === 'object') for (const k of Object.keys(o)) if (bor(v, k)) { const x = f(v[k], k); if (x !== undefined && x !== 0) r[k] = x; } return r; }, royxat = (v, o) => [...new Set(Array.isArray(v) ? v : [])].filter(k => bor(o, k));
+const pidlar = v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && x.length < 12).slice(-200);
 /** Har qanday holatni to'g'ri ko'rinishga keltiradi: noto'g'ri qiymatlar tashlanadi */
 export function tozala(s, no = 30) {
   const o = s.shop || {}, u = s.uy || {}, st = s.stats || {}, cars = royxat(['shovot', ...(Array.isArray(s.cars) ? s.cars : [])], CARS), clothes = royxat(['p_oddiy', ...(Array.isArray(s.clothes) ? s.clothes : [])], CLOTHES), lvl = butun(o.lvl, 0, SHOP.length), q = u.quril, t = butun(u.tur, 0, 2), n = Number.isInteger(u.no) && HOVLILAR[u.no] ? u.no : no, f = s.safar;
@@ -129,7 +137,7 @@ export function tozala(s, no = 30) {
     stats: { jobs: butun(st.jobs, 0, 1e9), sold: butun(st.sold, 0, 1e9), earned: butun(st.earned, 0, 1e13), quti: butun(st.quti, 0, 1e9) }, shop: { lvl, no: lvl && Number.isInteger(o.no) && SHOPS[o.no] ? o.no : lvl ? 0 : -1, tur: bor(SHOPT, o.tur) ? o.tur : 'oziq', seller: !!o.seller, till: butun(o.till, 0, 1e10), stock: lugat(o.stock, GOODS, v => butun(v, 0, 4000)), price: lugat(o.price, GOODS, v => son(v, .7, 1.6, 1)), kir: butun(o.kir, 0, 1e13), chiq: butun(o.chiq, 0, 1e13), kun: (Array.isArray(o.kun) ? o.kun : []).filter(k => Array.isArray(k) && k.length === 4 && k.every(Number.isFinite)).slice(-7) },
     trips: lugat(s.trips, TRIPS, v => butun(v, 0, 1e6)), safar: f && bor(TRIPS, f.k) ? { k: f.k, r: f.r ? 1 : 0, e: butun(f.e, 0, 4) } : null, pos: joyi(s.pos) || boshJoy(n), food: son(s.food, 0, 100, 50), en: son(s.en, 0, 100, 50), fridge: butun(s.fridge, 0, 1000), outfit: clothes.includes(s.outfit) ? s.outfit : 'p_oddiy', clothes,
     uy: { no: n, tur: t, quril: q && [1, 2].includes(q.t) && q.t > t ? { t: q.t, b: butun(q.b, 0, 4), until: son(q.until, 0, 1e9) } : null, mats: lugat(u.mats, MATS, v => butun(v, 0, 500)), dar: butun(u.dar, 0, 3, 1), bog: royxat(['tapchan', ...(Array.isArray(u.bog) ? u.bog : [])], BOG), kir: butun(u.kir, 0, 2), jih: (Array.isArray(u.jih) ? u.jih : []).map(j => Array.isArray(j) ? jihJoy({ k: j[0], x: j[1], z: j[2], r: j[3], f: j[4] }) : null).filter(Boolean).slice(0, JIHOZ_MAX), ombor: lugat(u.ombor, JIHOZ, v => butun(v, 0, JIHOZ_MAX)) },
-    hid: (Array.isArray(s.hid) ? s.hid : []).filter(x => typeof x === 'string' && x.length < 12).slice(-200), soz: s.soz && typeof s.soz === 'object' ? sozla(s.soz) : {} };
+    hid: pidlar(s.hid), jim: pidlar(s.jim), soz: s.soz && typeof s.soz === 'object' ? sozla(s.soz) : {} };
 }
 /** Umumiy boylik (kabinet va tekshiruv uchun) */
 export function boylik(s) {
