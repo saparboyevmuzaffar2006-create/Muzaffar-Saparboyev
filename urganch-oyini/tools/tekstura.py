@@ -59,9 +59,9 @@ def rel(k, z=1.):
     n = arr(crop(Image.open(f'{PH}/{k}_nor.jpg').convert('RGB'), z)) * 2 - 1; return n
 def eski_devor():
     """Ko'chgan suvoq: ostidan g'isht ko'rinadi (rasmdagi 1-daraja do'kon kabi)"""
-    g = tus(tekis(arr(crop(ph('brick_wall_11'), 1))), '#c6ac86', 1.0, .55); p = tus(tekis(arr(crop(ph('plastered_wall_02'), 1))), '#d8cdb6', 1.25)
+    g = tus(tekis(arr(crop(ph('brick_wall_11'), 1))), '#c6ac86', 1.0, .55); p = tus(tekis(arr(crop(ph('plastered_wall_02'), 1))), '#e0d0b2', .75)
     m = shovqin(3, 1.9, 1, 60) * .86 + shovqin(8, .9, 12, 200) * .14; k = pog(.735, .75, m); chet = pog(.69, .74, m) * (1 - k); dog = shovqin(21, 1.7, 1, 40)[..., None]
-    p = p * (1.07 - .2 * dog) * (1 - .1 * pog(.55, .9, shovqin(5, 1.1, 6, 120))); yoriq = np.abs(shovqin(31, 1.5, 2, 60) - .5); y = (1 - pog(.0, .0035, yoriq)) * pog(.45, .6, shovqin(12, 2, 1, 8)); p = p * (1 - .38 * y)
+    p = p * (1.03 - .06 * dog) * (1 - .03 * pog(.55, .9, shovqin(5, 1.1, 6, 120))); yoriq = np.abs(shovqin(31, 1.5, 2, 60) - .5); y = (1 - pog(.0, .0035, yoriq)) * pog(.45, .6, shovqin(12, 2, 1, 8)); p = p * (1 - .38 * y)
     a = (p * (1 - chet * .2)) * (1 - k) + g * k * (.86 + .14 * pog(.75, .82, m)); h = 1 - k[..., 0]; n = rel('plastered_wall_02') * (1 - k) + rel('brick_wall_11') * k + normal(h * .5 - y[..., 0] * .15, 2.6) * 1.2
     qosh('eski', a, n / np.linalg.norm(n, axis=2, keepdims=True))
 def temir():
