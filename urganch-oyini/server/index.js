@@ -74,6 +74,8 @@ export class Hisob extends DurableObject {
   }
   report(by, pid, name, text, why) { this.q.exec('INSERT OR IGNORE INTO rep(at,by,pid,name,text,why) VALUES(?,?,?,?,?,?)', Date.now(), by, pid, name, text, why); this.q.exec('DELETE FROM rep WHERE id<=(SELECT MAX(id) FROM rep)-500'); }
   claim(uid, code) { if (!this.env.OWNER_CODE || this.owner() || code !== this.env.OWNER_CODE) return false; this.q.exec("INSERT INTO kv VALUES('owner',?)", uid); return true; }
+  /** Asoschi imtiyozi: faqat o'z hisobiga pul qo'shadi */
+  grant(uid, sid, n) { if (this.owner() !== uid || ![1e6, 1e7, 5e7].includes(n)) return null; const a = this.one('SELECT state,rev,sid FROM acc WHERE uid=?', uid); if (a.sid !== sid) return null; const s = JSON.parse(a.state); s.money = Math.min(1e12, s.money + n); this.q.exec('UPDATE acc SET state=?,rev=rev+1 WHERE uid=?', JSON.stringify(s), uid); return { state: s, rev: a.rev + 1 }; }
   async admin(uid, m) {
     if (this.owner() !== uid) return null; const t = m.pid ? this.one('SELECT uid,zone,sid,strikes FROM acc WHERE pid=?', String(m.pid)) : null; let kick = null;
     if (m.a === 'mute' && t) { this.q.exec('UPDATE acc SET mute=? WHERE uid=?', Date.now() + DAY, t.uid); kick = { uid: t.uid, mute: Date.now() + DAY, zone: t.zone }; } if (m.a === 'ban' && t && t.uid !== uid) { this.q.exec('UPDATE acc SET ban=1 WHERE uid=?', t.uid); if (t.zone) await hudud(this.env, t.zone).kick(t.uid, t.sid, 4003).catch(() => { }); }
@@ -114,7 +116,7 @@ export class Hudud extends DurableObject {
     if (m.t === 'c') return this.chat(o, String(m.x || ''), now);
     if (m.t === 'shik') { const c = this.log.find(c => c.i === m.i); if (c && c.p !== o.pid && now - (o.rt || 0) > 3000) { o.rt = now; await H.report(o.pid, c.p, c.n, c.raw, 'Shikoyat'); } return this.send(o, { t: 'er', x: 'Shikoyatingiz yuborildi' }); }
     if (m.t === 'egasi') { if (now - (o.et || 0) < 3000) return; o.et = now; if (await H.claim(o.uid, String(m.k || ''))) { o.own = true; this.send(o, { t: 'egasi' }); } else this.send(o, { t: 'er', x: 'Kod noto‘g‘ri' }); return; }
-    if (m.t === 'adm' && o.own) { if (m.a === 'elon') { const x = check(String(m.x || '')).text; if (x) this.all({ t: 'elon', x }); return; } const r = await H.admin(o.uid, m); if (r) this.send(o, { t: 'adm', ...r }); }
+    if (m.t === 'adm' && o.own) { if (m.a === 'elon') { const x = check(String(m.x || '')).text; if (x) this.all({ t: 'elon', x }); return; } if (m.a === 'pul') { const r = await H.grant(o.uid, o.sid, m.n); if (r) this.send(o, { t: 'st', ...r, why: 'pul' }); return; } const r = await H.admin(o.uid, m); if (r) this.send(o, { t: 'adm', ...r }); }
   }
   enter(o) { o.ok = true; o.lv = 1; this.send(o, { t: 'kirdi', log: this.log.slice(-20).map(({ raw, ...c }) => c) }); this.count(); }
   async chat(o, raw, now) {
