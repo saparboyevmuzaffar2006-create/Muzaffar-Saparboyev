@@ -12,7 +12,7 @@ fon = im.min(2) < 243
 def crop(v, m=6): x0, x1 = v['x']; y0, y1 = v['y']; return int(x0) - m, int(y0) - m, int(x1) + m, int(y1) + m
 def fill(a, ok): i = np.arange(len(a)); return np.interp(i, i[ok], a[ok])
 # --- konturlar ---
-x0, y0, x1, y1 = crop(S); m = fon[y0:y1, x0:x1]; m = nd.binary_fill_holes(nd.binary_opening(m)); bx, by = zip(*S['bottom']); xs = np.arange(x0, x1); yb = np.interp(xs, bx, by); m &= np.arange(y0, y1)[:, None] < yb
+x0, y0, x1, y1 = crop(S); m = fon[y0:y1, x0:x1]; m = nd.binary_fill_holes(nd.binary_opening(m)); bx, by = zip(*S['bottom']); xs = np.arange(x0, x1); yb = np.interp(xs, bx, by); ad = np.zeros(m.shape, np.uint8); [cv2.fillPoly(ad, [np.int32(np.array(p) - [x0, y0])], 1) for p in S.get('add', [])]; m |= ad > 0; m &= np.arange(y0, y1)[:, None] < yb
 for w in C['ax']: # g'ildirak qirqilmasin: arka tagigacha to'ldiramiz
     a, b = w - C['arch'] - 4 - x0, w + C['arch'] + 4 - x0; m[:, a:b] |= (np.arange(y0, y1)[:, None] > 300) & (np.arange(y0, y1)[:, None] < yb[a:b])
 top = np.where(m.any(0), m.argmax(0), 999).astype(float); ok = top < 999
@@ -38,8 +38,12 @@ hy = (F['y'][1] - fr) / (F['y'][1] - F['y'][0]) * H; fd, fs_, fo, fc = poly_sdf(
 samp = lambda g, r, c: nd.map_coordinates(g, [np.ravel(r), np.ravel(c)], order=1, mode='nearest').reshape(np.shape(r))
 smax = lambda a, b, k: np.maximum(a, b) + np.maximum(k - np.abs(a - b), 0) ** 2 / (4 * k)
 wz = [L / 2 - (w - S['x'][0]) * px for w in C['ax']]; wy = (S['y'][1] - C['wv']) * py; Ra = C['arch'] * px
+# burchaklar yumaloqligi: tepadan ko'rinishda tumshuq va orqa qanchalik chekinsa, yon profil ham shuncha chekinadi
+qx = np.linspace(0, 1, 60); kw = tw * kt / (W / 2); hf = len(tz_) // 2
+sagF = np.array([L / 2 - tz_[:hf][np.argmax(kw[:hf] >= min(v, .985))] for v in qx]); sagR = np.array([tz_[hf:][len(kw[hf:]) - 1 - np.argmax(kw[hf:][::-1] >= min(v, .985))] + L / 2 for v in qx]); sagF -= sagF[0]; sagR -= sagR[0]; sagF, sagR = (nd.gaussian_filter1d(np.minimum(q, .62), 1.5) for q in (sagF, sagR)); print('chekinish', sagF[::10].round(2), sagR[::10].round(2))
+st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
 def f(x, y, z, arch=True):
-    ax = np.abs(x); q = ax / (W / 2); zz = z + ax ** 2 * (.33 * np.clip((z + .3) / .9, 0, 1) - .2 * np.clip((-z - .6) / .7, 0, 1)) * np.clip((y - .75) / .2, 0, 1); yy = y + .045 * q ** 2.6 * np.clip((1.25 - y) / .2, 0, 1)
+    ax = np.abs(x); q = ax / (W / 2); zz = z + ax ** 2 * (.33 * np.clip((z + .3) / .9, 0, 1) - .2 * np.clip((-z - .6) / .7, 0, 1)) * np.clip((y - .75) / .2, 0, 1) + np.interp(q, qx, sagF) * st(.95, 1.75, z) - np.interp(q, qx, sagR) * st(1.45, 2.0, -z); yy = y + .045 * q ** 2.6 * np.clip((1.25 - y) / .2, 0, 1) * np.clip((y - .5) / .25, 0, 1)
     u = ((L / 2 - zz) / px + S['x'][0] - x0 + .5) * UP; v = (S['y'][1] - yy / py - y0 + .5) * UP; a = samp(sd_s, v, u) * px
     b = samp(fd, (y - fo) * fs_, fc + x * fs_); c = samp(td, (z - to) * ts, tc + x * ts); kk = np.clip((y - .2) / .35, .22, 1); d = smax(smax(a, b, .075 * kk), c, .09 * kk)
     if arch:
@@ -58,6 +62,8 @@ AT = {'side': (0, 0, 2048, 680), 'top': (0, 680, 2048, 600), 'front': (0, 1280, 
 for k, (ax, ay, aw, ah) in AT.items():
     q = C[k]; J = im.copy(); poly = lambda ls: [np.int32(np.array(p) * 16) for p in ls]; mk = lambda ls: (lambda g: (cv2.fillPoly(g, poly(ls), 255, lineType=cv2.LINE_AA, shift=4) if ls else 0, g.astype(np.float32) / 255)[1])(np.zeros(im.shape[:2], np.uint8))
     for a, b, c, d in q.get('heal', []): g_ = np.zeros(im.shape[:2], np.uint8); g_[b:d, a:c] = 1; J = cv2.inpaint(J.clip(0, 255).astype(np.uint8), g_, 5, cv2.INPAINT_TELEA).astype(np.float32)
+    for a, b, c, d in q.get('copy', []): J[b:d, a:c] = J[d:d + 1, a:c] # ko'zgu soyasi o'rniga pastdagi toza bo'yoq
+    for a, b, c, d in q.get('yon', []): J[b:d, a:c] = J[b:d, a - 1:a] # chetdagi buzilgan joyni yonidagi ustun bilan yopamiz
     if 'bar' in q: a, b, c, d = q['bar']; w = np.linspace(0, 1, c - a)[None, :, None]; J[b:d, a:c] = J[b:d, a - 2:a - 1] * (1 - w) + J[b:d, c + 1:c + 2] * w
     for p in q.get('dark', []): cv2.fillPoly(J, [np.int32(p)], (38, 40, 42), lineType=cv2.LINE_AA)
     if k in C.get('plate', {}): # davlat raqami: 4 barobar katta chizib, so'ng kichraytiramiz
