@@ -29,3 +29,9 @@ Android: `ANDROID_SDK=... KEYSTORE=... KEYPASS=... android/build.sh Urganch-1.2.
 
 ## Manbalar
 Odamlar: MakeHuman (CC0). Teksturalar, osmon, jihozlar: Poly Haven (CC0). three.js (MIT). Shrift: Rubik (SIL OFL 1.1).
+
+## 1.2.2
+
+- Do‘konlar (29 ta, `SHOPS` ro‘yxati `src/data.js` da): har birining bitta egasi bor, egasini server belgilaydi (`dok` jadvali). Ro‘yxatdagi tartibni o‘zgartirmang.
+- Promokodlar: asoschi yaratadi (Kabinet, Shahar boshqaruvi, Promokodlar), 1 martalik yoki ko‘p martalik; har hisob bir kodni bir marta ishlatadi.
+- Katta xarita `src/xarita.js` da: surish, ikki barmoq bilan kattalashtirish, joyni bosib tanlash.

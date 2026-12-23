@@ -1,4 +1,5 @@
 // Urganch shahri: 4x4 kvartal, Shovot kanali, bozor, vokzal, aeroport, dala
+import { SHOPS } from './data.js';
 import * as T from 'three';
 import { Bag, canvasTex, rnd, pick, sign, tileTex, uvm, portal, minaret } from './build3d.js';
 import { carMesh } from './cars.js';
@@ -80,8 +81,8 @@ export function buildCity() {
     const zs = j === 2 ? [[7, CAN0], [CAN1, 113]] : [[cz - 53, cz + 53]];
     for (const [z0, z1] of zs) {
       const d = z1 - z0; plane(cx - 53, cx + 53, z0, z1, .15, pave, 4); b.box(106.5, .24, d + .5, 0xcfc8b8, cx, -.1, (z0 + z1) / 2);
-      const green = !(id === '13' || id === '21' || id === '31' || id === '33' || id === '23'); if (green) slab(cx, (z0 + z1) / 2, 98, d - 8, grass);
-      for (let x = cx - 45; x <= cx + 46; x += 15) for (const z of [z0 + 5.6, z1 - 5.6]) { const f = (z < cz) ? -1 : 1; if (['03', '13', '23', '33'].includes(id) && z < cz || ['00', '30', '21', '31'].includes(id) && z > cz) { if (Math.abs(x - cx) < 40) continue; } if (id === '01' && z > cz && Math.abs(x - cx) < 28) continue; if (rnd() < .82) tree(x + rnd(-1.5, 1.5), z, rnd() < .25 ? 1 : 0); }
+      const green = !(id === '13' || id === '21' || id === '31' || id === '33' || id === '23'); const savdo = j === 2 && z0 === 7; if (green) savdo ? slab(cx, 35, 98, 26, grass) : slab(cx, (z0 + z1) / 2, 98, d - 8, grass); // kanal bo'yidagi savdo qatori oldi ochiq
+      for (let x = cx - 45; x <= cx + 46; x += 15) for (const z of [z0 + 5.6, z1 - 5.6]) { const f = (z < cz) ? -1 : 1; if (['03', '13', '23', '33'].includes(id) && z < cz || ['00', '30', '21', '31'].includes(id) && z > cz) { if (Math.abs(x - cx) < 40) continue; } if (id === '01' && z > cz && Math.abs(x - cx) < 28) continue; if (rnd() < .82 && !(savdo && z < 20)) tree(x + rnd(-1.5, 1.5), z, rnd() < .25 ? 1 : 0); }
       if (d > 60) for (let z = z0 + 18; z < z1 - 12; z += 16) for (const x of [cx - 47.5, cx + 47.5]) if (rnd() < .8) tree(x, z, rnd() < .3 ? 1 : 0);
     }
     const houses = own => { for (const f of [-1, 1]) for (let k = 0; k < 4; k++) (own || f < 0 || k % 3 === 0) && house(id, cx - 37 + k * 24.6, cz + f * 29, f, own && f === 1 && k === 2); };
@@ -98,12 +99,13 @@ export function buildCity() {
       
     } else if (id === '21') { // savdo ko'chasi
       const names = ['OZIQ-OVQAT', 'MILLIY TAOMLAR', null, 'KIYIMLAR', 'SARTAROSH'], cols = [0xe9efe9, 0xecd9b2, 0xf5ecd8, 0xd7e3ea, 0xeadbd3], aw = [0x2f8a57, 0xc77f2a, 0x12818f, 0x2d5d8c, 0xa33a3a];
-      names.forEach((n, k) => { const x = 60 + (k - 2) * 18.4; bld(id, x, -23, 17.6, 14, 2, 'brick', cols[k]); { const q = new T.PlaneGeometry(14, 2.7), t = vitrina(k, k === 2), m = new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .2, roughness: .06, metalness: .1 }); vit.push(m); put(new T.Mesh(q, m), x, 1.5, -15.62); } for (let q = -6; q <= 6; q += 3) b.box(.14, 2.7, .4, 0xe9e6de, x + q, .15, -15.8); const a = new T.BoxGeometry(15, .1, 2.2); b.add(a, aw[k], x, 3.15, -14.9, 0, .28); if (n) addSign(n, 8, 1.1, x, 4.1, -15.75, 0, '#' + aw[k].toString(16).padStart(6, '0')); });
+      names.forEach((n, k) => { const x = 60 + (k - 2) * 18.4; bld(id, x, -23, 17.6, 14, 2, 'brick', cols[k]); { const q = new T.PlaneGeometry(14, 2.7), t = vitrina(k, k === 2), m = new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .2, roughness: .06, metalness: .1 }); vit.push(m); const p = put(new T.Mesh(q, m), x, 1.5, -15.62); if (k === 2) p.visible = false; } for (let q = -6; q <= 6; q += 3) b.box(.14, 2.7, .4, 0xe9e6de, x + q, .15, -15.8); const a = new T.BoxGeometry(15, .1, 2.2); b.add(a, aw[k], x, 3.15, -14.9, 0, .28); if (n) addSign(n, 8, 1.1, x, 4.1, -15.75, 0, '#' + aw[k].toString(16).padStart(6, '0')); });
       flats(id, 34, -84, 38, 12, 5); flats(id, 84, -84, 40, 12, 7); bld(id, 60, -56, 30, 10, 3, 'glass', 0xffffff); for (let k = 0; k < 10; k++) tree(rnd(18, 102), -70 + rnd(-3, 3)); for (let k = 0; k < 6; k++) tree(16 + k * 5, -40);
     } else if (id === '31') { // avtosalon
       bld(id, 180, -30, 50, 24, 2, 'glass', 0xffffff, 0x23343c); b.box(52, 1.2, 1, 0x12818f, 180, 6.4, -17.6); addSign('URGANCH AVTOSALON', 18, 1.5, 180, 7.2, -17, 0, '#0b2f3d'); let k = 0; for (const c of ['malika', 'jayhun', 'tog', 'gt']) { const x = 154 + k++ * 17.4; b.cyl(3.3, 3.5, .3, 0xe3ddd0, x, .15, -14 + 3.4 - 1.4, 28); put(carMesh(c), x, .45, -12, .6); solids.box(x, -12, 3.6, 4.2); }
       flats(id, 156, -84, 40, 12, 9); flats(id, 206, -82, 36, 12, 5); for (let q = 0; q < 12; q++) tree(rnd(134, 226), -62 + rnd(-6, 6));
     } else if (j === 2) {
+      SHOPS.forEach((s, k) => { if (s.f > 0 || Math.abs(s.x - cx) > 53) return; const c = [0xefe6d2, 0xe2e8e6, 0xecd9b8, 0xe9ddd2][k % 4], a = [0x2f8a57, 0xc77f2a, 0x12818f, 0x2d5d8c, 0xa33a3a][k % 5]; bld(id, s.x, 17.6, 12.6, 8, 1, 'brick', c); for (let q = -5.4; q <= 5.5; q += 2.7) b.box(.14, 2.6, .3, 0xe9e6de, s.x + q, .3, 13.45); b.add(new T.BoxGeometry(12, .1, 1.8), a, s.x, 3.05, 12.7, 0, -.25); b.box(12.8, 1.5, .3, a, s.x, 3.3, 13.5); });
       flats(id, cx - 24, 30, 40, 12, pick([4, 5, 7])); flats(id, cx + 25, 30, 38, 12, pick([4, 5, 9])); if (i === 1) { bld(id, cx, 90, 44, 16, 3, 'glass', 0xffffff); portal(gb, tl, 12, 13, 3, cx, .15, 99.5); addSign('XORAZM TEATRI', 12, 1.3, cx, 14.2, 99.6, 0, '#0b2f3d', '#f3dfae'); solids.box(cx, 99.5, 12, 3); } else { flats(id, cx - 24, 91, 38, 12, pick([4, 5])); flats(id, cx + 24, 91, 40, 12, pick([5, 7, 9])); }
       for (let x = cx - 44; x < cx + 46; x += 8) { tree(x, 47.5, 2, rnd(.8, 1.1)); tree(x + 4, 72.5, 2, rnd(.8, 1.1)); }
     } else if (id === '00') { // aeroport
@@ -161,9 +163,17 @@ export function buildCity() {
   for (const s of [-1, 1]) { solids.box(s * (EDGE + 2), 0, 4, 540); solids.box(0, s * (EDGE + 2), 540, 4); for (const e of [-1, 1]) solids.box(s * 252, e * 0 + CAN0, 10, .8), solids.box(s * 252, CAN1, 10, .8); }
   // do'kon ichidagi mollar (sotib olingach ko'rinadi)
   const goods = new Bag; for (let k = 0; k < 6; k++) { const x = 55 + k * 2; goods.box(1.6, .6, .9, 0x9a6a3a, x, .15, -13.4); for (let m = 0; m < 9; m++) goods.add(new T.IcosahedronGeometry(.19, 1), [0xe8c33a, 0xd9812e, 0xc94b2e, 0x8fae3e, 0xe6b55a, 0x7a9ec2][k], x + rnd(-.6, .6), .88 + (m > 6 ? .2 : 0), -13.4 + rnd(-.25, .25)); }
-  const goodsM = goods.mesh(mats.plain); goodsM.visible = false; g.add(goodsM); const shopSign = addSign('SOTILADI', 9, 1.3, 60, 4.2, -15.7, 0, '#8a4a1c');
-  const setShop = own => { if (!own || goodsM.visible) return; goodsM.visible = true; vit[2].map = vit[2].emissiveMap = vitrina(2); shopSign.visible = false; addSign("MENING DO'KONIM", 11, 1.4, 60, 4.2, -15.6, 0, '#0b7285'); };
+  const goodsM = goods.mesh(mats.plain); goodsM.visible = false; g.add(goodsM)
+  // Do'konlar: bo'shlari va band bo'lganlari ikkita umumiy oyna, egalarining peshtoqi alohida
+  const dinst = (geo, mat) => { const m = new T.InstancedMesh(geo, mat, SHOPS.length); m.frustumCulled = false; m.count = 0; g.add(m); return m; }, glassM = e => { const t = vitrina(2, e), m = new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .2, roughness: .06, metalness: .1 }); vit.push(m); return m; };
+  const vG = new T.PlaneGeometry(11, 2.6), vBosh = dinst(vG, glassM(true)), vBand = dinst(vG, glassM(false)), sM = sign('SOTILADI', 7, 1.1, '#8a4a1c'), sBosh = dinst(sM.geometry, sM.material), pesh = new Map, QO = new T.Object3D; signs.push(sM.material);
+  /** L: har bir do'kon uchun peshtoq yozuvi yoki null (sotiladi); men: o'z do'konimning raqami */
+  const setShops = (L, men) => {
+    const n = [0, 0, 0], add = (m, i, x, y, z, f) => { QO.position.set(x, y, z); QO.rotation.y = f > 0 ? 0 : Math.PI; QO.updateMatrix(); m.setMatrixAt(n[i]++, QO.matrix); };
+    SHOPS.forEach((s, i) => { const o = L[i], z = s.z - s.f * 4.6 + (s.f > 0 ? .02 : -1.06), y = s.f > 0 ? 4.2 : 4.05; add(o ? vBand : vBosh, o ? 0 : 1, s.x, 1.55, z, s.f); if (!o) add(sBosh, 2, s.x, y, z + s.f * .22, s.f); const k = o ? o + (i === men) : '', e = pesh.get(i); if ((e?.k || '') === k) return; if (e) { g.remove(e.m); e.m.material.map.dispose(); e.m.material.dispose(); e.m.geometry.dispose(); signs.splice(signs.indexOf(e.m.material), 1); pesh.delete(i); } if (o) pesh.set(i, { k, m: addSign(o, 10, 1.25, s.x, y, z + s.f * .22, s.f > 0 ? 0 : Math.PI, i === men ? '#0b7285' : '#5b3a86') }); });
+    vBand.count = n[0]; vBosh.count = n[1]; sBosh.count = n[2]; for (const m of [vBand, vBosh, sBosh]) m.instanceMatrix.needsUpdate = true; goodsM.visible = !!L[0];
+  };
   const setNight = k => { vit.forEach(m => m.emissiveIntensity = .18 + k * .75); night.forEach(m => m.emissiveIntensity = k * .9); mats.glass.emissiveIntensity = k * .55; signs.forEach(m => m.emissiveIntensity = .12 + k * .75); pool.opacity = k * .55; bulb.color.setRGB(.8 + k * .5, .8 + k * .3, .76); };
-  const tick = (p, t) => { water.material.normalMap.offset.set(t * .012, t * .02); for (const m of gr) m.visible = Math.abs(p.x - m.cx) < 95 && Math.abs(p.z - m.cz) < 95; };
-  return { tick, group: g, solids, rects, setNight, signal, setShop, water, mats };
+  const tick = (p, t) => { for (const { m } of pesh.values()) m.visible = Math.abs(p.x - m.position.x) < 110 && Math.abs(p.z - m.position.z) < 110; water.material.normalMap.offset.set(t * .012, t * .02); for (const m of gr) m.visible = Math.abs(p.x - m.cx) < 95 && Math.abs(p.z - m.cz) < 95; };
+  return { tick, group: g, solids, rects, setNight, signal, setShops, water, mats };
 }

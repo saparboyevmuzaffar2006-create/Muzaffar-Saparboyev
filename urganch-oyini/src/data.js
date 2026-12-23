@@ -28,6 +28,8 @@ export const SHOP = [
   { price: 8e6, cap: 60, rate: 2.6 },
 ];
 export const SELLER_PRICE = 600000;
+/** Sotiladigan do'konlar: eshik oldi (x, z) va qaragan tomoni (f: 1 janub, -1 shimol). Tartib raqami serverda saqlanadi, o'rnini almashtirmang */
+export const SHOPS = [{ x: 60, z: -11, f: 1 }, ...[60, -60, 180, -180].flatMap(c => [-3, -2, -1, 0, 1, 2, 3].map(k => ({ x: c + k * 13.6, z: 9.8, f: -1 })))];
 
 export const TRIPS = {
   xiva: { name: 'Xiva', from: 'vokzal', price: 4e5, place: "Ichan Qal'a", souv: 40000, sky: 1 },
