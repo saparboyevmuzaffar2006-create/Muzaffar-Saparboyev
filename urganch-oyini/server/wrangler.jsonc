@@ -1,11 +1,14 @@
 {
   // Joylash: npx wrangler deploy -c server/wrangler.jsonc (avval "npm run build:web")
   // Maxfiy qiymatlar (wrangler secret put): SESSION_SECRET, OWNER_CODE, GOOGLE_ID, GOOGLE_SECRET
-  "name": "urganch",
+  "name": "oyin",
   "main": "index.js",
   "compatibility_date": "2026-06-01",
-  "assets": { "directory": "../dist", "binding": "ASSETS", "run_worker_first": ["/ws", "/auth/*", "/holat"] },
+  // Brauzer versiyasi fayllari (dist/): "npm run fayllar" yuklaydi
+  "kv_namespaces": [{ "binding": "FAYL", "id": "0832b15eee7d406383e5acf394a73bc8" }],
   "durable_objects": { "bindings": [{ "name": "HISOB", "class_name": "Hisob" }, { "name": "HUDUD", "class_name": "Hudud" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hisob", "Hudud"] }],
+  "workers_dev": true,
+  "preview_urls": false,
   "observability": { "enabled": true }
 }

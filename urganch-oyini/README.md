@@ -8,7 +8,7 @@ Kichik Urganch shahrida real hayot o'yini (3D, o'zbekcha). Ishlab pul topasiz, o
 - Server `server/` da (Cloudflare Workers + Durable Objects). `Hisob` hisob va saqlash, `Hudud` shaharning real vaqtdagi bo'lagi. O'yinchi emaili so'ralmaydi va saqlanmaydi.
 - Umumiy emas (hozircha): ko'cha mashinalari va qurilgan uylarni har kim o'zida ko'radi. Pul serverda faqat "juda tez o'sish"dan himoyalangan.
 
-Joylash: `npm run build:web && npx wrangler deploy -c server/wrangler.jsonc`. Maxfiy qiymatlar `wrangler secret put` bilan: `SESSION_SECRET`, `OWNER_CODE`, `GOOGLE_ID`, `GOOGLE_SECRET` (`GOOGLE_ID` bo'lmasa, sinov uchun mehmon bo'lib kiriladi). Google'da qaytish manzili: `<server>/auth/callback`. Server manzilini `server/manzil.txt` ga yozib, keyin APK yig'iladi.
+Joylash: `npm run build:web && npm run fayllar && npx wrangler deploy -c server/wrangler.jsonc`. Maxfiy qiymatlar `wrangler secret put` bilan: `SESSION_SECRET`, `OWNER_CODE`, `GOOGLE_ID`, `GOOGLE_SECRET` (`GOOGLE_ID` bo'lmasa, sinov uchun mehmon bo'lib kiriladi). Google'da qaytish manzili: `<server>/auth/callback`. Server manzilini `server/manzil.txt` ga yozib, keyin APK yig'iladi.
 
 ## 1.1 da nima yangi
 - Haqiqiy odamlar (skeletli 3D modellar, 13 xil ko'rinish), foto-teksturalar, haqiqiy osmon, barglari ko'rinadigan daraxtlar, tun va shom.

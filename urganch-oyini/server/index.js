@@ -14,6 +14,15 @@ const rid = n => b64(crypto.getRandomValues(new Uint8Array(n))).replace(/[-_]/g,
 const hisob = e => e.HISOB.get(e.HISOB.idFromName('hisob')), hudud = (e, z) => e.HUDUD.get(e.HUDUD.idFromName('hudud-' + z)), ZONES = ['1'];
 const page = (t, b, st = 200) => new Response(`<!DOCTYPE html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b3a5e;color:#fff;font:18px/1.5 system-ui;text-align:center;padding:24px;box-sizing:border-box}a{display:inline-block;background:#ffc93c;color:#2b2100;font-weight:700;padding:16px 32px;border-radius:14px;text-decoration:none}</style><main><h1>${t}</h1>${b}</main></html>`, { status: st, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'none';style-src 'unsafe-inline'" } });
 
+const TUR = { html: 'text/html;charset=utf-8', webp: 'image/webp', json: 'application/json', woff2: 'font/woff2', glb: 'model/gltf-binary' };
+/** O'yinning brauzer versiyasi: fayllar KV omborida, metadata.h - mazmun xeshi */
+async function fayl(q, e, k) {
+  if (q.method !== 'GET' && q.method !== 'HEAD' || k.length > 200) return new Response(null, { status: 405 });
+  const { value, metadata } = await e.FAYL.getWithMetadata(k, { type: 'stream', cacheTtl: k === 'index.html' ? 60 : 3600 }); if (!value) return new Response('Topilmadi', { status: 404 });
+  const tag = `"${metadata?.h}"`, h = { 'content-type': TUR[k.split('.').pop()] || 'application/octet-stream', etag: tag, 'cache-control': k === 'index.html' ? 'no-cache' : 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY' };
+  if (q.headers.get('if-none-match')?.replace('W/', '') === tag) { value.cancel(); return new Response(null, { status: 304, headers: h }); } return new Response(q.method === 'HEAD' ? null : value, { headers: h });
+}
+
 export default {
   async fetch(q, e) {
     const u = new URL(q.url);
@@ -34,7 +43,7 @@ export default {
       return s.app ? page('Tayyor', `<p>Hisobingiz tasdiqlandi.</p><p><a href="uz.urganch.hayot://kirish?k=${k}">O‘yinga qaytish</a></p>`) : new Response(null, { status: 302, headers: { location: '/#k=' + k, 'cache-control': 'no-store' } });
     }
     if (u.pathname === '/holat') return Response.json({ google: !!e.GOOGLE_ID, versiya: '1.2' });
-    return e.ASSETS ? e.ASSETS.fetch(q) : new Response('Urganch', { status: 404 });
+    return fayl(q, e, u.pathname === '/' ? 'index.html' : u.pathname.slice(1));
   },
 };
 

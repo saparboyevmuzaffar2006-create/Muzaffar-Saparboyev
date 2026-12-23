@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "build:web": "node build.mjs web"
+    "build:web": "node build.mjs web",
+    "fayllar": "node tools/fayllar.mjs && npx wrangler kv bulk put .wrangler/fayllar.json -c server/wrangler.jsonc --binding FAYL --remote"
   },
   "dependencies": {
     "three": "^0.170.0"
