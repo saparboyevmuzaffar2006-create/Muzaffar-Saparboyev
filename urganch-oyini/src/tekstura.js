@@ -2,12 +2,13 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q, TEKIS, M, QSON } from './qatlam.js';
+import { fayl } from './fayl.js';
 export { M, QSON };
 const rasm = u => new Promise((ok, xato) => { const i = new Image; i.onload = () => ok(i); i.onerror = () => xato(new Error('Rasm ochilmadi: ' + u)); i.src = u; });
 let rangT, relT; export const U = { ich: { value: .4 }, tun: { value: 0 }, rel: { value: 1 } };
 export async function teksturalar(on = () => {}) {
   const kam = (navigator.deviceMemory || 4) < 4, S = kam ? 256 : 512, N = kam ? 128 : 256, D = Q.length, a = new Uint8Array(S * S * 4 * D), b = new Uint8Array(N * N * 4 * D).fill(128);
-  const joy = async (k, i, w, buf) => { const im = await rasm(`assets/q/${k}.webp`), c = document.createElement('canvas'); c.width = c.height = w; const x = c.getContext('2d', { willReadFrequently: true }); x.translate(0, w); x.scale(1, -1); x.drawImage(im, 0, 0, w, w); buf.set(x.getImageData(0, 0, w, w).data, i * w * w * 4); on(); };
+  const joy = async (k, i, w, buf) => { const im = await rasm(fayl(`assets/q/${k}.webp`)), c = document.createElement('canvas'); c.width = c.height = w; const x = c.getContext('2d', { willReadFrequently: true }); x.translate(0, w); x.scale(1, -1); x.drawImage(im, 0, 0, w, w); buf.set(x.getImageData(0, 0, w, w).data, i * w * w * 4); on(); };
   for (let i = 0; i < D; i++) if (TEKIS.has(Q[i][0])) for (let q = i * N * N * 4, e = q + N * N * 4; q < e; q += 4) b[q + 2] = 255;
   await Promise.all(Q.flatMap(([k], i) => TEKIS.has(k) ? [joy(k, i, S, a)] : [joy(k, i, S, a), joy(k + '_n', i, N, b)]));
   const mk = (d, w, srgb) => { const t = new T.DataArrayTexture(d, w, w, D); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; setTimeout(() => { t.image.data = null; }); }; return t; }; // videokartaga o'tgach, xotiradagi nusxa kerak emas

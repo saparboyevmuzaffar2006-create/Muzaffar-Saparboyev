@@ -1,4 +1,5 @@
 // Xarid joylari: ovqat, kiyim, dorixona, qurilish mollari, avtosalon, garaj, avtobus, chiptalar, albom
+import { fayl } from './fayl.js';
 import { CARS, COLORS, PAINT_PRICE, MATS, FOOD, CLOTHES, UYLAR, PLACES, SHOPS, BUS, BUS_XIVA, TOW, TRIPS } from './data.js';
 import { LINES, CHET } from './dunyo.js';
 import { BEKAT } from './shahar.js';
@@ -22,7 +23,7 @@ export const qurilishMol = () => { const f = CARS[S.car].cargo - yukSoni(S), y =
 Object.assign(tugma, { ye(k) { if (xarid({ t: 'ye', k })) { oshxona(); toast('Yoqimli ishtaha!'); } }, bozorlik() { if (xarid({ t: 'bozorlik' })) oziq(); }, tamaddi() { if (xarid({ t: 'tamaddi' })) oziq(); }, vitamin() { if (xarid({ t: 'vitamin' })) dorixona(); }, kiyim(k) { if (xarid({ t: 'kiyim', k })) { kiyimKor(); kiyimlar(); toast(`${CLOTHES[k].name} kiydingiz`); } }, mat(k, n) { if (xarid({ t: 'mat', k, n })) qurilishMol(); } });
 
 // ---------- mashina: garaj, avtosalon, yoqilg'i ----------
-const rasmi = k => `<img alt="" loading="lazy" width="132" height="72" src="assets/car/r_${k}.webp">`, mqator = (k, note, btn) => `<div class="row car">${rasmi(k)}<div><b>${CARS[k].name}</b><small>${note}</small></div>${btn}</div>`, tanlash = k => `<button data-a="tanla" data-k="${k}" ${S.car === k ? 'disabled' : ''}>${S.car === k ? 'Haydayapsiz' : 'Haydash'}</button>`;
+const rasmi = k => `<img alt="" loading="lazy" width="132" height="72" src="${fayl(`assets/car/r_${k}.webp`)}">`, mqator = (k, note, btn) => `<div class="row car">${rasmi(k)}<div><b>${CARS[k].name}</b><small>${note}</small></div>${btn}</div>`, tanlash = k => `<button data-a="tanla" data-k="${k}" ${S.car === k ? 'disabled' : ''}>${S.car === k ? 'Haydayapsiz' : 'Haydash'}</button>`;
 export const garaj = () => open('Garaj', S.cars.map(k => mqator(k, `${round(CARS[k].max * 3.6)} km/soat, ${CARS[k].cargo} quti yuk`, tanlash(k))).join(''));
 export const salon = () => open('Avtosalon', `<p>Sizda ${fmt(S.money)} so‘m bor. Mashina nomlari o‘ylab topilgan.</p>` + Object.entries(CARS).map(([k, c]) => mqator(k, `${c.note}. ${round(c.max * 3.6)} km/soat, ${c.cargo} quti yuk`, S.cars.includes(k) ? tanlash(k) : bt('mashina', short(c.price), k))).join('') + `<h3>${CARS[S.car].name} rangi: ${short(PAINT_PRICE)} so‘m</h3><div class="btns">${COLORS.map(c => `<button class="sw" aria-label="Rang" data-a="boya" data-k="${c}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('')}</div>`);
 const almash = () => { const y = dist(car, P) < 60; if (!y && !mode.trip && !mode.in) mashinaChaqir(); setCar(); };

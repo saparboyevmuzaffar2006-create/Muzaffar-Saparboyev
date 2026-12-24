@@ -1,6 +1,7 @@
 {
   // Joylash: npx wrangler deploy -c server/wrangler.jsonc (avval "npm run build:web")
-  // Maxfiy qiymatlar (wrangler secret put): SESSION_SECRET, OWNER_CODE, GOOGLE_ID, GOOGLE_SECRET
+  // Maxfiy qiymatlar (wrangler secret put): SESSION_SECRET, OWNER_CODE. GOOGLE_ID - Google mijoz raqami (maxfiy emas); u qo'yilmaguncha faqat mehmon bo'lib kiriladi.
+  // GOOGLE_SECRET kerak emas: kirish faqat Google imzolagan id_token orqali tekshiriladi
   "name": "oyin",
   "main": "index.js",
   "compatibility_date": "2026-06-01",

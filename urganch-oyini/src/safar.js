@@ -29,7 +29,7 @@ export function safarga(k, davom) {
   });
 }
 export function safarTugat(jim) {
-  const t = mode.trip; if (!t || G.snap) return; fade('Urganchga qaytyapmiz', () => { if (t.sahna) { scene.remove(t.sahna.group); t.sahna.group.traverse(o => o.geometry?.dispose()); } mode.trip = mode.sahna = null; G.muhit.kor(true); mashinaKor(true); yashir(); jonla(); kochir(t.back[0], t.back[1], t.back[2]); bajar({ t: 'qayt' }, true); if (S.shop.seller) G.tunSavdo?.(); hud(); if (!jim && Object.keys(S.trips).length === 7) toast('Tabriklaymiz! Hamma joyni ko‘rdingiz. Endi biznesni kattalashtiring'); });
+  const t = mode.trip; if (!t || G.snap) return; fade('Urganchga qaytyapmiz', () => { if (t.sahna) { scene.remove(t.sahna.group); t.sahna.group.traverse(o => o.geometry?.dispose()); } mode.trip = mode.sahna = null; G.muhit.kor(true); mashinaKor(true); yashir(); jonla(); kochir(t.back[0], t.back[1], t.back[2]); bajar({ t: 'qayt' }, true); if (S.shop.seller && !G.net.on) G.tunSavdo?.(); hud(); if (!jim && Object.keys(S.trips).length === 7) toast('Tabriklaymiz! Hamma joyni ko‘rdingiz. Endi biznesni kattalashtiring'); });
 }
 const V = new T.Vector3; void V;
 export function surat(i) { const t = mode.trip, j = t.joy[i]; kochir(j.x, j.z); const d = atan2(j.look[0] - P.x, j.look[2] - P.z); G.snap = { d, t: .5, i, look: j.look }; P.r = d + PI; P.v = 0; }

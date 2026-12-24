@@ -42,6 +42,8 @@ export function jihozChiz(n) { const L = jihL(n).map((j, i) => ({ ...dunyoda(n, 
 let kalit = '';
 /** O'z uyi o'zgarganda (qurilish, darvoza, hovli) binoni yangilaydi */
 export function uyYangila() { const u = uyKor(S), k = JSON.stringify([u.no, u.u, u.dar, u.bog]), h = uyOldi(u.no); Object.assign(PLACES.uy, { x: h.x, z: h.z }); if (k !== kalit) { const o = kalit ? JSON.parse(kalit)[0] : -1; kalit = k; if (o >= 0 && o !== u.no) { G.muhit.hovliQoy(o); jihozChiz(o); } G.muhit.hovliQoy(u.no, hovliUyi(u.no), true); } if (jG.has(u.no)) jihozChiz(u.no); }
+/** Boshqa o'yinchining jihozlari keldi: hovlisi yaqinda bo'lsa qayta qo'yiladi */
+export const jihYangila = n => { if (jG.has(n)) jihozChiz(n); };
 export const hovliYangila = n => { G.muhit.hovliQoy(n, hovliUyi(n) || undefined); if (jG.has(n)) jihozChiz(n); };
 /** Har .5 soniyada: yaqin hovlilar jihozini qo'yadi, uzoqdagisini oladi; o'yinchi qaysi hovlida ekanini aniqlaydi */
 export function uyQadam() {
@@ -59,7 +61,7 @@ export function uyNuqtalari() {
   for (const k of e ? e.bog : tayyorHovli(n).bog) { const b = BOGN[k]; if (!b || typeof (e ? e.u : 0) !== 'number' && k !== 'tapchan') continue; const [x, z, a] = BOGJOY[k], [X, Z] = hovDan(h, x, z), j = { x: X, z: Z, y: .15, a: a + (h.f < 0 ? PI : 0) }; if (b[0] === 'otir') dam(j, b[1], k === 'tapchan'); else if (men && b[0] === 'pishir') q(j, 1.8, 'Tandirda pishirish', () => pishir()); else if (men) q({ ...j, z: Z + h.f * 3.6 }, 2, 'Garaj', garaj); }
   return L;
 }
-function uxla() { if (G.net.on && S.en > 75) return toast('Uyqungiz kelmayapti. Kuch kamayganda uxlang'); close(); fade(G.net.on ? 'Yaxshi dam oldingiz' : 'Xayrli tong', () => { P.otir = null; bajar({ t: 'uxla' }); if (S.shop.seller) G.tunSavdo?.(); }); }
+function uxla() { if (G.net.on && S.en > 75) return toast('Uyqungiz kelmayapti. Kuch kamayganda uxlang'); close(); fade(G.net.on ? 'Yaxshi dam oldingiz' : 'Xayrli tong', () => { P.otir = null; bajar({ t: 'uxla' }); if (S.shop.seller && !G.net.on) G.tunSavdo?.(); }); }
 const pishir = p => { if (!S.fridge) return toast('Mahsulot yo‘q. Oziq-ovqatdan bozorlik qiling'); const r = bajar({ t: 'pishir' }); if (!r.er) { toast(`Ovqat tayyor: to‘qlik +${r.n}`); if (p) uyPanel(); } };
 export const kiyinish = () => open('Kiyinish', S.clothes.map(k => row(CLOTHES[k].name, CLOTHES[k].note, S.outfit === k ? '<button disabled>Kiygansiz</button>' : bt('kiy', 'Kiyish', k))).join(''));
 export const kiyimKor = () => G.people.look(0, S.outfit);

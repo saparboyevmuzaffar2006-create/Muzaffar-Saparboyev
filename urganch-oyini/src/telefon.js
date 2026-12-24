@@ -22,12 +22,12 @@ const qiy = (k, d) => S.soz[k] ?? d, surgich = (k, n, d, a = 0, b = 1) => `<div 
 export function sozlama() {
   const on = G.net.on; open('Sozlamalar', '<h3 style="margin-top:0">Mashina boshqaruvi</h3>' + tanlov('rul', 'Burish', 0, ['Rul', 'Strelkalar']) + (S.soz.rul ? '' : `<div class="rullar">${RULLAR.map(([n, s], i) => `<button data-a="sQoy" data-k="ruld" data-n="${i}" class="${(S.soz.ruld | 0) === i ? 'on' : ''}"><svg viewBox="0 0 200 200">${s}</svg>${n}</button>`).join('')}</div>`) + tanlov('kam', 'Kamera', 0, ['Tashqi', 'Old', 'Ichki'])
     + '<h3>O‘yin tovushi</h3>' + surgich('ov', 'Balandligi', .8) + (on ? '<h3>Ovozli chat</h3>' + G.ovoz.sozlama(tanlov, surgich) + '<h3>Matnli chat</h3>' + tanlov('ch', 'Yangi xabarlar', 0, ['Ko‘rsatish', 'Yashirish']) + row('Bloklanganlar', `${S.hid.length} kishi`, bt('bloklar', 'Ko‘rish', '', !S.hid.length)) : '<p>Ovozli va matnli chat onlayn shaharda ishlaydi.</p>')
-    + '<h3>Ko‘rinish sifati</h3>' + tanlov('sif', 'Sifat', 0, ['O‘zi tanlaydi', 'Past', 'Yuqori']) + (on ? G.net.hisobSoz() : '') + `<p style="margin-top:16px">${bt('bosh', 'Bosh sahifaga chiqish', '', 0, 1, 'alt')}</p>`);
+    + '<h3>Ko‘rinish sifati</h3>' + tanlov('sif', 'Sifat', 0, ['O‘zi tanlaydi', 'Past', 'Yuqori']) + (on ? G.net.hisobSoz(tanlov) : '') + `<p style="margin-top:16px">${bt('bosh', 'Bosh sahifaga chiqish', '', 0, 1, 'alt')}</p>`);
   $('pb').oninput = e => { const k = e.target.dataset.s; if (!k) return; S.soz[k] = +e.target.value; kuchQoy(); G.ovoz?.yangila(); }; $('pb').onchange = e => { if (e.target.dataset.s) { if (e.target.dataset.s === 'ov') sound(660, .12); sozSaqla(); } };
 }
 export const sozSaqla = () => { G.net.on ? G.net.holat(true) : saqla(); };
 export const sozQolla = () => { rulTur(); kuchQoy(); G.sifatQoy?.(); G.ovoz?.yangila(); };
-Object.assign(tugma, { katta: () => mode.trip ? toast('Xarita Urganchda ishlaydi') : katta(), hisobim, garajT: mashinam, sozlama, mashinaYol() { G.nav = { x: G.car.x, z: G.car.z, name: 'Mashinam' }; close(); }, sQoy(k, n) { S.soz[k] = n === 1 && +$('pb').querySelector(`[data-a=sQoy][data-k=${k}][data-n="1"]`)?.dataset.n !== 1 ? 1 : n; sozlama(); }, bosh() { saqla(); G.net.chiq?.(); setTimeout(() => location.reload(), 400); } });
+Object.assign(tugma, { katta: () => mode.trip ? toast('Xarita Urganchda ishlaydi') : katta(), hisobim, garajT: mashinam, sozlama, mashinaYol() { G.nav = { x: G.car.x, z: G.car.z, name: 'Mashinam' }; close(); }, bosh() { saqla(); G.net.chiq?.(); setTimeout(() => location.reload(), 400); } });
 // data-n="0" ham kerak: umumiy bosish (+n || 1) nolni 1 ga aylantiradi, shuning uchun qiymat to'g'ridan-to'g'ri olinadi
 tugma.sQoy = (k, _, d) => { S.soz[k] = +d.n; if (k === 'kam') G.birinchi = true; sozQolla(); sozSaqla(); sozlama(); };
 $('tel').onclick = telefon; $('mapbox').onclick = () => tugma.katta();

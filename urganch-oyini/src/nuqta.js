@@ -16,7 +16,7 @@ const YOQ = poi('ayoqsh', 9, 'Yoqilg‘i quyish', () => yoqilgi());
 /** Eshik oldi va ochiq joylar: mashinada ham, piyoda ham */
 const DOIM = [poi('uy', 4.5, 'Uyim', () => uyPanel()), poi('bozor', 7, 'Bozorda hammollik', () => ISHLAR.bozor()), poi('dala', 8, 'Qovun terish', () => ISHLAR.dala()), poi('kuryer', 6, 'Kuryerlik', () => ISHLAR.kuryer()), poi('moyka', 6, 'Mashina yuvish', () => ISHLAR.moyka()), poi('ulgurji', 7, 'Ulgurji ombor', () => ulgurji()), poi('qurilish', 5, 'Qurilish mollari', () => qurilishMol()), YOQ];
 export function nuqtalar() {
-  if (G.joy) return []; if (mode.trip) return safarNuqtalari(); if (G.J) return G.J.t === 'kuryer' ? [...ishNuqtalari(), YOQ] : ishNuqtalari(); const L = DOIM.filter(p => abs(p.x - P.x) < 12 && abs(p.z - P.z) < 12); if (P.otir) return []; const men = meniki();
+  if (G.joy) return []; if (mode.trip) return [...safarNuqtalari(), ...G.net.nuqtalar()]; if (G.J) return G.J.t === 'kuryer' ? [...ishNuqtalari(), YOQ] : ishNuqtalari(); const L = DOIM.filter(p => abs(p.x - P.x) < 12 && abs(p.z - P.z) < 12); if (P.otir) return []; const men = meniki();
   // do'konlar: eshik oldida
   for (let i = 0; i < SHOPS.length; i++) { const s = SHOPS[i]; if (abs(s.x - P.x) > 6 || abs(s.z - P.z) > 9) continue; const e = egasi(i); L.push({ x: s.x, z: s.z + s.f * .6, r: 3.4, label: i === men ? 'Do‘konim' : e ? dokonNomi(i) : 'Do‘kon sotiladi', fn: () => dokonPanel(i) }); }
   if (!mode.in) {

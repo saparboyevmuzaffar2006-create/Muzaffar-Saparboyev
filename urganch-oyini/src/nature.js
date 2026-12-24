@@ -13,7 +13,9 @@ const trunk = (r0, r1, h, br = 0) => { const l = [new T.CylinderGeometry(r1, r0,
 let K; const kinds = () => K ||= [
   { t: trunk(.2, .13, 2.8, 4), l: cards(crown(46, 2, 1.45, 4.1, 1.7)), m: 'barg' }, { t: trunk(.18, .1, 4, 0), l: cards(crown(30, .75, 3.1, 4.9, 1.6)), m: 'terak' },
   { t: trunk(.24, .16, 2.6, 4), l: cards([...crown(20, 1.9, 1.1, 4, 2), ...Array.from({ length: 16 }, (_, i) => [Math.cos(i * .3927) * 1.9, 2.6, Math.sin(i * .3927) * 1.9, 2.1, 1])]), m: 'tol' }, { t: null, l: cards(crown(6, .45, .16, .3, .8)), m: 'barg' }];
-const mat = {}, leafM = k => { if (mat[k]) return mat[k]; const m = mat[k] = new T.MeshStandardMaterial({ map: A.tex[k], alphaTest: .42, side: T.DoubleSide, vertexColors: true, color: k === 'ot' ? 0xb9c79a : 0xf4f6e2, roughness: .95, envMapIntensity: 1.25 }); m.onBeforeCompile = s => s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);'); return m; };
+// Kameraga juda yaqin barglar nuqtalab yo'qoladi: daraxt tagida turganda ko'rinish to'silmaydi
+const YAQIN_BARG = '#include <alphatest_fragment>\n{float q=smoothstep(.8,3.4,length(vViewPosition));if(q<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}';
+const mat = {}, leafM = k => { if (mat[k]) return mat[k]; const m = mat[k] = new T.MeshStandardMaterial({ map: A.tex[k], alphaTest: .42, side: T.DoubleSide, vertexColors: true, color: k === 'ot' ? 0xb9c79a : 0xf4f6e2, roughness: .95, envMapIntensity: 1.25 }); m.onBeforeCompile = s => s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <alphatest_fragment>', YAQIN_BARG); return m; };
 // ---------- yaqin daraxt haqiqiy modelda, uzoqdagisi o'sha modelning suratida (2 uchburchak) ----------
 const YQ = 58, UZ = 430, G = 40;
 /** Har turdan bitta surat: model yon tomondan tasvirga olinadi */

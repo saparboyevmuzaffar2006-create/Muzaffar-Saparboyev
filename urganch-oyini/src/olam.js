@@ -3,11 +3,12 @@
 import * as T from 'three';
 import { devorMat, shishaMat } from './tekstura.js';
 import { Tosiq } from './tosiq.js';
+import { fayl } from './fayl.js';
 const { floor, min, max, abs, hypot, round, sqrt, ceil } = Math, GR = [40, 120], UZ = [200, 640];
 const cs = [[1, 0], [0, 1], [-1, 0], [0, -1]], kal = (i, j) => (i + 4000) * 8001 + j + 4000;
 
 // ---------- ishchi oqim ----------
-let kod = null; const ishKod = async () => kod ||= await fetch('assets/ishchi.js').then(r => { if (!r.ok) throw new Error('ishchi.js'); return r.text(); });
+let kod = null; const ishKod = async () => kod ||= await fetch(fayl('assets/ishchi.js')).then(r => { if (!r.ok) throw new Error('ishchi.js'); return r.text(); });
 class Ishchi {
   constructor(on) { this.on = on; this.nav = new Map; this.band = 0; this.w = null; }
   async och() { const t = await ishKod(); try { const w = new Worker(URL.createObjectURL(new Blob([t], { type: 'text/javascript' }))); await new Promise((ok, xato) => { const v = setTimeout(() => xato(new Error('ishchi javob bermadi')), 6000); w.onerror = e => { clearTimeout(v); xato(e); }; w.onmessage = () => { clearTimeout(v); ok(); }; w.postMessage({ k: 'ora:4:x', l: 2 }); }); w.onerror = e => console.error('ishchi', e.message); w.onmessage = e => this.keldi(e.data); this.w = w; } catch (e) { // worker ochilmasa, o'sha kod asosiy oqimda ishlaydi

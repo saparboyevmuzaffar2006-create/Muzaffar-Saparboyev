@@ -13,8 +13,8 @@ export const fade = (t, f) => { const e = $('fade'); e.firstElementChild.textCon
 
 // ---------- oyna (panel) ----------
 export const ochiq = () => !$('panel').hidden;
-export const open = (t, h, sinf = '') => { const p = $('panel'), b = $('pb'), same = !p.hidden && $('ph').textContent === t, y = same ? b.scrollTop : 0; $('ph').textContent = t; b.innerHTML = h; p.hidden = false; p.className = sinf; b.scrollTop = y; b.oninput = b.onchange = null; G.panelda?.(); };
-export const close = () => { const p = $('panel'); if (p.hidden) return; p.hidden = true; p.className = ''; $('pb').innerHTML = ''; G.yopildi?.(); hud(); };
+export const open = (t, h, sinf = '') => { const p = $('panel'), b = $('pb'), same = !p.hidden && $('ph').textContent === t, y = same ? b.scrollTop : 0; $('ph').textContent = t; b.innerHTML = h; p.hidden = false; document.body.classList.add('oyna'); p.className = sinf; b.scrollTop = y; b.oninput = b.onchange = null; G.panelda?.(); };
+export const close = () => { const p = $('panel'); if (p.hidden) return; p.hidden = true; document.body.classList.remove('oyna'); p.className = ''; $('pb').innerHTML = ''; G.yopildi?.(); hud(); };
 export const row = (b, s, btn = '') => `<div class="row"><div><b>${b}</b><small>${s}</small></div>${btn}</div>`;
 export const bt = (a, t, k = '', off, n = 1, sinf = '') => `<button data-a="${a}" data-k="${k}" data-n="${n}" ${sinf && `class="${sinf}"`} ${off ? 'disabled' : ''}>${t}</button>`;
 $('px').onclick = close; $('panel').onclick = e => { if (e.target === $('panel')) close(); };
