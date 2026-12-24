@@ -22,7 +22,7 @@ export const bufer = b => { const g = new T.BufferGeometry, f = (k, a, s, n) => 
 function saralash(b) { const n = b.i.length / 3, y = new Float32Array(n), o = Array.from({ length: n }, (_, i) => i); for (let i = 0; i < n; i++) y[i] = (b.p[b.i[i * 3] * 3 + 1] + b.p[b.i[i * 3 + 1] * 3 + 1] + b.p[b.i[i * 3 + 2] * 3 + 1]) / 3; o.sort((p, q) => y[p] - y[q]); const I = new b.i.constructor(b.i.length), Y = new Float32Array(n); o.forEach((k, i) => { I[i * 3] = b.i[k * 3]; I[i * 3 + 1] = b.i[k * 3 + 1]; I[i * 3 + 2] = b.i[k * 3 + 2]; Y[i] = y[k]; }); b.i = I; return Y; }
 const past = (Y, v) => { let a = 0, b = Y.length; while (a < b) { const m = a + b >> 1; Y[m] < v ? a = m + 1 : b = m; } return a; };
 
-const M4 = new T.Matrix4, M5 = new T.Matrix4, V1 = new T.Vector3(1, 1, 1), QQ = new T.Quaternion, VV = new T.Vector3, UP = new T.Vector3(0, 1, 0);
+const M4 = new T.Matrix4, M5 = new T.Matrix4, M6 = new T.Matrix4, KA = new T.Vector3, KB = new T.Vector3, V1 = new T.Vector3(1, 1, 1), QQ = new T.Quaternion, VV = new T.Vector3, UP = new T.Vector3(0, 1, 0);
 export class Olam {
   /** o: { qulf(joy, eshik): yopiqmi, odamlar(): yaqindagi odamlar [[x, y, z]], xira() } */
   constructor(scene, o = {}) {
@@ -32,7 +32,7 @@ export class Olam {
   }
   /** Boshlang'ich yuklash: ishchi va barcha qoliplarning uzoq ko'rinishi (o'lchami ham shundan) */
   async yukla(keys, on = () => { }) { await this.ish.och(); let n = 0; await Promise.all([...new Set(keys)].map(k => this.kut(k, 2, 0).then(() => on(++n)))); }
-  kut(k, l, d = 0) { const g = this.geo.get(k + '|' + l); if (g?.st === 2) return Promise.resolve(g); return new Promise(ok => { const n = k + '|' + l, q = this.kutq ||= new Map; if (!q.has(n)) q.set(n, []); q.get(n).push(ok); this.#sora(k, l, d); }); }
+  kut(k, l, d = 0) { const g = this.geo.get(k + '|' + l); if (g?.st > 1) return Promise.resolve(g.st === 2 ? g : null); return new Promise(ok => { const n = k + '|' + l, q = this.kutq ||= new Map; if (!q.has(n)) q.set(n, []); q.get(n).push(ok); this.#sora(k, l, d); }); }
   #sora(k, l, d) { const n = k + '|' + l, g = this.geo.get(n); if (g) return g; if (this.mod.has(k)) { const m = this.mod.get(k), g = { st: 2, k, l, g: m.g, q: { sol: m.sol || [], pol: [], nuq: [], esh: [], lif: [] }, ich: [], model: m }; this.geo.set(n, g); this.kutq?.get(n)?.forEach(f => f(g)); return g; } this.geo.set(n, { st: 1, k, l }); this.ish.sora(k, l, d); }
   /** GLB jihozni ham qolip sifatida ishlatish: g = [{ geo, mat }] */
   model(k, g, olch, sol) { this.mod.set(k, { g, sol }); this.ol.set(k, olch); }
@@ -41,7 +41,7 @@ export class Olam {
     const G = { st: 2, k: m.k, l: m.l, g: {}, q: { sol: m.sol, pol: m.pol, nuq: m.nuq, esh: m.esh, lif: m.lif }, v: this.vaqt }; const B = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]; G.ich = [];
     for (const k in m.b) { const b = m.b[k]; if (!k.startsWith('ich')) for (let i = 0; i < b.p.length; i += 3) { const x = b.p[i], y = b.p[i + 1], z = b.p[i + 2]; if (x < B[0]) B[0] = x; if (x > B[1]) B[1] = x; if (z < B[2]) B[2] = z; if (z > B[3]) B[3] = z; if (y < B[4]) B[4] = y; if (y > B[5]) B[5] = y; }
       if (k.startsWith('ich')) { let a = 1e9, c = -1e9; for (let i = 1; i < b.p.length; i += 3) { if (b.p[i] < a) a = b.p[i]; if (b.p[i] > c) c = b.p[i]; } G.ich.push({ k, i: +k.slice(3), y0: a, y1: c, b }); continue; } if (m.l === 0 && (k === 'och' || k === 'sha')) G['y' + k] = saralash(b); G.g[k] = bufer(b); }
-    G.ich.sort((a, b) => a.y0 - b.y0); if (!this.ol.has(m.k)) { if (B[1] < B[0]) { for (const i of G.ich) { B[0] = -5; B[1] = 5; B[2] = -5; B[3] = 5; B[4] = i.y0; B[5] = i.y1; } } this.ol.set(m.k, B); } this.geo.set(n, G); this.oxir = 0; this.kutq?.get(n)?.forEach(f => f(G)); this.kutq?.delete(n);
+    G.ich.sort((a, b) => a.y0 - b.y0); if (!this.ol.has(m.k)) { const O = B[1] < B[0] ? m.o : B; if (O[1] >= O[0]) this.ol.set(m.k, O); } this.geo.set(n, G); this.oxir = 0; this.kutq?.get(n)?.forEach(f => f(G)); this.kutq?.delete(n);
   }
   // ---------- joylashtirish ----------
   /** Guruh joylaydi (bor bo'lsa almashtiradi). L: [{ k, x, y, z, r: 0..3 yoki a: burchak, c: rang, id }] */
@@ -49,7 +49,7 @@ export class Olam {
     this.olib(id); const l = []; for (const p of L) { if (!this.ol.has(p.k)) { this.kut(p.k, 2, 50).then(() => { if (this.guruh.get(id) === l && this.ol.has(p.k)) { l.push(this.#tayyor(p, id)); this.oxir = 0; } }); continue; } l.push(this.#tayyor(p, id)); } this.guruh.set(id, l); this.oxir = 0; return l;
   }
   #tayyor(p, id) {
-    const B = this.ol.get(p.k), y = p.y ?? .15, q = { ...p, y, g: id, lod: -1 }; let c, s; if (p.a !== undefined) { c = Math.cos(p.a); s = Math.sin(p.a); } else [c, s] = cs[p.r || 0]; q.c = c; q.s = s; const X = [B[0], B[1]].flatMap(x => [B[2], B[3]].map(z => p.x + x * c + z * s)), Z = [B[0], B[1]].flatMap(x => [B[2], B[3]].map(z => p.z - x * s + z * c)); q.b = [min(...X), max(...X), min(...Z), max(...Z), y + B[4], y + B[5]];
+    const B = this.ol.get(p.k), y = p.y ?? .15, q = { ...p, y, g: id, lod: -1, k0: p.k0 || p.k }; let c, s; if (p.a !== undefined) { c = Math.cos(p.a); s = Math.sin(p.a); } else [c, s] = cs[p.r || 0]; q.c = c; q.s = s; const X = [B[0], B[1]].flatMap(x => [B[2], B[3]].map(z => p.x + x * c + z * s)), Z = [B[0], B[1]].flatMap(x => [B[2], B[3]].map(z => p.z - x * s + z * c)); q.b = [min(...X), max(...X), min(...Z), max(...Z), y + B[4], y + B[5]];
     q.cx = (q.b[0] + q.b[1]) / 2; q.cz = (q.b[2] + q.b[3]) / 2; q.cy = (q.b[4] + q.b[5]) / 2; q.R = hypot(q.b[1] - q.b[0], q.b[3] - q.b[2], q.b[5] - q.b[4]) / 2; const S = max(B[1] - B[0], B[3] - B[2], B[5] - B[4]); q.S = S; const u = p.uz || 1; q.d0 = max(16, min(60, S * 1.1 + 15)) * u; q.d1 = max(40, min(175, S * 5 + 26)) * u; q.d2 = max(70, min(UZ[1], S * 21 + 40)) * u; const v = p.m || 1; q.e = new Float32Array([c * v, 0, -s * v, 0, 0, v, 0, 0, s * v, 0, c * v, 0, p.x, y, p.z, 1]);
     const t = p.c ?? 1; q.rg = Array.isArray(t) ? t : [t, t, t]; q.t = S > 11 ? 1 : 0; const G = GR[q.t]; q.kj = kal(floor(q.cx / G), floor(q.cz / G)); let l = this.set[q.t].get(q.kj); if (!l) this.set[q.t].set(q.kj, l = []); l.push(q); return q;
   }
@@ -60,8 +60,8 @@ export class Olam {
     for (let t = 0; t < 2; t++) { const G = GR[t], R = UZ[t] * (t ? min(1, sif * 1.05) : sif), i0 = floor((P.x - R) / G), i1 = floor((P.x + R) / G), j0 = floor((P.z - R) / G), j1 = floor((P.z + R) / G);
       for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const l = this.set[t].get(kal(i, j)); if (l) for (const p of l) {
         const b = p.b, d = hypot(max(b[0] - P.x, 0, P.x - b[1]), max(b[2] - P.z, 0, P.z - b[3])), h = (k, v) => d < v * sif * (p.lod >= 0 && p.lod <= k ? 1.1 : 1); p.d = d; let w = h(0, p.d0) ? 0 : h(1, p.d1) ? 1 : h(2, p.d2) ? 2 : 3; if (p.faqat !== undefined && d > p.faqat) w = 3; if (w === 3) { if (p.lod >= 0) { p.lod = -1; this.#ichdan(p); this.esh.delete(p); this.tos.ol(p); } continue; }
-        while (w < 3) { const g = this.geo.get(p.k + '|' + w); if (g?.st === 2) { g.v = this.vaqt; break; } if (!g) this.#sora(p.k, w, d); if (g?.st === 3 && w === 2) break; w++; } if (w === 3) { const g = this.geo.get(p.k + '|1') || this.geo.get(p.k + '|0'); if (g?.st === 2) w = g.l; else continue; } if (this.geo.get(p.k + '|' + w)?.st !== 2) continue; p.lod = w; p.G = this.geo.get(p.k + '|' + w); L.push(p);
-        if (d < 62 && !this.tos.bor(p) && !p.sir) { const g = this.geo.get(p.k + '|0'); if (g?.st === 2) this.tos.qosh(p, ...this.#dunyoga(p, g.q)); else if (!g) this.#sora(p.k, 0, d); } else if (d > 95 && this.tos.bor(p)) this.tos.ol(p);
+        while (w < 3) { const k = w ? p.k : p.k0, g = this.geo.get(k + '|' + w); if (g?.st === 2) { g.v = this.vaqt; break; } if (!g) this.#sora(k, w, d); if (g?.st === 3 && w === 2) break; w++; } if (w === 3) { const g = this.geo.get(p.k + '|1') || this.geo.get(p.k0 + '|0'); if (g?.st === 2) w = g.l; else continue; } const G0 = this.geo.get((w ? p.k : p.k0) + '|' + w); if (G0?.st !== 2) continue; if (p.ich && p.G !== G0) this.#ichdan(p); p.lod = w; p.G = G0; L.push(p);
+        if (d < 62 && !this.tos.bor(p) && !p.sir) { const g = this.geo.get(p.k0 + '|0'); if (g?.st === 2) this.tos.qosh(p, ...this.#dunyoga(p, g.q)); else if (!g) this.#sora(p.k0, 0, d); } else if (d > 95 && this.tos.bor(p)) this.tos.ol(p);
         const ik = w === 0 && p.G.ich.length && d < (this.ichki.has(p) ? 27 : 21); if (ik && !this.ichki.has(p)) this.#ichga(p); else if (!ik && this.ichki.has(p)) this.#ichdan(p);
       } } }
     L.sort((a, b) => a.d - b.d); this.faol = L; this.oxir = this.vaqt; if (this.vaqt - (this.toz || 0) > 20) this.#tozala();
@@ -90,7 +90,7 @@ export class Olam {
   }
   /** Har kadrda: P - o'yinchi {x, y, z}, cam - kamera */
   yur(dt, P, cam) {
-    this.vaqt += dt; this.P = P; if (this.oxir === 0 || this.vaqt - this.oxir > .3 || hypot(P.x - this.px, P.z - this.pz) > 3) this.#tanla(P);
+    this.vaqt += dt; this.P = P; this.kam = cam.position; if (this.oxir === 0 || this.vaqt - this.oxir > .3 || hypot(P.x - this.px, P.z - this.pz) > 3) this.#tanla(P);
     for (const w of this.mesh.values()) w.n = w.ns = 0; cam.updateMatrixWorld(); M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.fr.setFromProjectionMatrix(M4); const S = this.sph, od = this.o.odamlar?.() || [[P.x, P.y, P.z]];
     for (const p of this.faol) {
       S.center.set(p.cx, p.cy, p.cz); S.radius = p.R; const kor = this.fr.intersectsSphere(S); if (!kor && p.d > 34) continue; const G = p.G, y = p.d < 56 && p.lod < 2;
@@ -106,8 +106,10 @@ export class Olam {
     let H = this.esh.get(p); if (!H) this.esh.set(p, H = p.G.q.esh.map(e => ({ e, k: 0, X: p.x + e.x * p.c + e.z * p.s, Z: p.z - e.x * p.s + e.z * p.c, Y: p.y + e.y })));
     for (const h of H) { const e = h.e; if (e.ich && !p.ich) continue; if (e.ich && (e.y < p.qav[0] || e.y > p.qav[1])) continue; const dar = e.tur[0] === 'd', rol = e.tur === 'rol', R = dar ? 3 : rol ? 5 : 2.1; let yaq = false; for (const o of od) if (abs(o[1] - h.Y) < 1.9 && hypot(o[0] - h.X, o[2] - h.Z) < (o[3] && (dar || rol) ? 4.8 : R)) { yaq = true; break; }
       const q = yaq && this.o.qulf?.(p, e); if (q && !h.q) { h.q = 1; const W = e.w / 2, a = abs(p.c * Math.cos(e.ry) - p.s * Math.sin(e.ry)) > .7, w = a ? W : .12, d = a ? .12 : W; this.tos.qosh(h, [[h.X - w, h.X + w, h.Z - d, h.Z + d, h.Y - .1, h.Y + e.h]]); } else if (!q && h.q) { h.q = 0; this.tos.ol(h); } const t = yaq && !q ? 1 : 0; if (h.k !== t) h.k = t > h.k ? min(1, h.k + dt * (dar ? 1.1 : 2.6)) : max(0, h.k - dt * (dar ? .9 : 1.7));
-      const o = h.k * h.k * (3 - 2 * h.k), n = e.ikki ? 2 : 1, w = e.w / n; for (let i = 0; i < n; i++) { M5.makeRotationY(e.ry).setPosition(e.x, e.y + (rol ? o * e.h * .93 : 0), e.z); M4.fromArray(p.e).multiply(M5); M5.makeRotationY(rol ? 0 : i ? Math.PI - o * 1.45 : o * 1.45).setPosition(i ? e.w / 2 : -e.w / 2, 0, 0); if (rol) M5.scale(VV.set(1, 1 - o * .9, 1)); M4.multiply(M5); const k = `esh:${e.tur}:${w.toFixed(2)}:${e.h.toFixed(2)}`, G = this.geo.get(k + '|0'); if (G?.st !== 2) { if (!G) this.#sora(k, 0, p.d); continue; } G.v = this.vaqt; for (const g in G.g) this.#qosh(this.#oq(k + '|0|' + g, G.g[g], g === 'sha' ? this.sha : this.dev, g !== 'sha'), M4.elements, [1, 1, 1], p.d < 30); } }
+      const o = h.k * h.k * (3 - 2 * h.k), n = e.ikki ? 2 : 1, w = e.w / n; for (let i = 0; i < n; i++) { M5.makeRotationY(e.ry).setPosition(e.x, e.y + (rol ? o * e.h * .93 : 0), e.z); M4.fromArray(p.e).multiply(M5); M5.makeRotationY(rol ? 0 : i ? Math.PI - o * 1.45 : o * 1.45).setPosition(i ? e.w / 2 : -e.w / 2, 0, 0); if (rol) M5.scale(VV.set(1, 1 - o * .9, 1)); M4.multiply(M5); if (!rol && h.k > .2 && p.d < 6 && this.#tosdi(w, e.h)) continue; const k = `esh:${e.tur}:${w.toFixed(2)}:${e.h.toFixed(2)}`, G = this.geo.get(k + '|0'); if (G?.st !== 2) { if (!G) this.#sora(k, 0, p.d); continue; } G.v = this.vaqt; for (const g in G.g) this.#qosh(this.#oq(k + '|0|' + g, G.g[g], g === 'sha' ? this.sha : this.dev, g !== 'sha'), M4.elements, [1, 1, 1], p.d < 30); } }
   }
+  /** Ochiq eshik tabaqasi (M4) kamera bilan o'yinchi orasiga tushib qoldimi: unda chizilmaydi, o'yinchi ko'rinib turadi */
+  #tosdi(w, h) { const P = this.P, a = KA.copy(this.kam).applyMatrix4(M6.copy(M4).invert()), b = KB.set(P.x, P.y + 1.1, P.z).applyMatrix4(M6); if (a.z > 0 === b.z > 0) return false; const t = a.z / (a.z - b.z), x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t; return x > -.3 && x < w + .3 && y > -.4 && y < h + .4; }
   /** Yopiq turgan eshik va darvoza kamerani to'sadimi: a dan b gacha nurning ulushi (t dan oshmaydi) */
   eshikNur(ax, ay, az, bx, by, bz, t = 1) { for (const [p, H] of this.esh) { if (p.d > 9) continue; for (const h of H) { if (h.k > .55 || h.e.ich && !p.ich || abs(h.X - ax) > 9 || abs(h.Z - az) > 9) continue; const e = h.e, s = Math.sin(e.ry), c = Math.cos(e.ry), nx = s * p.c + c * p.s, nz = c * p.c - s * p.s, u = (ax - h.X) * nx + (az - h.Z) * nz, w = (bx - h.X) * nx + (bz - h.Z) * nz; if (u > 0 === w > 0) continue; const q = u / (u - w); if (q >= t) continue; const X = ax + (bx - ax) * q - h.X, Z = az + (bz - az) * q - h.Z, Y = ay + (by - ay) * q; if (abs(X * nz - Z * nx) < e.w / 2 + .1 && Y > h.Y - .1 && Y < h.Y + e.h + .15) t = max(.05, q - .06); } } return t; }
   // ---------- lift ----------
@@ -129,9 +131,9 @@ export class Olam {
   liftim() { for (const L of this.lift.values()) for (const l of L) if (l.men || l.old) return l; return null; }
   // ---------- nuqtalar ----------
   /** r metr atrofidagi nuqtalar (tur bo'yicha): sotuvchi, kassa, otir, bekat, ... */
-  nuqtalar(P, r, turlar) { const o = []; for (const p of this.faol) { if (p.d > r) break; const G = this.geo.get(p.k + '|0'); if (G?.st !== 2) continue; for (const n of G.q.nuq) { if (turlar && !turlar.includes(n.tur)) continue; const x = p.x + n.x * p.c + n.z * p.s, z = p.z - n.x * p.s + n.z * p.c, y = p.y + n.y; if (hypot(x - P.x, z - P.z) < r) o.push({ tur: n.tur, x, y, z, r: n.r, d: n.d, ry: n.ry + Math.atan2(p.s, p.c), p }); } } return o; }
+  nuqtalar(P, r, turlar) { const o = []; for (const p of this.faol) { if (p.d > r) break; const G = this.geo.get(p.k0 + '|0'); if (G?.st !== 2) continue; for (const n of G.q.nuq) { if (turlar && !turlar.includes(n.tur)) continue; const x = p.x + n.x * p.c + n.z * p.s, z = p.z - n.x * p.s + n.z * p.c, y = p.y + n.y; if (hypot(x - P.x, z - P.z) < r) o.push({ tur: n.tur, x, y, z, r: n.r, d: n.d, ry: n.ry + Math.atan2(p.s, p.c), p }); } } return o; }
   /** p atrofidagi binolarning to'siqlari yuklanganmi: yuklanmagan bo'lsa o'yinchi polni topa olmaydi */
-  tayyormi(p) { for (const q of this.faol) { if (q.d > 40 && abs(p.x - this.px) < 4 && abs(p.z - this.pz) < 4) break; if (q.sir || p.x < q.b[0] - .5 || p.x > q.b[1] + .5 || p.z < q.b[2] - .5 || p.z > q.b[3] + .5) continue; if (!this.tos.bor(q) && this.geo.get(q.k + '|0')?.st !== 3) return false; } return this.faol.length > 0; }
+  tayyormi(p) { for (const q of this.faol) { if (q.d > 40 && abs(p.x - this.px) < 4 && abs(p.z - this.pz) < 4) break; if (q.sir || p.x < q.b[0] - .5 || p.x > q.b[1] + .5 || p.z < q.b[2] - .5 || p.z > q.b[3] + .5) continue; if (!this.tos.bor(q) && this.geo.get(q.k0 + '|0')?.st !== 3) return false; } return this.faol.length > 0; }
   /** Barcha o'yinchi tegib turgan bino (ichida bo'lsa) */
   ichida(P) { for (const p of this.faol) { if (p.d > .1) break; if (p.G.ich?.length && P.y < p.b[5]) return p; } return null; }
   /** To'rtburchak ichidagi barcha joylashgan binolar (xarita uchun) */

@@ -12,7 +12,7 @@ import { chatKeldi, chatYop, jurnal, suhbatlarKeldi, suhbatKeldi, dostYangi, roy
 import { kabinetKeldi } from './kabinet.js';
 import { ovoz, ovozKeldi, ovozQadam } from './ovoz.js';
 import { dokonYangila, dokonPanel, dokonHoli } from './dokonlar.js';
-import { hovliYangila, jihYangila } from './uylar.js';
+import { hovliYangila, jihYangila, dokJihYangila } from './uylar.js';
 import { suratlar } from './savdo.js';
 import { chiqish } from './mashina.js';
 import { kochir } from './yurish.js';
@@ -78,7 +78,7 @@ const QABUL = {
   },
   ismx(m) { $('ne').textContent = m.x; $('nb').disabled = false; }, ismok(m) { N.me.name = m.n; },
   kirdi(m) {
-    N.ok = true; egalar(m.dok, m.hov, true); N.dost = m.dost; N.xab = m.xab; oxJoy = oxCp = ''; jih.clear(); $('chatb').classList.remove('uz'); jurnal(m.log); belgi(); if (kirgan) { G.hisobKeldi(false); ovoz.yangila(true); return jonat(); }
+    N.ok = true; egalar(m.dok, m.hov, true); N.dost = m.dost; N.xab = m.xab; oxJoy = oxCp = ''; jih.clear(); dj.forEach((o, no) => { if (o.kut) { o.q = ''; dokJihYangila(no); } }); $('chatb').classList.remove('uz'); jurnal(m.log); belgi(); if (kirgan) { G.hisobKeldi(false); ovoz.yangila(true); return jonat(); }
     kirgan = true; const yangi = !S.stats.jobs && !S.stats.earned && S.money === 1e5; G.boshla(yangi); ovoz.yangila(true); jonat(); if (yoqP && !yangi) { const y = yoqP; setTimeout(() => toast(`Siz yo‘g‘ingizda do‘koningiz ${fmt(y.n)} so‘mlik savdo qildi`), 2600); } yoqP = null;
   },
   a(m) { if (m.d !== undefined) kes(m.d); if (m.p !== undefined && m.n === oxirgi() && yub === m.n && m.p !== S.money && soT <= 0) { soT = 8; yubor({ t: 'so' }); } },
@@ -87,8 +87,8 @@ const QABUL = {
     if (m.why === 'dokon') { toast('Do‘kon sizniki! Ichida biroz mol bor'); sound(500, .1); dokonYangila(); dokonPanel(); } else if (m.why === 'promo') open('Promokod', `<p>Hisobingizga <b>${fmt(m.sum)} so‘m</b> qo‘shildi.</p>`); else if (m.why === 'pul') toast(`Hisobingizga ${short(S.money - p)} so‘m qo‘shildi`); hud();
   },
   w(m) { m.b?.forEach(no => { ovoz.uz(no); ketdi(no); }); m.i?.forEach(keldi); },
-  hv(m) { egalar([], m.d); }, dk(m) { egalar(m.d, []); },
-  jih(m) { jih.set(m.no, { j: m.j, yoq: m.yoq }); jihYangila(m.no); }, jihx(m) { if (jih.delete(m.no)) jihYangila(m.no); },
+  hv(m) { egalar([], m.d); }, dk(m) { egalar(m.d, []); }, dkx(m) { if (N.dokonlar.delete(m.no)) { dK.delete(m.no); if (m.no !== S.shop.no || !S.shop.lvl) G.muhit.dokonQoy(m.no, dokonHoli(m.no)); } },
+  jih(m) { jih.set(m.no, { j: m.j, yoq: m.yoq }); jihYangila(m.no); }, jihx(m) { if (jih.delete(m.no)) jihYangila(m.no); }, dj(m) { dj.set(m.no, { q: N.dokonlar.get(m.no)?.q, j: m.j }); dokJihYangila(m.no); },
   c: chatKeldi, xabl: m => suhbatlarKeldi(m.L), xab: suhbatKeldi, dost(m) { const e = new Set(N.dost.filter(d => d.ok).map(d => d.p)); N.dost = m.L; dostYangi(); for (const d of N.dost) if (d.ok !== e.has(d.p)) yangila(d.p); }, sorov(m) { toast(`${m.n} do‘st bo‘lmoqchi. Telefon, Do‘stlar bo‘limida javob bering`); sound(620, .12, 'sine', .08, 880); },
   taklif(m) { N.taklif.set(m.no, { p: m.p, n: m.n, t: Date.now() + 72e5 }); jih.delete(m.no); jihYangila(m.no); toast(`${m.n} sizni uyiga taklif qildi`); sound(620, .12, 'sine', .08, 880); dostYangi(); }, royxat: m => royxatKeldi(m.L),
   qayer(m) { G.nav = { x: m.x, z: m.z, name: m.n }; close(); hud(); toast(`${m.n} tomon yo‘l ko‘rsatildi`); },
@@ -102,7 +102,7 @@ function egalar(dok, hov, hammasi) {
   const D = N.dokonlar, H = N.hovlilar, d = new Set, h = new Set; if (hammasi) { const a = new Set(dok.map(r => r[0])), b = new Set(hov.map(r => r[0])); for (const no of D.keys()) if (!a.has(no)) { D.delete(no); d.add(no); } for (const no of H.keys()) if (!b.has(no)) { H.delete(no); h.add(no); } }
   const teng = (a, b) => a && JSON.stringify(a) === JSON.stringify(b), bitta = (M, T, no, p) => { for (const [k, e] of M) if (e.pid === p && k !== no) { M.delete(k); T.add(k); } };
   for (const [no, n, pid, k] of dok) { const e = { n, pid, ...k }; if (!teng(D.get(no), e)) { D.set(no, e); d.add(no); } bitta(D, d, no, pid); } for (const [no, n, pid, k] of hov) { const e = { n, pid, ...k }; if (!teng(H.get(no), e)) { if (H.get(no)?.kir !== e.kir) jih.delete(no); H.set(no, e); h.add(no); } bitta(H, h, no, pid); }
-  for (const no of d) if (no !== S.shop.no || !S.shop.lvl) G.muhit.dokonQoy(no, dokonHoli(no)); for (const no of h) if (no !== S.uy.no) hovliYangila(no);
+  for (const no of d) if (no !== S.shop.no || !S.shop.lvl) { const h = dokonHoli(no), k = JSON.stringify(h); if (dK.get(no) !== k) { dK.set(no, k); G.muhit.dokonQoy(no, h); } dokJihYangila(no); } for (const no of h) if (no !== S.uy.no) hovliYangila(no);
 }
 /** Do'stlik o'zgarsa, uning hovlisiga ruxsat ham o'zgarishi mumkin */
 const yangila = p => { for (const [no, e] of N.hovlilar) if (e.pid === p) { jih.delete(no); jihYangila(no); } };
@@ -121,7 +121,7 @@ function joyYubor(dt) {
 let yolNo = 0; const hayd = () => mode.yol ? odamlar.get(yolNo) || null : null;
 function tushdim() { const o = hayd(); mode.yol = null; G.birinchi = true; G.camP = .3; if (o) { const c = CARS[o.car], p = chiqish(o.x, o.z, o.h, c.W, c.L); kochir(p.x, p.z, o.h, o.y + .3); } hud(); }
 
-const jih = new Map; // hovli raqami -> { j, yoq } | { kut }
+const jih = new Map, dj = new Map, dK = new Map; // jih: hovli raqami -> { j, yoq } | { kut }; dj: do'kon raqami -> { q: qaysi holati, j, kut }; dK: do'konning oxirgi chizilgan ko'rinishi
 export const net = Object.assign(N, {
   amal(a) { if (a.t !== 'holat' && YEM.has(a.t)) holat(); const r = amal(S, a, { ...ctx(), lim, hozir: soat() }); if (!r.er) qosh(a); return r; },
   hours: () => shaharSoati(soat()), mashinalar, haydovchi: hayd, odam, chatYop, yashir() { },
@@ -132,6 +132,10 @@ export const net = Object.assign(N, {
   /** Boshqa o'yinchi hovlisi eshigi menga ochiqmi */
   kirsaBoladi: (no, e) => !e.kir || e.kir === 1 && dostmi(e.pid) || (N.taklif.get(no)?.t || 0) > Date.now(),
   jihozlar(no) { const j = jih.get(no); if (j) return j.kut && performance.now() - j.kut > 6000 ? (jih.delete(no), null) : j.j || null; if (N.ok && yubor({ t: 'jih', no })) jih.set(no, { kut: performance.now() }); return null; },
+  /** Boshqa o'yinchi do'koni menga ochiqmi */
+  dokKirsa: e => !e.r || e.r === 1 && dostmi(e.pid),
+  /** Boshqa o'yinchi do'konidagi jihozlar. q o'zgarsa qayta so'raladi, kelguncha eskisi turadi */
+  dokJih(no) { const q = N.dokonlar.get(no)?.q; if (!q) return []; const o = dj.get(no); if (o?.q === q && (!o.kut || performance.now() - o.kut < 6000)) return o.j; if (N.ok && yubor({ t: 'jih', no, d: 1 })) dj.set(no, { q, kut: performance.now(), j: o?.j }); return o?.j; },
   nuqtalar: () => yonidagilar(koringanlar()), dots: () => koringanlar(), odamlar(L) { if (mode.sahna) return; for (const o of odamlar.values()) if (o.kor && o.m !== 6) L.push([o.x, o.y, o.z, o.m === 1 && abs(o.v) < 9 ? 1 : 0]); },
   dokonOl(no, tur) { jonat(); if (!yubor({ t: 'dok', no, tur })) toast('Aloqa yo‘q, birozdan keyin urinib ko‘ring'); }, photo(k, d) { yubor({ t: 'rasm', k, d }); },
   tick(dt) { if (!N.on || !kirgan) return; soT -= dt; if ((navT -= dt) <= 0 && yub < oxirgi()) { navT = .1; jonat(); } if ((holT -= dt) < 0) holat(); if ((pingT -= dt) < 0) { pingT = 25; pingV = performance.now(); yubor({ t: 'ping' }); } joyYubor(dt); odamYur(dt); },

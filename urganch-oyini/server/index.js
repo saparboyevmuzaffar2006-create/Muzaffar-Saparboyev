@@ -4,7 +4,7 @@
 import { mac, sign, verify, rid, googleKim } from './kalit.js';
 export { Hisob } from './hisob.js';
 export { Hudud } from './hudud.js';
-const VERSIYA = '1.4.0';
+const VERSIYA = '1.4.1';
 const CH = /^[A-Za-z0-9_-]{43}$/, ZONES = ['1'];
 // Hudud o'yinchilarga yaqin joyda ochiladi: O'zbekistondan eng qisqa yo'l Sharqiy Yevropa orqali. Hudud nomi o'zgarsa yangi joyda ochiladi (unda hisob saqlanmaydi)
 const hudud = (e, z) => e.HUDUD.get(e.HUDUD.idFromName('hudud-s' + z), { locationHint: 'eeur' });

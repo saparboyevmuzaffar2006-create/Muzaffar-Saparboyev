@@ -22,8 +22,10 @@ export class Muhit {
     this.tabiat = new Tabiat(this.scene, this.R, [...a.T, ...b.T, ...c.T]); this.yoz = new Yozuvlar(this.scene); this.fon = []; this.sv = []; for (const g of G) for (const p of g.L) { if (p.k === 'kch:fonar') this.fon.push(p); else if (p.k === 'kch:svet') this.sv.push(p); } this.#chiroqlar(); this.vaqt = 9;
   }
   /** Hovlini qayta quradi. u berilmasa: egasi yo'q, tayyor uy */
-  hovliQoy(n, u = this.o.hovliUyi?.(n), men) { this.olam.qoy('h' + n, hovli(n, u || tayyorHovli(n), men)); }
-  dokonQoy(n, o = this.o.dokonHoli?.(n)) { this.olam.qoy('d' + n, dokon(n, o)); }
+  hovliQoy(n, u = this.o.hovliUyi?.(n), men) { this.#almash('h' + n, hovli(n, u || tayyorHovli(n), men)); }
+  dokonQoy(n, o = this.o.dokonHoli?.(n)) { this.#almash('d' + n, dokon(n, o)); }
+  /** Yaqindagi bino o'zgarsa, avval yangisi tayyorlanadi, keyin eskisi olinadi: ichida turgan odam bir lahza ham bo'sh joyda qolmaydi */
+  #almash(id, L) { const o = this.olam, J = this.nav ||= new Map, k = (J.get(id) || 0) + 1; J.set(id, k); if (!o.guruh.get(id)?.some(p => p.d < 45)) return o.qoy(id, L); Promise.all(L.flatMap(p => [o.kut(p.k, 2, 0), o.kut(p.k0 || p.k, 0, 0)])).then(() => { if (J.get(id) === k) o.qoy(id, L); }); }
   #chiroqlar() {
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#ffcf87'); g.addColorStop(.45, '#5c4120'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const inst = (geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.count = 0; this.scene.add(m); return m; };
     this.pool = inst(new T.PlaneGeometry(13, 13).rotateX(-PI / 2), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, map: new T.CanvasTexture(c), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), 160);

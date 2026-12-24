@@ -12,7 +12,7 @@ const TICK = 200, NEAR = 170, SEE = 24, MAX = 100, MIN = 6e4, DAY = 864e5, SESS 
 const ESHIT = 32, YAQIN = 45, GAP = 5;
 /** Bepul tarifda kuniga taxminan 2 mln kiruvchi xabar: ovoz shundan oldin to'xtaydi, o'yin esa davom etadi */
 const OVOZ_KUN = 1.4e6;
-const MUHIM = new Set(['mashina', 'ruxsat', 'qur', 'qurildi', 'dkatta', 'sotuvchi', 'dtur', 'jihoz', 'chipta', 'kiyim', 'darvoza', 'hovli', 'kassa', 'boya']);
+const MUHIM = new Set(['mashina', 'ruxsat', 'qur', 'qurildi', 'dkatta', 'sotuvchi', 'dtur', 'jihoz', 'chipta', 'kiyim', 'darvoza', 'hovli', 'kassa', 'boya', 'dbez', 'ubez', 'dkirish', 'kirish']);
 /** Ikki o'yinchi bir joydami: ikkalasi ham joylashgan va bitta sahnada (0 - shahar, 1.. - uzoq safar shaharlari) */
 const birga = (a, b) => a.m !== 2 && b.m !== 2 && a.sah === b.sah;
 const mas = (a, b) => Math.hypot(a.x - b.x, a.z - b.z, (a.y - b.y) * 2.5), kun = now => new Date(now).toISOString().slice(0, 10);
@@ -57,7 +57,7 @@ export class Hudud extends DurableObject {
     if (!uid) return kir(); if ([...this.p.values()].filter(x => x.ok).length >= MAX) { this.er(o, 'Shahar to‘la. Birozdan keyin kiring'); return this.drop(o, 4010); }
     await this.yop(uid, o); const sid = rid(9), j = await H.kirish(uid, this.z, sid); if (j.ban) return this.drop(o, 4003); if (!this.p.has(o.ws)) return H.chiqish(uid, sid);
     const s = JSON.parse(j.state), meta = JSON.parse(j.meta), t = shaharSoati(Date.now()); meta.lim ||= {}; meta.q ||= {}; s.day = Math.floor(t / 24); s.hour = t % 24;
-    Object.assign(o, { uid, sid, pid: j.pid, name: j.name, mute: j.mute, own: j.own, google: j.google, s, meta, hid: new Set(s.hid), jim: new Set(s.jim), sv: Date.now(), kir: false, dq: meta.q[o.cid] || 0, x: s.pos[0], z: s.pos[1], y: s.pos[5] });
+    Object.assign(o, { uid, sid, pid: j.pid, name: j.name, mute: j.mute, own: j.own, google: j.google, s, meta, hid: new Set(s.hid), jim: new Set(s.jim), eslat: j.eslat, sv: Date.now(), kir: false, dq: meta.q[o.cid] || 0, x: s.pos[0], z: s.pos[1], y: s.pos[5] });
     this.send(o, { t: 'ok', you: { pid: j.pid, name: j.name, own: j.own, mute: j.mute, google: j.google }, state: s, q: o.dq, photos: j.photos, token: token ? await sign(e, 'ses', { uid }, SESS) : undefined, now: Date.now(), yoq: j.yoq || undefined, ulandi, gbor: google }); if (o.name) await this.kirdi(o);
   }
   /** Shu hisobning boshqa ulanishini yopadi: avval o'sha yerdagi oxirgi holat saqlanadi */
@@ -66,7 +66,7 @@ export class Hudud extends DurableObject {
   async kirdi(o) {
     if (!this.reja) { const r = await this.H.hammasi(); this.reja ||= { dok: new Map(r.dok.map(d => [d[0], d])), hov: new Map(r.hov.map(d => [d[0], d])) }; } const [D, xab] = await Promise.all([this.H.dostlar(o.uid), this.H.oqilmagan(o.uid)]); if (!this.p.has(o.ws)) return;
     do this.raqam = this.raqam % 65000 + 1; while ([...this.p.values()].some(x => x.no === this.raqam)); o.dost = D; o.no = this.raqam; o.ok = true; o.lv = 1; this.kor(o);
-    this.send(o, { t: 'kirdi', dok: [...this.reja.dok.values()], hov: [...this.reja.hov.values()], log: this.log.filter(c => c.k === 's' && !o.hid.has(c.p)).slice(-20).map(({ raw, ...c }) => c), dost: this.dostKor(o), xab }); this.count(); this.dostga(o);
+    this.send(o, { t: 'kirdi', dok: [...this.reja.dok.values()], hov: [...this.reja.hov.values()], log: this.log.filter(c => c.k === 's' && !o.hid.has(c.p)).slice(-20).map(({ raw, ...c }) => c), dost: this.dostKor(o), xab }); if (o.eslat) { this.send(o, { t: 'elon', x: o.eslat }); o.eslat = null; } this.count(); this.dostga(o);
   }
 
   // ---------- amallar ----------
@@ -86,8 +86,8 @@ export class Hudud extends DurableObject {
     if (j !== o.jk) { const bir = o.jk === undefined; o.jk = j; if (!bir) this.all({ t: 'jihx', no: s.uy.no }, x => x !== o); }
   }
   async saqla(o) {
-    if (!o.uid || !o.kir) return; o.kir = false; o.sv = Date.now(); const k = o.meta.q[o.cid] || 0, s = o.s, ok = await this.H.saqla(o.uid, o.sid, JSON.stringify(s), JSON.stringify(o.meta), JSON.stringify(uyQisqa(s)), JSON.stringify(dokQisqa(s))).catch(() => null);
-    if (ok === null) { o.kir = true; return; } if (!ok) return this.p.has(o.ws) && this.drop(o, 4001); if (k > o.dq) { o.dq = k; this.send(o, { t: 'a', d: k }); }
+    if (!o.uid || !o.kir || o.tik) return; o.kir = false; o.sv = Date.now(); const k = o.meta.q[o.cid] || 0, s = o.s, ok = await this.H.saqla(o.uid, o.sid, JSON.stringify(s), JSON.stringify(o.meta), JSON.stringify(uyQisqa(s)), JSON.stringify(dokQisqa(s))).catch(() => null);
+    if (ok === null) { o.kir = true; return; } if (!ok) return !o.tik && this.p.has(o.ws) && this.drop(o, 4001); if (k > o.dq) { o.dq = k; this.send(o, { t: 'a', d: k }); }
   }
   /** Hovliga kira oladimi: egasi, hamma (0), do'stlar (1) yoki taklif qilinganlar */
   ruxsat(r, e) { return !e || e[2] === r.pid || !e[3]?.kir || e[3].kir === 1 && r.dost.some(d => d.ok && d.p === e[2]) || (this.kalit.get(e[2] + '>' + r.pid) || 0) > Date.now(); }
@@ -97,6 +97,7 @@ export class Hudud extends DurableObject {
     const H = this.H, t = m.t; if (t === 'ping') return this.send(o, { t: 'pong', now }); if (!o.uid) return this.tanish(o, m);
     if (t === 'ism') { if (o.ok) return; const n = String(m.n || '').trim().replace(/\s+/g, ' '), er = await H.setName(o.uid, n); if (er) return this.send(o, { t: 'ismx', x: er }); o.name = n; this.send(o, { t: 'ismok', n }); return this.kirdi(o); }
     if (!o.ok) return; if (t === 'a') return this.amallar(o, m, now); if (t === 'c') return this.chat(o, m, now); if (t === 'v') { o.eshit = !!m.e; o.mic = !!m.m; return; } if (t === 'so') { if (now - (o.st || 0) > 4000) { o.st = now; this.holat(o, 'sorov'); } return; }
+    if (t === 'jih' && m.d) { const no = m.no, e = Number.isInteger(no) && this.reja.dok.get(no); if (!e) return; const x = this.odam(e[2]); return this.send(o, { t: 'dj', no, j: x ? x.s.shop.jih : await H.dokJih(no) }); } // do'kon jihozlari: derazadan ham ko'rinadi, ruxsat shart emas
     if (t === 'jih') { const no = m.no, e = this.reja.hov.get(no); if (!Number.isInteger(no) || !e) return; if (!this.ruxsat(o, e)) return this.send(o, { t: 'jih', no, j: [], yoq: 1 }); const x = this.odam(e[2]); return this.send(o, { t: 'jih', no, j: x ? uyKor(x.s).jih : await H.jihoz(no) }); }
     if (t === 'dok') { const yoq = x => this.send(o, { t: 'yoq', x }), s = o.s; if (s.shop.lvl) return yoq('Sizda do‘kon bor'); if (s.money < SHOP[0].price) return yoq('Pul yetmaydi'); const er = await H.dokBand(o.uid, o.sid, m.no); if (er) return yoq(er); const r = dokOl(s, m.no, m.tur); if (typeof r === 'string') { await H.dokQayt(o.uid, m.no); return yoq(r); } o.kir = true; this.kor(o); await this.saqla(o); return this.holat(o, 'dokon'); }
     if (t === 'promo') { if (now - (o.pt || 0) < 2500) return this.send(o, { t: 'yoq', x: 'Biroz kuting' }); o.pt = now; const r = await H.promoUse(o.uid, o.sid, m.k); if (r.er) return this.send(o, { t: 'yoq', x: r.er }); o.s.money = Math.min(1e12, o.s.money + r.sum); o.kir = true; await this.saqla(o); return this.holat(o, 'promo', { sum: r.sum }); }
@@ -116,7 +117,9 @@ export class Hudud extends DurableObject {
     if (t === 'egasi') { if (now - (o.et || 0) < 3000) return; o.et = now; if (await H.claim(o.uid, String(m.k || ''))) { o.own = true; o.lv++; return this.send(o, { t: 'egasi' }); } return this.er(o, 'Kod noto‘g‘ri'); }
     if (t === 'adm' && o.own) {
       if (m.a === 'elon') { const x = check(String(m.x || '')).text; if (x) this.all({ t: 'elon', x }); return; } if (m.a === 'pul') { if (![1e6, 1e7, 5e7].includes(m.n)) return; o.s.money = Math.min(1e12, o.s.money + m.n); o.kir = true; await this.saqla(o); return this.holat(o, 'pul'); }
-      let kod; if (m.a === 'promo') { const r = await H.promoAdd(o.uid, m); if (!r) return; if (r.er) return this.er(o, r.er); kod = r.code; } const r = await H.admin(o.uid, m); if (r) this.send(o, { t: 'adm', ...r, kod, sarf: Math.round(this.sarf.n / 2e4) / 100 });
+      let kod; if (m.a === 'promo') { const r = await H.promoAdd(o.uid, m); if (!r) return; if (r.er) return this.er(o, r.er); kod = r.code; }
+      // zaxiradan tiklash: o'yinchi hozir o'ynayotgan bo'lsa, oxirgi holati saqlanadi, keyin qayta kiritiladi (4012: telefon o'zi qayta ulanadi)
+      const d = m.a === 'tikla' ? this.odam(m.pid) : null; if (d) { await this.saqla(d); d.tik = true; } const { kor, ...r } = await H.admin(o.uid, m) || {}; if (d) { d.tik = !!kor; if (kor) this.drop(d, 4012); } if (kor) { const { hov, dok, dokx } = kor; this.reja.hov.set(hov[0], hov); if (dokx !== null) { this.reja.dok.delete(dokx); this.all({ t: 'dkx', no: dokx }); } if (dok) { this.reja.dok.set(dok[0], dok); this.all({ t: 'dk', d: [dok] }); } this.all({ t: 'hv', d: [hov] }); this.all({ t: 'jihx', no: hov[0] }); this.er(o, `${hov[1]} hisobi qaytarildi`); } else if (m.a === 'tikla') this.er(o, 'Bu zaxira topilmadi'); if (r.reps) this.send(o, { t: 'adm', ...r, kod, sarf: Math.round(this.sarf.n / 2e4) / 100 });
     }
   }
   dostKor(o) { return o.dost.map(d => ({ ...d, on: d.ok && this.odam(d.p) ? 1 : 0 })); }

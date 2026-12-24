@@ -1,6 +1,8 @@
 // Bino qoliplari: foydalanuvchi rasmlaridagi do'kon, uy va shahar binolari. Kalit: 'dokon:3', 'npc:oziq', ...
 import { Qur, ravoq } from './qur.js';
 import { dokonIchi, POL, DEV } from './jihoz.js';
+import { DICH, POLX, DEVX } from './narx.js';
+export { DICH };
 const { PI, max, min, round, abs, floor } = Math;
 export const QOLIP = {};
 /** Qolipni yasaydi: kalit 'nom:param:param', lod 0..2 */
@@ -17,7 +19,7 @@ export function sokl(q, w, d, h, e, m, c, o = {}) {
   for (const [ops, l, x, z, r] of [[o.old, w + 2 * e, 0, d / 2, 0], [o.ong, d, w / 2, 0, PI / 2], [o.orqa, w + 2 * e, 0, -d / 2, PI], [o.chap, d, -w / 2, 0, -PI / 2]]) q.at(x, 0, z, r, q => { let u = -l / 2; const E = (ops || []).filter(p => p.tur !== 'd' && p.y < h).sort((a, b) => a.x - b.x); const put = (a, b) => { if (b - a > .04) q.quti(m, b - a, h, e, (a + b) / 2, 0, e / 2, { c, f: 'ocnt' }); }; for (const p of E) { put(u, p.x - p.w / 2 - .08); u = p.x + p.w / 2 + .08; } put(u, l / 2); }); return q;
 }
 /** Pol, shift va yurish yuzasi (ichki guruhda) */
-export function polShift(q, w, d, y, H, o = {}) { q.gr(o.g || 'ich0', () => { const a = w / 2, b = d / 2; q.taxta(o.pm || 'plitka', -a, a, -b, b, y, [], { c: o.pc, yur: 1, yot: o.yot }); if (H) q.taxta(o.sm || 'suvoq', -a, a, -b, b, H, [], { c: o.sc ?? 0xf4efe4, shift: 1, s: o.ss }); }); return q; }
+export function polShift(q, w, d, y, H, o = {}) { q.gr(o.g || 'ich0', () => { const a = w / 2, b = d / 2; q.taxta(o.pm || 'plitka', -a, a, -b, b, y, [], { c: o.pc, yur: 1, yot: o.yot, s: o.ps }); if (H) q.taxta(o.sm || 'suvoq', -a, a, -b, b, H, [], { c: o.sc ?? 0xf4efe4, shift: 1, s: o.ss }); }); return q; }
 export const pogona = (q, w, d, h, z, n = 1, x = 0, o = {}) => { for (let i = 0; i < n; i++) { const y = h * (n - i) / n, l = d * (i + 1); q.quti(o.m || 'tosh', w + i * .5, h / n, l, x, y - h / n, z + l / 2, { c: o.c ?? 0xcfc4ad, f: 'ocnt' }); q.yuza(x - w / 2 - i * .25, z, x + w / 2 + i * .25, z + l, y); } return q; };
 /** Peshlavha: ramkali taxta, ustiga ism yoziladi */
 export const lavha = (q, w, h, x, y, z, o = {}) => { q.quti('suvoq', w, h, .1, x, y, z + .05, { c: o.c ?? 0xf6eedb, f: 'ocntp' }); const k = { c: o.rc ?? 0xd8c9a8, f: 'ocntp' }, r = o.r ?? .08; for (const s of [-1, 1]) { q.quti('oq', w + 2 * r, r, .16, x, y + (s > 0 ? h : -r), z + .08, k); if (q.lod < 2) q.quti('oq', r, h, .16, x + s * (w / 2 + r / 2), y, z + .08, k); } q.nuqta('yozuv', x, y + h / 2, z + .115, 0, { w: w * .94, h: h * .86, fg: o.fg ?? '#5a3a1c', bg: o.bg }); return q; };
@@ -62,9 +64,14 @@ const DK = {
 };
 QOLIP.dokon = (q, l) => DK[l](q);
 
-/** Do'kon ichining o'lchami: joylashtirish uchun (olam.js har bir do'kon ichini alohida yasaydi) */
-export const DICH = { 1: { w: 6.9, d: 8.1, h: 3.9, z: 0, e: 1 }, 2: { w: 7.3, d: 8.5, h: 4, z: 0, e: 1 }, 3: { w: 7.9, d: 8.9, h: 4.1, z: 0, e: 0 }, 4: { w: 8.2, d: 8.5, h: 4.5, z: -.7, e: 0 } };
-QOLIP.dichi = (q, l, tur = 'oziq', bor = 1) => { const { w, d, h, z, e } = DICH[l], P = POL[tur]; q.at(0, 0, z, 0, q => polShift(q, w, d, PY + .004, h - .004, { pm: P[0], pc: P[1], sm: P[2], sc: P[3], ss: P[4] })); dokonIchi(q, w, d, h, { tur, e, z, bor: +bor }); };
+/** Old devordagi eshik va derazalar (DK dagi bilan bir xil): [x, eni, y, bo'yi]. Devor bezagi ularni ochiq qoldiradi */
+const DOP = { 1: [[-1.15, 2.3, 1.12, 1.9], [1.65, 1.42, 0, 2.95 + PY]], 2: [[-1.1, 2.6, 1.08, 1.98], [1.7, 1.42, 0, 2.95 + PY]], 3: [[-1.95, 2.05, .58, 2.82], [0, 1.85, 0, 3.24 + PY], [1.95, 2.05, .58, 2.82]], 4: [[-1.9, 1.05, .75, 2.85], [0, 2.4, 0, 3.6 + PY], [1.9, 1.05, .75, 2.85]] };
+/** O'yinchi do'konining ichi: l - daraja, tur, m - mol to'laligi 0..3, jav - javonlar yozuvi, pol va dev - bezak raqamlari (narx.js) */
+QOLIP.dichi = (q, l, tur = 'oziq', m = 3, jav = '', pol = 0, dev = 0) => {
+  const { w, d, h, z, e } = DICH[l], P = POL[tur], F = POLX[+pol], D = DEVX[+dev]; q.at(0, 0, z, 0, q => { polShift(q, w, d, PY + .004, h - .004, { pm: F?.m || P[0], pc: F?.m ? F.c : P[1], ps: F?.s, sm: P[2], sc: P[3], ss: P[4] });
+    if (D?.m && !q.lod) q.gr('ich0', q => { const a = (w - .1) / 2 - .012, b = (d - .1) / 2 - .012, op = DOP[l].map(([x, w, y, h]) => ({ x, w, y, h })); for (const [L, x, z, r, o] of [[2 * a, 0, b, 0, op], [2 * a, 0, -b, PI, []], [2 * b, a, 0, PI / 2, []], [2 * b, -a, 0, -PI / 2, []]]) q.at(x, 0, z, r, q => q.bezYuz(D, -L / 2, L / 2, h - .004, o, 5, 0, { ork: 1 })); }); });
+  dokonIchi(q, w, d, h, { tur, e, z, bor: m / 3, jav });
+};
 
 // ---------- shahar do'konlari: 6 tur (rasm: "Shop 1-6") ----------
 const YR = { rc: 0xe6c9a6 }, zinaP = (q, w, z, x = 0, c = 0xcfcabd) => pogona(q, w, .42, PY, z, 2, x, { m: 'beton', c });

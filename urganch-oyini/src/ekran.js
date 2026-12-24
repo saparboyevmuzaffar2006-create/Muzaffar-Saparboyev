@@ -4,6 +4,7 @@ import { cam } from './sahna.js';
 import { $, S, G, P, abs, hNow, qurilmaga, joylashuv, round, tugma } from './umumiy.js';
 import { amal, daraja, ustama } from './qoida.js';
 import { fmt, short } from './data.js';
+import { fayl } from './fayl.js';
 import { sound, coin, xato } from './tovush.js';
 import { hud } from './hud.js';
 let tT; export const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => e.classList.remove('on'), 1600 + Math.min(1800, t.length * 28)); };
@@ -17,6 +18,8 @@ export const open = (t, h, sinf = '') => { const p = $('panel'), b = $('pb'), sa
 export const close = () => { const p = $('panel'); if (p.hidden) return; p.hidden = true; document.body.classList.remove('oyna'); p.className = ''; $('pb').innerHTML = ''; G.yopildi?.(); hud(); };
 export const row = (b, s, btn = '') => `<div class="row"><div><b>${b}</b><small>${s}</small></div>${btn}</div>`;
 export const bt = (a, t, k = '', off, n = 1, sinf = '') => `<button data-a="${a}" data-k="${k}" data-n="${n}" ${sinf && `class="${sinf}"`} ${off ? 'disabled' : ''}>${t}</button>`;
+/** Pol va devor bezaklari namunalari (narx.js: POLX, DEVX). a - amal, hozir - turgani (har xonada har xil bo'lsa -1), son(i) - nechta xona o'zgaradi: narx shunga ko'payadi */
+export const namuna = (a, L, hozir, son = () => 1) => `<div class="nam">${L.map((b, i) => { const m = b.p || b.m, n = son(i), c = b.p ? undefined : b.c; return `<button data-a="${a}" data-k="${i}" class="${i === hozir ? 'on' : ''}" ${n && i !== hozir ? '' : 'disabled'}><i style="${m ? `background-image:url(${fayl(`assets/q/${m}.webp`)});` : ''}${c !== undefined ? `background-color:#${c.toString(16).padStart(6, '0')};background-blend-mode:multiply` : ''}"></i><b>${b.name}</b><small>${i === hozir || !n ? 'Shu turibdi' : b.price ? short(b.price * n) : 'Bepul'}</small></button>`; }).join('')}</div>`;
 $('px').onclick = close; $('panel').onclick = e => { if (e.target === $('panel')) close(); };
 $('pb').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const d = b.dataset; tugma[d.a]?.(d.k, +d.n || 1, d); hud(); };
 

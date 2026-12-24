@@ -3,6 +3,7 @@ import { Qur } from './qur.js';
 import { QOLIP, DARV, devorlar, sokl, pogona } from './binolar.js';
 import { tapchan, lola, gilam, UYJ } from './jihoz.js';
 import { HOV } from './dunyo.js';
+import { UYT, POLX, DEVX, xonasi, bezOqi } from './narx.js';
 const { PI, max, min, round, abs, hypot, cos, sin } = Math, KR = 0xf3e9d2, YOG = 0xe9cba6, TQ = 0xd9cdb4;
 const E = (x, w, y, h, o = {}) => ({ tur: 'e', x, w, y, h, ...o }), D = (x, w, y, h, o = {}) => ({ tur: 'd', x, w, y, h, ...o });
 const ICHE = { et: 'ich', ich: 1, rm: 'oq', rc: 0xf1e9da, jc: 0xf4efe4, ost: 0 };
@@ -10,13 +11,19 @@ const ICHE = { et: 'ich', ich: 1, rm: 'oq', rc: 0xf1e9da, jc: 0xf4efe4, ost: 0 }
 export function orad(q, x0, z0, x1, z1, y, h, es = [], o = {}) { const L = hypot(x1 - x0, z1 - z0), r = Math.atan2(-(z1 - z0), x1 - x0); return q.gr(o.g || 'ich0', q => q.at((x0 + x1) / 2, y, (z0 + z1) / 2, r, q => q.devor('suvoq', L, h, .14, es.map(([u, w = .95, ochiq]) => ({ ...ICHE, tur: ochiq ? 'o' : 'e', x: u - L / 2, w, y: 0, h: ochiq ? 2.5 : 2.2 })), { c: o.c ?? 0xf6f0e4, ic: o.ic ?? o.c ?? 0xf6f0e4, ig: o.g || 'ich0', jm: 'suvoq' }))); }
 const lyustra = (q, x, y, z, g = 'ich0') => q.gr(g, q => { q.quti('oq', .02, .3, .02, x, y - .3, z, { c: 0x8a6a3a, f: 'okcn' }); q.nurli(0, 1, () => q.aylan('oq', [[.05, 0], [.17, .06], [.17, .1], [.05, .16]], x, y - .44, z, 10, { c: 0xffe9c0 })); });
 
+/** Uy poli: t - uy turi, f - qavat. Bezatilgan xonalarniki alohida yotqiziladi, qolgani odatdagidek */
+function pollar(q, t, f, m, x0, x1, z0, z1, y, tesh = []) {
+  const H = []; if (q.bez) UYT[t].x.forEach(([, a, b, c, d, qv], i) => { const F = qv === f && POLX[q.bez[i]?.[0]]; if (!F?.m) return; const X0 = max(x0, a), X1 = min(x1, b), Z0 = max(z0, c), Z1 = min(z1, d); if (X1 - X0 < .05 || Z1 - Z0 < .05) return; H.push([X0, X1, Z0, Z1]); q.taxta(F.m, X0, X1, Z0, Z1, y, tesh, { yur: 1, c: F.c, s: F.s }); });
+  return q.taxta(m, x0, x1, z0, z1, y, [...tesh, ...H], { yur: 1 });
+}
+
 // ---------- 0: paxsa hovli uy ----------
 const DERH = { rc: 0xd8b48c, hosh: { t: 'yogoch', w: .09, c: 0xc99f74 }, tokm: 'yogoch', tokc: 0xc99f74 };
 function paxsa(q) {
   const y = .32, h = 2.9, c = 0xf4e6cd, t = .4, H = y + h, dm = { c, im: 'suvoq', ic: 0xf3e8d3, ig: 'ich0' }, dv = (m, x0, z0, x1, z1, ops = [], o = {}) => { const L = hypot(x1 - x0, z1 - z0); q.at((x0 + x1) / 2, 0, (z0 + z1) / 2, Math.atan2(-(z1 - z0), x1 - x0), q => q.devor(m, L, H, t, ops, { ...dm, ...o })); }, oy = (x, w = .95) => D(x, w, y + .95, 1.3, { ...DERH, nx: 2, fr: .72 }), es = (x, o) => E(x, 1.1, y, 2.15, { et: 'yogoch', rc: 0xd8b48c, tep: 0, hosh: { t: 'yogoch', w: .09, c: 0xc99f74 }, ...o });
   // asosiy qanot: x -8..8, z -7..-2.2; chap qanot: x -8..-2.4, z -2.2..7
   dv('suvoq', 8, -6.8, -8, -6.8); dv('paxsa', 7.8, -2.2, 7.8, -7); dv('paxsa', -7.8, -7, -7.8, 7); dv('paxsa', -8, 6.8, -2.4, 6.8, [oy(0)]); dv('suvoq', -2.6, 6.6, -2.6, -2, [oy(-1.6), es(2.4)]); dv('suvoq', -2.4, -2.4, 8, -2.4, [es(-3.5), oy(-1.4), oy(1.6), es(3.4)]);
-  q.gr('ich0', () => { q.taxta('taxta', -7.6, 7.6, -6.6, -2.6, y, [], { yur: 1 }); q.taxta('taxta', -7.6, -2.8, -2.6, 6.6, y, [], { yur: 1 }); q.taxta('yogoch', -7.6, 7.6, -6.6, -2.6, H - .02, [], { shift: 1, c: 0xf0dcc0 }); q.taxta('yogoch', -7.6, -2.8, -2.6, 6.6, H - .02, [], { shift: 1, c: 0xf0dcc0 }); if (!q.lod) { for (let i = 0; i < 15; i++) q.quti('yogoch', .12, .14, 4, -7.2 + i * 1.03, H - .16, -4.6, { f: 'okcnp' }); for (let i = 0; i < 9; i++) q.quti('yogoch', 4.8, .14, .12, -5.2, H - .16, -2 + i, { f: 'okcnp', yot: 1 }); } });
+  q.gr('ich0', () => { pollar(q, 0, 0, 'taxta', -7.6, 7.6, -6.6, -2.6, y); pollar(q, 0, 0, 'taxta', -7.6, -2.8, -2.6, 6.6, y); q.taxta('yogoch', -7.6, 7.6, -6.6, -2.6, H - .02, [], { shift: 1, c: 0xf0dcc0 }); q.taxta('yogoch', -7.6, -2.8, -2.6, 6.6, H - .02, [], { shift: 1, c: 0xf0dcc0 }); if (!q.lod) { for (let i = 0; i < 15; i++) q.quti('yogoch', .12, .14, 4, -7.2 + i * 1.03, H - .16, -4.6, { f: 'okcnp' }); for (let i = 0; i < 9; i++) q.quti('yogoch', 4.8, .14, .12, -5.2, H - .16, -2 + i, { f: 'okcnp', yot: 1 }); } });
   orad(q, -7.6, -2.4, -2.8, -2.4, y, h, [[2.6, 1.1, 1]]); orad(q, -2.6, -2.6, -2.6, -6.6, y, h, [[2]]); orad(q, 3, -2.6, 3, -6.6, y, h, [[2]]); for (const [x, z] of [[-5.2, -4.6], [.2, -4.6], [5.3, -4.6], [-5.2, 2.4]]) lyustra(q, x, H - .14, z);
   // ayvon va hovli
   q.quti('gishtpol', 10.4, y - .06, 2.1, 2.8, 0, -1.15, { c: 0xe6d8bd, f: 'ocnt' }); q.yuza(-2.4, -2.2, 8, -.1, y - .06); for (const x of [.9, 4.3, 7.6]) q.ustun(H - y - .1, .12, x, y - .06, -.35, { asos: .2, tc: TQ }); q.tosin(10.2, 2.7, H - .18, -.35, { h: .2, t: .2, qosh: [-1.8, 1.6] }); q.tort([-2.4, .06, 6.6], [7.6, .06, 6.6], [7.6, .06, -.1], [-2.4, .06, -.1], 'gishtpol', { c: 0xf2e8d4 }); q.yuza(-2.4, -.1, 8, 7, .06);
@@ -37,8 +44,8 @@ function gishtli(q) {
 }
 /** Oddiy reja: o'rtada dahliz, ikki yonda ikkitadan xona, orqada yuvinish xonasi */
 function xonalar(q, w, d, y, h, g, pm, tesh = [], o = {}) {
-  const a = w / 2 - .3, b = d / 2 - .3; q.gr(g, () => { q.taxta(pm, -a, a, -b, b, y, o.polT || [], { yur: 1 }); q.taxta('suvoq', -a, a, -b, b, y + h, tesh, { shift: 1, c: 0xf8f4ea }); }); for (const s of [-1, 1]) { orad(q, s * 2, -b * s * -1, s * 2, b * s * -1, y, h, s > 0 ? [[b - (o.oz ?? 2.4)], [b + 2.3]] : [[b - 2.3], [b + 2.4]], { g }); orad(q, s * 2, 0, s * a, 0, y, h, [], { g }); } orad(q, -2, -b + 1.9, 2, -b + 1.9, y, h, [[o.yx ?? 1.2, .85]], { g });
-  q.gr(g, () => { q.taxta('kafel', -1.93, 1.93, -b, -b + 1.83, y + .012, []); }); for (const [x, z] of [[-4.4, 2.3], [4.4, 2.3], [-4.4, -2.3], [4.4, -2.3], [o.lx ?? 0, 1.2]]) lyustra(q, x, y + h, z, g);
+  const a = w / 2 - .3, b = d / 2 - .3; q.gr(g, () => { pollar(q, o.t ?? 1, +g.slice(3), pm, -a, a, -b, b, y, o.polT); q.taxta('suvoq', -a, a, -b, b, y + h, tesh, { shift: 1, c: 0xf8f4ea }); }); for (const s of [-1, 1]) { orad(q, s * 2, -b * s * -1, s * 2, b * s * -1, y, h, s > 0 ? [[b - (o.oz ?? 2.4)], [b + 2.3]] : [[b - 2.3], [b + 2.4]], { g }); orad(q, s * 2, 0, s * a, 0, y, h, [], { g }); } orad(q, -2, -b + 1.9, 2, -b + 1.9, y, h, [[o.yx ?? 1.2, .85]], { g });
+  if (!q.bez?.[+g.slice(3) * 6 + 5]?.[0]) q.gr(g, () => { q.taxta('kafel', -1.93, 1.93, -b, -b + 1.83, y + .012, []); }); for (const [x, z] of [[-4.4, 2.3], [4.4, 2.3], [-4.4, -2.3], [4.4, -2.3], [o.lx ?? 0, 1.2]]) lyustra(q, x, y + h, z, g);
 }
 // ---------- 2: ikki qavatli naqshli uy ----------
 function qavatli(q) {
@@ -47,14 +54,16 @@ function qavatli(q) {
   for (const [L, x, z, r] of [[w, 0, d / 2, 0], [d, w / 2, 0, PI / 2], [w, 0, -d / 2, PI], [d, -w / 2, 0, -PI / 2]]) q.at(x, 0, z, r, q => { const P = L === w ? [-L / 2 + .3, -2.55, 2.55, L / 2 - .3] : [-L / 2 + .3, L / 2 - .3]; for (const u of P) q.quti('gisht', .6, H - .5, .08, u, .5, .04, { ...k, f: 'ocn' }); for (let i = 0; i < P.length - 1; i++) { const m = (P[i] + P[i + 1]) / 2, l = P[i + 1] - P[i] - .6; for (const yy of [f2 - .42, H - .56]) { q.koshin(4, m, yy, .012, l, .34); if (!q.lod) for (const e of [-.05, .34]) q.quti('gisht', l, .05, .05, m, yy + e, .025, { c: 0xf6e7c9, f: 'opt' }); } } if (L === d) for (const yy of [y, f2]) { const o = { tur: 'o', x: 0, w: 2, y: yy + .35, h: 2.45, r: .75, fon: 'gnaqsh', fonc: 0xffffff }; q.teshikUzoq(o, 0, {}); if (!q.lod) q.bezak({ ...o, hosh: { t: 'gisht', w: .16, d: .06, c: 0xf6e7c9 } }, .01); } });
   q.karniz('gisht', w, d, H - .18, { e: .3, st: .34 }); q.quti('suvoq', w + .75, .12, d + .75, 0, H + .2, 0, { c: 0xeadcbf, f: 'okcnpt' }); q.tomNishab(w, d, 2.4, H + .34, { e: .12, fc: 0xeadcbf });
   // ichi: pastki va yuqori qavat, zina dahlizning o'ng tomonida
-  const T = [[.8, 1.93, -1.95, 2.6]]; xonalar(q, w, d, y, h, 'ich0', 'laminat', T, { yx: .9, lx: -.7 }); xonalar(q, w, d, f2, h, 'ich1', 'taxta', [], { polT: T, yx: .9, lx: -.7, oz: 3.4 }); q.gr('ich0', q => { q.at(1.365, y, 2.6, 0, q => { q.zina(1.13, f2 - y, 4.55, 17, { m: 'yogoch', c: 0xffe9cf, osma: 1 }); q.tutqich([-.54, 0, 0], [-.54, f2 - y, -4.55], { m: 'yogoch', c: 0xffffff, w: .05, q: .28, ust: 99 }); }); }); q.gr('ich1', q => { q.tutqich([.8, f2, 2.6], [.8, f2, -1.95], { m: 'yogoch', c: 0xffffff, w: .05, q: .16, sol: 1 }); q.tutqich([.8, f2, 2.6], [1.93, f2, 2.6], { m: 'yogoch', c: 0xffffff, w: .05, q: .16, sol: 1 }); });
+  const T = [[.8, 1.93, -1.95, 2.6]]; xonalar(q, w, d, y, h, 'ich0', 'laminat', T, { t: 2, yx: .9, lx: -.7 }); xonalar(q, w, d, f2, h, 'ich1', 'taxta', [], { t: 2, polT: T, yx: .9, lx: -.7, oz: 3.4 }); q.gr('ich0', q => { q.at(1.365, y, 2.6, 0, q => { q.zina(1.13, f2 - y, 4.55, 17, { m: 'yogoch', c: 0xffe9cf, osma: 1 }); q.tutqich([-.54, 0, 0], [-.54, f2 - y, -4.55], { m: 'yogoch', c: 0xffffff, w: .05, q: .28, ust: 99 }); }); }); q.gr('ich1', q => { q.tutqich([.8, f2, 2.6], [.8, f2, -1.95], { m: 'yogoch', c: 0xffffff, w: .05, q: .16, sol: 1 }); q.tutqich([.8, f2, 2.6], [1.93, f2, 2.6], { m: 'yogoch', c: 0xffffff, w: .05, q: .16, sol: 1 }); });
   // o'yma ayvon va balkon
   const zf = d / 2 + 2.3, pw = 4.6, A = pw / 2 - .25; q.quti('gishtpol', pw, y - .02, 2.3, 0, 0, d / 2 + 1.15, { c: 0xe9dcc4, f: 'ocnt' }); q.yuza(-pw / 2, d / 2 - .2, pw / 2, zf, y - .02); pogona(q, 3.2, .36, y - .02, zf, 3, 0, { m: 'beton', c: 0xdad4c8 }); for (const s of [-1, 1]) { q.ustun(h - .15, .16, s * A, y - .02, zf - .28, { asos: .35 }); q.ustun(H - f2 - .3, .14, s * A, f2, zf - .28, { asos: .14, tc: 0xc99f74 }); q.sol(s * (pw / 2 - .02), d / 2 + 1.1, .06, 2.2, 0, .4); }
   for (const yy of [f2 - .4, H - .34]) { q.tosin(pw + .1, 0, yy, zf - .28, { h: .3, qosh: [-A, A] }); for (const s of [-1, 1]) q.at(s * A, 0, d / 2 + 1, PI / 2, q => q.tosin(2.1, 0, yy, 0, { h: .3 })); } q.quti('yogoch', pw + .3, .1, 2.45, 0, f2 - .11, d / 2 + 1.22, { f: 'ocnpt', yot: 1 }); q.yuza(-pw / 2, d / 2 - .3, pw / 2, zf, f2); q.tort([-pw / 2, H - .02, d / 2], [pw / 2, H - .02, d / 2], [pw / 2, H - .02, zf], [-pw / 2, H - .02, zf], 'yogoch', { c: 0xf0dcc0 });
   q.tutqich([-A, f2, zf - .28], [A, f2, zf - .28], { m: 'yogoch', c: 0xffffff, w: .06, q: .15, sol: 1 }); for (const s of [-1, 1]) q.tutqich([s * A, f2, d / 2], [s * A, f2, zf - .28], { m: 'yogoch', c: 0xffffff, w: .06, q: .15, sol: 1 }); q.at(0, 0, d / 2 + 1.15, 0, q => { q.karniz('gisht', pw, 2.3, H - .02, { f: 'ocn', e: .2, st: .3 }); q.quti('suvoq', pw + .5, .1, 2.7, 0, H + .36, 0, { c: 0xeadcbf, f: 'ocnpt' }); }); q.at(0, 0, d / 2 + .2, 0, q => q.tomNishab(pw, 4.2, 1.2, H + .46, { e: .05 })); if (!q.lod) for (const s of [-1, 1]) q.fonar(s * 1.15, y + 2.1, d / 2);
 }
-const UY = [paxsa, gishtli, qavatli]; QOLIP.uy = (q, n) => UY[n](q);
-export { UYT } from './narx.js';
+const UY = [paxsa, gishtli, qavatli];
+/** bez - xonalarning tanlangan pol va devor bezagi (narx.js: bezYoz). Faqat yaqindan ko'rinadi */
+QOLIP.uy = (q, n, bez) => { if (bez && !q.lod) { const B = q.bez = bezOqi(bez); q.xon = (x, z, f) => { const d = B[xonasi(n, x, z, f)]?.[1]; return d ? DEVX[d] : null; }; } UY[n](q); };
+export { UYT };
 
 // ---------- darvoza va panjara (rasm: "Gates & Fences") ----------
 export const HOVLI = HOV; // darvoza eni va o'rni: dunyo.js
@@ -96,4 +105,4 @@ export const HOVJ = {
 export function orindiq(q) { for (const s of [-1, 1]) { q.quti('gisht', .32, .62, .72, s * .98, 0, 0, { sol: 1 }); q.quti('tosh', .4, .07, .8, s * .98, .62, 0, { c: 0xefe4cc, f: 'okcntp' }); } for (let i = 0; i < 4; i++) q.quti('yogoch', 1.68, .05, .12, 0, .42, .24 - i * .14, { yot: 1, f: 'okcntp' }); q.at(0, .5, -.3, 0, q => { q.quti('yogoch', 1.7, .09, .06, 0, 0, 0, { yot: 1, f: 'okcntp' }); for (const [x0, w, y] of [[0, 1.7, .48], [0, .9, .55]]) q.quti('oyma', w, .1, .06, x0, y, 0, { f: 'okcntp' }); for (let i = 0; i <= 3; i++) q.quti('yogoch', .07, .6, .06, -.82 + i * .547, 0, 0, { f: 'okcntp' }); for (let i = 0; i < 3; i++) for (const s of [1, -1]) q.at(0, 0, 0, s < 0 ? PI : 0, q => q.tort([-.75 + i * .547, .1, .012], [-.31 + i * .547, .1, .012], [-.31 + i * .547, .47, .012], [-.75 + i * .547, .47, .012], 'panjara')); }); q.sol(0, 0, 1.7, .6, 0, .9); return q; }
 QOLIP.hov = (q, k) => HOVJ[k].f(q);
 /** O'yinchi o'zi joylashtiradigan jihozlar (qolganlari GLB: uylar.js) */
-QOLIP.uyj = (q, k) => UYJ[k](q);
+QOLIP.uyj = (q, k, ...a) => UYJ[k](q, ...a);

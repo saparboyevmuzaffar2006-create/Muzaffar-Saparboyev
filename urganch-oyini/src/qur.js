@@ -80,12 +80,22 @@ export class Qur {
   devor(mat, len, h, t, ops = [], o = {}) {
     const L = len / 2, sg = o.sg ?? 5, x0 = o.x0 ?? -L, x1 = o.x1 ?? L;
     if (this.lod) { this.yassi(mat, t / 2, o)(x0, x1, [0, 0, h, h]); if (o.ork) this.yassi(mat, -t / 2, { ...o, ork: 1 })(x0, x1, [0, 0, h, h]); for (const p of ops) this.teshikUzoq(p, t / 2, o); if (o.tepa) this.tort([x0, h, t / 2], [x1, h, t / 2], [x1, h, -t / 2], [x0, h, -t / 2], mat, o); return this; }
-    Qur.bol(x0, x1, 0, h, ops, this.yassi(mat, t / 2, o), sg); const im = o.im || mat, ic = { c: o.ic ?? o.c, ork: 1 };
-    if (o.ichsiz !== 1) this.gr(o.ig || this.g, () => Qur.bol(x0, x1, 0, h, ops, this.yassi(im, -t / 2, ic), sg));
+    this.ichYuz(mat, x0, x1, h, ops, sg, t / 2, o); const im = o.im || mat, ic = { c: o.ic ?? o.c, ork: 1 };
+    if (o.ichsiz !== 1) this.gr(o.ig || this.g, () => this.ichYuz(im, x0, x1, h, ops, sg, -t / 2, ic));
     if (o.tepa) this.tort([x0, h, t / 2], [x1, h, t / 2], [x1, h, -t / 2], [x0, h, -t / 2], mat, o); if (o.uch) for (const s of [-1, 1]) { const X = s < 0 ? x0 : x1; this.tort([X, 0, -s * t / 2], [X, 0, s * t / 2].map((v, i) => i === 2 ? s * t / 2 : v), [X, h, s * t / 2], [X, h, -s * t / 2], mat, { c: o.c, ...(s < 0 ? {} : {}) }); }
     for (const p of ops) this.teshik(p, t, o);
     if (o.sol !== 0) { const E = ops.filter(p => p.tur === 'e' || p.tur === 'o').sort((a, b) => a.x - b.x); let u = x0; for (const p of E) { const a = p.x - p.w / 2, b = p.x + p.w / 2; if (a - u > .02) this.sol((u + a) / 2, 0, a - u, t, 0, h); if (h - p.y - p.h > .05) this.sol(p.x, 0, p.w, t, p.y + p.h, h); if (p.y > .05) this.sol(p.x, 0, p.w, t, 0, p.y); u = b; } if (x1 - u > .02) this.sol((u + x1) / 2, 0, x1 - u, t, 0, h); }
     return this;
+  }
+  /** Devorning bitta yuzi. this.xon(x, z, qavat) berilgan bo'lsa, ichki yuz xonalar bo'yicha bo'linib, har biri o'z bezagini oladi */
+  ichYuz(mat, x0, x1, h, ops, sg, z, o) {
+    const X = this.xon && this.g.startsWith('ich') ? this.xon : null, bir = (a, b, F) => F ? this.bezYuz(F, a, b, h, ops, sg, z, o) : Qur.bol(a, b, 0, h, ops, this.yassi(mat, z, o), sg); if (!X) return bir(x0, x1, null);
+    const f = +this.g.slice(3), zz = z + (z > 0 ? .12 : -.12), at = u => X(...this.xy(u, zz), f), n = Math.ceil((x1 - x0) / .1), q = (x1 - x0) / n; let a = x0, k = at(x0 + .02); for (let i = 1; i <= n; i++) { const u = min(x1 - .02, x0 + q * i), v = at(u); if (v === k) continue; let l = max(a, u - q), r = u; for (let j = 0; j < 9; j++) { const m = (l + r) / 2; if (at(m) === k) l = m; else r = m; } bir(a, r, k); a = r; k = v; } bir(a, x1, k);
+  }
+  /** Bezakli devor yuzi. F: narx.js dagi DEVX yozuvi. p bo'lsa, pastida naqshli koshin va hoshiya, tepasi suvoq */
+  bezYuz(F, x0, x1, h, ops, sg, z, o = {}) {
+    const y = (m, q) => this.yassi(m, z, { ork: o.ork, ...q }); if (!F.p) return Qur.bol(x0, x1, 0, h, ops, y(F.m, { c: F.c }), sg); const P = 1.1, H = .15, n = F.h, v0 = 1 - (n % 4 + 1) / 4 + .002, k = .246 / H;
+    Qur.bol(x0, x1, 0, P, ops, y(F.p, { k: [1 / F.s, 1 / F.s], o: [0, P] }), sg); Qur.bol(x0, x1, P, P + H, ops, y(n < 4 ? 'hoshiya1' : 'hoshiya2', { k: [k, k], o: [0, P - v0 / k] }), sg); Qur.bol(x0, x1, P + H, h, ops, y(F.m, { c: F.c }), sg);
   }
   /** Teshik qirralari, rom, oyna yoki eshik */
   teshik(p, t, o) {

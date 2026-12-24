@@ -13,7 +13,7 @@ export function tayyorHovli(n) { const a = hz(n, 1), b = hz(n, 2), c = hz(n, 3),
 /** Hovlining joylashuvi. u: { uy: 0..2 yoki { qur: [tur, bosqich] }, dar: 0..3, bog: ['tapchan', ...] }, n - raqami */
 export function hovli(n, u, men) {
   const h = HOVLILAR[n], r = h.f > 0 ? 0 : 2, L = [], qo = (k, x, z, o = {}) => { const [X, Z] = hovDan(h, x, z); L.push({ k, x: X, z: Z, r, ...o }); }, t = typeof u.uy === 'number' ? u.uy : u.uy.qur[0], rg = men ? 1 : tus(h.x, h.z, .09);
-  qo('hovyer:' + t, 0, 0, { uz: .75 }); if (typeof u.uy === 'number') qo('uy:' + t, ...UYJOY[t], { c: rg, tur: 'uy' }); else if (u.uy.qur[1] > 0) { qo(`qur:${t}:${u.uy.qur[1]}`, ...UYJOY[t]); if (u.uy.qur[1] < 5) qo('qurqop', 0, 7.4); } else qo('qurqop', 0, 7.4);
+  qo('hovyer:' + t, 0, 0, { uz: .75 }); if (typeof u.uy === 'number') qo('uy:' + t, ...UYJOY[t], { c: rg, tur: 'uy', k0: u.b ? `uy:${t}:${u.b}` : undefined }); else if (u.uy.qur[1] > 0) { qo(`qur:${t}:${u.uy.qur[1]}`, ...UYJOY[t]); if (u.uy.qur[1] < 5) qo('qurqop', 0, 7.4); } else qo('qurqop', 0, 7.4);
   qo('dar:' + u.dar, 0, HOV.d / 2, { tur: 'dar', uz: .8 }); for (const q of u.bog || []) { const [x, z, a] = BOGJOY[q]; qo('hov:' + q, x, z, a ? { a: a + (r ? PI : 0), r: undefined } : { uz: q === 'garaj' ? .8 : 1 }); }
   for (const p of L) { p.hov = n; if (p.r === undefined) delete p.r; } return L;
 }
@@ -80,8 +80,8 @@ export function shahar() {
   for (let i = 0; i < 420; i++) { const s = i % 4, t = -760 + (i / 4 | 0) * 14.6 + hz(i, 1) * 8, r = CHET + 14 + hz(i, 2) * 46, [x, z] = [[t, -r], [r, t], [t, r], [-r, t]][s]; if (abs(z) < 16 && x < 0 || abs(z - 60) < 14) continue; T.push([x, z, hz(i, 3) < .5 ? 1 : 0, .9 + hz(i, 4) * .6, -.06]); }
   return { G, T };
 }
-/** O'yinchi do'koni o'rni: o - null (sotiladi) yoki { n: nomi, d: daraja 1..4, t: turi, m: molning bir qismi 0..3 } */
-export function dokon(n, o) { const s = SHOPS[n], [x, z] = dokMarkaz(s), d = o?.d || 1; return [{ k: 'dokon:' + d, x, z, r: s.f > 0 ? 0 : 2, c: o ? 1 : tus(s.x, s.z, .1), dok: n, yoz: o ? o.n : 'SOTILADI', tur: 'dokon' }, ...(o ? [{ k: `dichi:${d}:${o.t || 'oziq'}:${o.m ?? 1}`, x, z, r: s.f > 0 ? 0 : 2, dok: n, faqat: 40 }] : [])]; }
+/** O'yinchi do'koni o'rni: o - null (sotiladi) yoki { n: nomi, d: daraja 1..4, t: turi, m: mol to'laligi 0..3, j: javonlar, p: pol, v: devor } */
+export function dokon(n, o) { const s = SHOPS[n], [x, z] = dokMarkaz(s), d = o?.d || 1; return [{ k: 'dokon:' + d, x, z, r: s.f > 0 ? 0 : 2, c: o ? 1 : tus(s.x, s.z, .1), dok: n, yoz: o ? o.n : 'SOTILADI', tur: 'dokon' }, ...(o ? [{ k: `dichi:${d}:${o.t || 'oziq'}:${o.m ?? 3}` + (o.j || o.p || o.v ? `:${o.j || ''}:${o.p || 0}:${o.v || 0}` : ''), x, z, r: s.f > 0 ? 0 : 2, dok: n, faqat: 40 }] : [])]; }
 
 // ---------- Xiva yo'li va Ichan Qal'a ----------
 /** Ichan Qal'a obidalari (markazga nisbatan): [qolip, x, z, burilish, nomi, yarim eni, z0, z1] */
