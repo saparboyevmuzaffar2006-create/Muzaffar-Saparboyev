@@ -3,6 +3,7 @@ import * as T from 'three';
 import { scene, cam, cv, R, daylight, sunAt } from './sahna.js';
 import { TRIPS, fmt } from './data.js';
 import { XIVA, REGISTON, KALON } from './dunyo.js';
+import { A, safarYuk } from './assets.js';
 import { buildTrip } from './trips.js';
 import { sahnaMat } from './eski.js';
 import { $, S, G, P, car, mode, sin, cos, abs, min, max, PI, atan2, random, dist, once, tugma } from './umumiy.js';
@@ -22,6 +23,7 @@ const KATTA = {
 };
 const boshqasi = k => !KATTA[k];
 export function safarga(k, davom) {
+  if (boshqasi(k) && !A.safar) { toast('Safar yuklanmoqda'); safarYuk().then(() => safarga(k, davom), () => open('Safar yuklanmadi', `<p>Internetni tekshirib, qayta urinib ko‘ring. Chiptangiz saqlandi.</p><button data-a="safarQ" data-k="${k}">Qayta urinish</button>`)); return; }
   close(); fade(`${TRIPS[k].name} sari yo‘l oldik`, () => {
     if (mode.in) { car.v = 0; minTush(); mode.in = false; } const t = mode.trip = { id: k, name: TRIPS[k].name, shot: [], back: [P.x, P.z, P.r], sahna: null }; G.nav = null; P.pose = 0; G.net.yashir(); yashir(); S.hour = G.net.on ? S.hour : max(10, min(S.hour, 16));
     if (boshqasi(k)) { const s = buildTrip(k, sahnaMat()); mode.sahna = t.sahna = s; scene.add(s.group); G.muhit.kor(false); mashinaKor(false); t.joy = s.spots.map(([x, z]) => ({ x, z, look: [s.look[0], s.look[2] * .8, s.look[1]] })); t.esd = [12, 33.6]; t.folk = Array.from({ length: 14 }, (_, i) => { G.people.look(i + 1); return { x: (random() - .5) * 44, z: random() * 50 - 14, a: random() * 6, ph: 0, w: random() * 4 }; }); kochir(0, 44, PI); G.camY = PI; }
@@ -40,6 +42,6 @@ export function suratQadam(dt) {
 }
 export function safarNuqtalari() { const t = mode.trip, l = t.joy.map((j, i) => ({ x: j.x, z: j.z, r: 3, label: 'Suratga tushish', fn: () => surat(i), i })).filter(p => !t.shot.includes(p.i)); l.push({ x: t.esd[0], z: t.esd[1], r: 4.5, label: 'Esdalik olish', yon: 1, fn: esdalik }); return l; }
 const esdalik = () => { const t = mode.trip, e = S.safar?.e || 0, c = TRIPS[t.id].souv * 5; open('Esdaliklar', `<p>5 dona ${fmt(c)} so‘m. Urganchdagi do‘koningizda donasi 150 000 so‘mdan sotiladi.</p><p>Olingan: ${e} / 4 quti</p><button data-a="esdalik" ${e >= 4 ? 'disabled' : ''}>Sotib olish</button>`); };
-Object.assign(tugma, { chipta(k) { if (G.J) return toast('Avval ishni tugating'); if (xarid({ t: 'chipta', k })) safarga(k); }, esdalik() { if (xarid({ t: 'esdalik' })) esdalik(); }, qayt: () => { close(); safarTugat(); } });
+Object.assign(tugma, { safarQ: k => { close(); safarga(k, true); }, chipta(k) { if (G.J) return toast('Avval ishni tugating'); if (xarid({ t: 'chipta', k })) safarga(k); }, esdalik() { if (xarid({ t: 'esdalik' })) esdalik(); }, qayt: () => { close(); safarTugat(); } });
 /** Kichik sahnadagi odamlar */
 export function sayrQadam(dt) { const s = mode.sahna; if (!s) return; mode.trip.folk.forEach((f, i) => { f.w -= dt; if (f.w < -5) { f.w = random() * 4; f.a = random() * 6.3; } const mv = f.w < 0; if (mv) { f.x += sin(f.a) * 1.3 * dt; f.z += cos(f.a) * 1.3 * dt; f.ph += dt * 5.4; if (abs(f.x) > 30 || f.z > 48 || f.z < -14) f.a = atan2(-f.x, 15 - f.z); s.solids.push(f, .4); } G.people.set(i + 1, f.x, 0, f.z, f.a, f.ph, mv ? .65 : 0, !mv && i % 4 === 0 ? 2 : 0); if (G.snap && dist(f, P) < 9) G.people.hide(i + 1); }); }

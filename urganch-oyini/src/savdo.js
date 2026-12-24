@@ -1,4 +1,5 @@
 // Xarid joylari: ovqat, kiyim, dorixona, qurilish mollari, avtosalon, garaj, avtobus, chiptalar, albom
+import { safarYuk } from './assets.js';
 import { fayl } from './fayl.js';
 import { CARS, COLORS, PAINT_PRICE, MATS, FOOD, CLOTHES, UYLAR, PLACES, SHOPS, BUS, BUS_XIVA, TOW, TRIPS } from './data.js';
 import { LINES, CHET } from './dunyo.js';
@@ -45,7 +46,7 @@ export const bekat = () => open('Avtobus bekati', `<p>Shahar ichida ${fmt(BUS)} 
 Object.assign(tugma, { bekat, go(k) { const p = joyi(k); if (!p) return; G.nav = p; close(); toast(`Yo‘l ko‘rsatildi: ${p.name}`); } });
 
 // ---------- chipta va albom ----------
-export const chiptalar = from => open(from === 'vokzal' ? 'Poyezd chiptalari' : 'Samolyot chiptalari', `<p>Sizda ${fmt(S.money)} so‘m bor. Borgan joyingizda 3 ta rasm oling: albomga tushadi, daromad ham keltiradi.</p>` + Object.entries(TRIPS).filter(([, t]) => t.from === from).map(([k, t]) => row(t.name, t.place + (S.trips[k] ? '. Bo‘lgansiz' : ''), bt('chipta', short(t.price), k))).join(''));
+export const chiptalar = from => (safarYuk().catch(() => {}), open(from === 'vokzal' ? 'Poyezd chiptalari' : 'Samolyot chiptalari', `<p>Sizda ${fmt(S.money)} so‘m bor. Borgan joyingizda 3 ta rasm oling: albomga tushadi, daromad ham keltiradi.</p>` + Object.entries(TRIPS).filter(([, t]) => t.from === from).map(([k, t]) => row(t.name, t.place + (S.trips[k] ? '. Bo‘lgansiz' : ''), bt('chipta', short(t.price), k))).join('')));
 // Avtosalon ko'rgazmasi: supalarda haqiqiy mashinalar turadi. Yaqinlashganda yuklanadi, uzoqlashganda olinadi
 const VIT = ['shohona', 'qoplon', 'sulton', 'amu', 'ipak', 'malika', 'jayhun'], vit = new Map; let vitT = 0;
 export function vitrinaQadam(dt) {
