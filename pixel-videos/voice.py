@@ -28,7 +28,20 @@ def speak(s):
     s = re.sub(r"≥\s*(\d+)/(\d+) mm sim\. ust\.", r"\1 ga \2 millimetr simob ustuni va undan yuqori", s)
     s = re.sub(r"≥\s*(\d+)/(\d+)", r"\1 ga \2 va undan yuqori", s)
     s = s.replace("marta/daqiqa", "marta daqiqasiga").replace("TMI ga", "tana massa indeksiga")
+    s = s.replace("1,5–2 g", "bir yarimdan ikki grammgacha")
+    s = re.sub(r"≥\s*(\d+) ml\b", r"\1 millilitr va undan ko‘p", s)
+    s = re.sub(r"(\d+),0\b", r"\1", s)
+    s = re.sub(r"(\d+) sm dan\b", r"\1 santimetrdan", s)
+    s = re.sub(r"≥\s*(\d+),(\d)", r"\1 butun o‘ndan \2 va undan yuqori", s)
     s = re.sub(r"≥\s*(\d+)", r"\1 va undan yuqori", s)
+    s = re.sub(r"<\s*(\d+) hft", r"\1 haftadan oldin", s)
+    s = re.sub(r"(\d+)–(\d+) hft", r"\1 dan \2 haftagacha", s)
+    s = re.sub(r"(\d+),(\d)\b", r"\1 butun o‘ndan \2", s)
+    s = re.sub(r"(\d+)–(\d+) g\b", r"\1 dan \2 grammgacha", s)
+    s = re.sub(r"(\d+) g\b", r"\1 gramm", s)
+    s = re.sub(r"(\d+) ml\b", r"\1 millilitr", s)
+    s = s.replace("mmol/l", "millimol litrga").replace("puls / sistolik AB", "puls, sistolik bosimga bo‘lingani")
+    s = re.sub(r"(\d+) sm\b", r"\1 santimetr", s)
     s = s.replace("mm sim. ust.", "millimetr simob ustuni")
     s = re.sub(r"(\d+)/(\d+)", r"\1 ga \2", s)
     s = re.sub(r"(\d+)–(\d+)", r"\1 dan \2 gacha", s)
@@ -38,7 +51,8 @@ def speak(s):
     s = re.sub(r"\bUTT si\b", "ultratovush tekshiruvi", s)
     for a, b in (("AB", "arterial bosim"), ("OHK", "oxirgi hayz kuni"), ("UTT", "ultratovush tekshiruvi"),
                  ("TMI", "tana massa indeksi"), ("SFB", "simfiz-fundus balandligi"),
-                 ("JSST", "Jahon sog‘liqni saqlash tashkiloti"), ("OIV", "O-I-V"), ("II bob", "Ikkinchi bob"),
+                 ("JSST", "Jahon sog‘liqni saqlash tashkiloti"), ("III bob", "Uchinchi bob"), ("II bob", "Ikkinchi bob"),
+                 ("4 T", "to‘rt T"), ("TALVASA", "talvasa"), ("OIV", "O-I-V"), ("II bob", "Ikkinchi bob"),
                  ("I bob", "Birinchi bob"), ("VAZIYATLI MASALA", "Vaziyatli masala")):
         s = re.sub(r"\b" + re.escape(a) + r"\b", b, s)
     s = s.replace(" = ", " — bu ").replace(" + ", " va ").replace("+", " va ").replace("→", ", keyin")
@@ -79,8 +93,17 @@ def segs(sc):
     if n == "Gauge":
         return [(NARR, speak(sc.body))]
     if n == "Danger":
-        return [(NARR, "Quyidagi xavf belgilari paydo bo‘lsa, kutmasdan murojaat qiling!")] + \
+        return [(NARR, getattr(sc, "say", "Quyidagi xavf belgilari paydo bo‘lsa, kutmasdan murojaat qiling!"))] + \
                [(NARR, speak(lab)) for ic, lab in sc.items]
+    if n == "Values":
+        out = [(NARR, speak(sc.heading))]
+        for ic, lab, val, col in sc.rows:
+            out.append((NARR, speak(f"{lab}: {val}" if re.search(r"\d", val) else lab)))
+        if sc.note:
+            out.append((NARR, speak(sc.note)))
+        return out
+    if n == "Growth":
+        return [(NARR, speak(sc.body))]
     if n == "Ambulance":
         return [(NARR, "Yo‘naltirish algoritmi.")] + [(NARR, speak(s)) for s in sc.steps]
     if n == "Outro":
@@ -116,6 +139,27 @@ def apply(sc, d):
         sc.starts = starts
         sc.dur = acc + (1.1 if n == "ListScene" else 1.6 if n == "Danger" else 2.6)
         return offs
+    if n == "Values":
+        offs = [0.3]
+        acc = 0.3 + d[0] + GAP
+        starts = []
+        k = len(sc.rows)
+        for x in d[1:1 + k]:
+            starts.append(acc)
+            offs.append(acc)
+            acc += x + GAP
+        sc.starts = starts
+        if sc.note:
+            sc.note_start = acc
+            offs.append(acc)
+            acc += d[-1] + GAP
+        else:
+            sc.note_start = acc + 10
+        sc.dur = acc + 1.2
+        return offs
+    if n == "Growth":
+        sc.dur = max(1.5 + 20 / 2.2 + 1.0, 0.8 + d[0] + 1.3)
+        return [0.8]
     if n == "Timeline":
         sc.per = max(1.0, d[0] / 8 + 0.05)
         o1 = 0.8 + 8 * sc.per + 0.2

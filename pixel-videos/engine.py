@@ -1036,8 +1036,10 @@ class Gauge(Scene):
 
 
 class Danger(Scene):
-    def __init__(self, num, title, items):
+    def __init__(self, num, title, items, heading="Kutmasdan murojaat qiling!", say=None):
         self.num, self.title, self.items = num, title, items
+        self.heading = heading
+        self.say = say or "Quyidagi xavf belgilari paydo bo‘lsa, kutmasdan murojaat qiling!"
         self.per = 1.25
         self.dur = 1.0 + len(items) * self.per + 2.5
 
@@ -1049,7 +1051,7 @@ class Danger(Scene):
         flash = int(t * 3) % 2 == 0
         d.rectangle((10, 38, W - 10, 70), fill=P["brightred"] if flash else P["red"])
         icon(d, "warning", 30, 54, 10)
-        text(d, (48, 46), "Kutmasdan murojaat qiling!", font(14), P["white"])
+        text(d, (48, 46), self.heading, font(14), P["white"])
         cols, cw, chh = 2, (W - 30) // 2, 86
         for i, (ic, lab) in enumerate(self.items):
             st = self.starts[i] if hasattr(self, 'starts') else 1.0 + i * self.per
@@ -1153,6 +1155,117 @@ class Ambulance(Scene):
             col = P["white"] if active else P["lgray"]
             draw_lines(d, 44, y + 5, ls, font(13), col, 17, int(lt * CPS))
             y += hh + 2
+
+
+class Values(Scene):
+    """Ko'rsatkichlar paneli. rows: [(icon, label, value, color)]"""
+
+    def __init__(self, num, title, heading, rows, note=None, ico="clipboard"):
+        self.num, self.title, self.heading, self.rows, self.note, self.ico = num, title, heading, rows, note, ico
+        self.starts = [0.8 + i * 2.2 for i in range(len(rows))]
+        self.note_start = self.starts[-1] + 2.4
+        self.dur = self.note_start + (len(note) / READ if note else 0) + 1.5
+
+    def draw(self, img, t):
+        img.paste(Image.fromarray(dither_gradient(P["ink"], P["navy"])))
+        d = ImageDraw.Draw(img)
+        d.fontmode = "1"
+        header(d, self.num, self.title)
+        k = ease_out(t / 0.5)
+        hw = int((W - 20) * k)
+        d.rectangle((10, 40, 10 + hw, 72), fill=P["teal"])
+        d.rectangle((10, 70, 10 + hw, 72), fill=P["navy"])
+        if k > 0.6:
+            icon(d, self.ico, 30, 56, 10, t)
+            text(d, (48, 49), self.heading, font(14), P["white"])
+        y = 84
+        n = len(self.rows)
+        rh = min(78, (430 if self.note else 540) // max(n, 1))
+        for i, (ic, lab, val, col) in enumerate(self.rows):
+            st = self.starts[i]
+            if t < st:
+                y += rh
+                continue
+            lt = t - st
+            kx = ease_back(lt / 0.35)
+            off = step((1 - kx) * 120, 2)
+            nxt = self.starts[i + 1] if i + 1 < n else getattr(self, "note_start", 1e9)
+            active = t < nxt
+            pixel_box(d, 10 + off, y, W - 10 + off, y + rh - 6, fill=P["dgray"] if active else P["ink"],
+                      border=P["yellow"] if active else P["gray"], inner=P["ink"])
+            icon(d, ic, 32 + off, y + (rh - 6) // 2, 11, t)
+            fv = font(20 if len(val) <= 9 else 16)
+            vw = int(fv.getlength(val))
+            ls = wrap(lab, font(12), W - 90 - vw - 10)
+            for j, ln in enumerate(ls[:3]):
+                text(d, (56 + off, y + (rh - 6) // 2 - len(ls[:3]) * 8 + j * 16), ln, font(12), P["white"])
+            pulse = active and int(t * 3) % 2 == 0
+            text_outline(d, (W - 20 + off, y + (rh - 6) // 2), val, fv,
+                         P[col] if not pulse else P["white"], anchor="rm")
+            y += rh
+        if self.note and t > self.note_start:
+            lines = wrap(self.note, font(14), W - 52)
+            y0 = max(y + 4, H - 20 - len(lines) * 21 - 30)
+            pixel_box(d, 12, y0, W - 12, min(H - 6, y0 + len(lines) * 21 + 28))
+            draw_lines(d, 26, y0 + 15, lines, font(14), P["white"], 21, int((t - self.note_start) * CPS))
+
+
+class Growth(Scene):
+    """Homila o'sish grafigi: 10/50/90-persentil, homila nuqtasi 10-persentildan pastga tushadi."""
+
+    def __init__(self, num, title, body):
+        self.num, self.title, self.body = num, title, body
+        self.dur = 1.0 + len(body) / READ + 1.5
+
+    def curve(self, wk, p):
+        base = 300 + (wk - 20) * 165  # gramm, taxminiy chiziq (sxematik)
+        base = 330 * math.exp((wk - 20) * 0.115)
+        return base * {10: 0.82, 50: 1.0, 90: 1.18}[p]
+
+    def draw(self, img, t):
+        img.paste(Image.fromarray(dither_gradient(P["navy"], P["ink"])))
+        d = ImageDraw.Draw(img)
+        d.fontmode = "1"
+        header(d, self.num, self.title)
+        x0, y0, x1, y1 = 44, 50, W - 16, 300
+        d.rectangle((x0, y0, x1, y1), fill=P["ink"])
+        for wk in range(20, 41, 4):
+            x = x0 + (wk - 20) * (x1 - x0) // 20
+            d.line((x, y0, x, y1), fill=P["dgray"])
+            text(d, (x, y1 + 10), str(wk), font(9), P["lgray"], anchor="mm")
+        text(d, ((x0 + x1) // 2, y1 + 24), "homiladorlik muddati (hafta)", font(9, False), P["gray"], anchor="mm")
+        text(d, (8, y0 + 2), "vazn", font(9, False), P["gray"])
+        vmax = self.curve(40, 90)
+
+        def pt(wk, v):
+            return x0 + (wk - 20) * (x1 - x0) / 20, y1 - v / vmax * (y1 - y0 - 6)
+
+        k = min(1.0, t / 1.5)
+        for p, col in ((90, P["gray"]), (50, P["green"]), (10, P["orange"])):
+            pts = [pt(20 + i * 0.5, self.curve(20 + i * 0.5, p)) for i in range(int(41 * k))]
+            if len(pts) > 1:
+                d.line(pts, fill=col, width=2)
+            if k >= 1:
+                lx, ly = pt(40, self.curve(40, p))
+                text(d, (lx - 4, ly - 8), f"{p}%", font(9), col, anchor="rm")
+        # homila
+        wk_now = 20 + min(20, max(0, (t - 1.5) * 2.2))
+        def fetal(w):
+            drop = 0 if w < 28 else min(0.32, (w - 28) * 0.04)
+            return self.curve(w, 50) * (1.0 - drop)
+        trail = [pt(20 + i * 0.25, fetal(20 + i * 0.25)) for i in range(int((wk_now - 20) * 4) + 1)]
+        if len(trail) > 1:
+            d.line(trail, fill=P["cyan"], width=1)
+        fx, fy = pt(wk_now, fetal(wk_now))
+        below = fetal(wk_now) < self.curve(wk_now, 10)
+        col = P["brightred"] if below and int(t * 4) % 2 else P["cyan"]
+        d.ellipse((fx - 4, fy - 4, fx + 4, fy + 4), fill=col)
+        if below:
+            text_outline(d, (W // 2 + 20, y0 + 22), "< 10-persentil!", font(15), P["brightred"], anchor="mm")
+        lines = wrap(self.body, font(14), W - 52)
+        yb = 340
+        pixel_box(d, 12, yb, W - 12, min(H - 6, yb + len(lines) * 21 + 30))
+        draw_lines(d, 26, yb + 15, lines, font(14), P["white"], 21, int(max(0, t - 0.8) * CPS))
 
 
 class Outro(Scene):

@@ -21,7 +21,20 @@
 | 1.8 Xavf belgilari va yo‘naltirish | `out/mavzu_1_8.mp4` |
 | 1.9 Kuratorlik va hujjatlashtirish | `out/mavzu_1_9.mp4` |
 
-II–V boblar kitobga matni qo‘shilgach tayyorlanadi.
+## Tayyor videolar (II bob: yuqori xavfli homiladorlik)
+| Mavzu | Fayl |
+|---|---|
+| 2.1 Preeklampsiya va gipertenziya | `out/mavzu_2_1.mp4` |
+| 2.2 Gestatsion qandli diabet | `out/mavzu_2_2.mp4` |
+| 2.3 Homila o‘sishining cheklanishi | `out/mavzu_2_3.mp4` |
+| 2.4 Venoz tromboembolik asoratlar | `out/mavzu_2_4.mp4` |
+| 2.5 Akusherlik qon ketishlari | `out/mavzu_2_5.mp4` |
+| 2.6 Muddatidan oldin tug‘ruq xavfi | `out/mavzu_2_6.mp4` |
+
+> Kitobda II bob matni hali yo‘q edi. Shuning uchun ssenariylar (`topics2.py`) JSST tavsiyalari va umumiy xalqaro amaliyot asosida yozildi. Bu matnlarni mutaxassis va SSV protokollari bilan albatta tekshiring.
+> Yangi sahna turlari: `Values` (ko‘rsatkichlar paneli: AB chegaralari, glyukoza testi, qon yo‘qotish) va `Growth` (homila o‘sish grafigi, persentil chiziqlari bilan).
+
+III–V boblar kitobga matni qo‘shilgach tayyorlanadi.
 
 ## Qayta render qilish
 ```bash
@@ -33,12 +46,12 @@ python3 make.py --stills 1.3   # tekshirish uchun PNG kadrlar
 Kerak bo‘ladi: Python 3, Pillow, NumPy, ffmpeg.
 
 - `engine.py`: dvigatel (personajlar, ikonalar, sahna turlari, render).
-- `topics.py`: har bir mavzu ssenariysi (matnlar kitobdan olingan).
+- `topics.py`: I bob ssenariylari (matnlar kitobdan olingan); `topics2.py`: II bob.
 
 > Dozalar, muddatlar va hujjat shakllari O‘zbekiston Respublikasi SSV ning amaldagi klinik protokollari bilan solishtirilishi kerak (kitobdagi eslatmaga ko‘ra).
 
 ## Ovozlashtirish (NeuronAI)
-Ovozli versiyalar: `out/mavzu_1_X_ovozli.mp4`.
+Ovozli versiyalar: `out/mavzu_1_X_ovozli.mp4`, `out/mavzu_2_X_ovozli.mp4`.
 
 - Ovozlar NeuronAI stock ovozlari: diktor **Akmal**, hamshira Nodira **Nigora**, Madina **Madina**.
 - `voice.py --script`: har bir sahnadan diktor matnini yig‘adi (qisqartmalar ochiladi: AB → arterial bosim, UTT → ultratovush tekshiruvi va h.k.) va `voice/script_X.json` ga yozadi.

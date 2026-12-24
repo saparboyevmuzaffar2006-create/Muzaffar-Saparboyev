@@ -269,3 +269,7 @@ def t19():
 
 TOPICS = {"1.1": t11, "1.2": t12, "1.3": t13, "1.4": t14, "1.5": t15,
           "1.6": t16, "1.7": t17, "1.8": t18, "1.9": t19}
+
+
+from topics2 import TOPICS2  # noqa: E402
+TOPICS.update(TOPICS2)
