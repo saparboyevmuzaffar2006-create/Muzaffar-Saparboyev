@@ -25,7 +25,7 @@ export function safarga(k, davom) {
   close(); fade(`${TRIPS[k].name} sari yo‘l oldik`, () => {
     if (mode.in) { car.v = 0; minTush(); mode.in = false; } const t = mode.trip = { id: k, name: TRIPS[k].name, shot: [], back: [P.x, P.z, P.r], sahna: null }; G.nav = null; P.pose = 0; G.net.yashir(); yashir(); S.hour = G.net.on ? S.hour : max(10, min(S.hour, 16));
     if (boshqasi(k)) { const s = buildTrip(k, sahnaMat()); mode.sahna = t.sahna = s; scene.add(s.group); G.muhit.kor(false); mashinaKor(false); t.joy = s.spots.map(([x, z]) => ({ x, z, look: [s.look[0], s.look[2] * .8, s.look[1]] })); t.esd = [12, 33.6]; t.folk = Array.from({ length: 14 }, (_, i) => { G.people.look(i + 1); return { x: (random() - .5) * 44, z: random() * 50 - 14, a: random() * 6, ph: 0, w: random() * 4 }; }); kochir(0, 44, PI); G.camY = PI; }
-    else { const q = KATTA[k]; t.joy = q.j; t.esd = q.e; kochir(q.b[0], q.b[1], q.b[2]); G.camY = q.b[2]; } G.camP = .12; if (davom) toast('Safaringiz davom etadi'); daylight(S.hour); hud();
+    else { const q = KATTA[k]; t.joy = q.j; t.esd = q.e; kochir(q.b[0], q.b[1], q.b[2]); G.camY = q.b[2]; } G.camP = .12; if (davom) toast('Safaringiz davom etadi'); daylight(t.sahna ? max(10, min(S.hour, 16)) : S.hour); hud();
   });
 }
 export function safarTugat(jim) {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b7285">
 <style>/*CSS*/</style></head><body>
-<canvas id="view"></canvas>
+<canvas id="view"></canvas><div id="nomlar"></div>
 <div id="hud" hidden>
   <div id="top"><div class="chip money"><b id="money">0</b><span>so‘m</span></div><div class="chip" title="Daraja"><b id="lvl">1</b><i class="bar"><i id="xp"></i></i></div><div class="chip" id="clock">08:00</div><div class="chip" id="needs"><svg viewBox="0 0 24 24"><path d="M7 2v9M4 2v6a3 3 0 0 0 6 0V2M7 11v11M17 2c-3 2-3 9 0 11v9"/></svg><i class="bar"><i id="fd"></i></i><svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg><i class="bar"><i id="en"></i></i></div></div>
   <div id="task"><small id="tcap">Maqsad</small><p id="ttext"></p><button id="tbtn" hidden></button></div>
@@ -27,7 +27,7 @@
   <div id="pedals"><div id="kpp"><button data-g="P">P</button><button data-g="R">R</button><button data-g="N">N</button><button data-g="D">D</button></div><button id="qol" aria-label="Qo‘l tormozi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6"/><path d="M10.4 15.4V8.7h2.2a2 2 0 0 1 0 4h-2.2M4 5a10.5 10.5 0 0 0 0 14M20 5a10.5 10.5 0 0 1 0 14"/></svg></button><button id="brk">Tormoz</button><button id="gas">Gaz</button></div>
   <div id="joybar" hidden><button id="jchap" aria-label="Chapga burish"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 14"/></svg></button><button id="jong" aria-label="O‘ngga burish"><svg viewBox="0 0 24 24"><path d="M20 4v6h-6M19.4 10A8 8 0 1 0 20 14"/></svg></button><button id="jok">Qo‘yish</button><button id="jomb">Omborga</button><button id="jyoq">Bekor</button></div>
 </div>
-<div id="nomlar"></div><div id="floats"></div><div id="toast" role="status"></div><div id="flash"></div>
+<div id="floats"></div><div id="toast" role="status"></div><div id="flash"></div>
 <div id="panel" hidden><section role="dialog" aria-modal="true"><header><h2 id="ph"></h2><button id="px">Yopish</button></header><div id="pb"></div></section></div>
 <div id="fade"><p></p></div>
 <div id="start"><div><h1>Urganch</h1><p>Ishla. Uy qur. O‘z hayotingni yarat.</p><button id="onl" disabled>Onlayn o‘ynash</button><button id="play" disabled>Yuklanmoqda…</button><button id="fresh" hidden>Yangidan boshlash</button><div id="kirish" hidden></div><form id="nform" hidden><input id="nm" maxlength="16" autocomplete="off" placeholder="Ismingiz"><button id="nb">Shaharga kirish</button><b id="ne" role="alert"></b></form><p id="nmsg" role="status"></p><small>Telefon: chapda joystik yoki rul, o‘ngda tugmalar. Kompyuter: WASD, E, F, sichqoncha.</small></div></div>

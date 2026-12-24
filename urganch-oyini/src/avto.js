@@ -1,12 +1,12 @@
 // Rasmdan yasalgan mashinalar (tools/mashina/yasa.py). Kuzov bitta mesh: yon, old, orqa va tepa rasmlar unga to'rt tomondan tushiriladi,
 // bo'yoq joylari esa tanlangan rangga ko'paytiriladi. Shuning uchun mashinani istalgan rangga bo'yash mumkin.
 import * as T from 'three';
-import { fayl } from './fayl.js';
+import { fayl, yengil } from './fayl.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const { PI } = Math, ID = { amu: 'kob', shovot: 'neksiya', qumri: 'matiz', karvon: 'damas', sarbon: 'laseti', jayhun: 'treker', malika: 'malibu', laylak: 'tiko', karvonyuk: 'labo', ipak: 'monza', humo: 'oniks', bahor: 'k5', arslon: 'e34', bars: 'g20', qoplon: 'm5', burgut: 'm4', jayron: 'x5', sulton: 'g70', oqqush: 'cls', shohona: 's' }, lib = {}, cache = {}, kut = {};
 export const tun = { value: 0 }; // tunda chiroqlar yonadi
 export const avtoBor = id => !!ID[id];
-const BASE = 'assets/car/', tl = new T.TextureLoader, rasm = (n, s) => tl.loadAsync(fayl(BASE + n + '.webp')).then(t => { if (s) t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; });
+const BASE = 'assets/car/', tl = new T.TextureLoader, rasm = (n, s) => tl.loadAsync(fayl(BASE + n + '.webp')).then(t => { yengil(t); if (s) t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; });
 // Telefon xotirasi uchun: hamma mashinaga kichik rasm (1024), faqat o'yinchining o'z mashinasiga katta rasm (2048) yuklanadi. Fayllar kerak bo'lganda olinadi.
 const ol = k => kut[k] ??= Promise.all([fetch(fayl(BASE + k + '.json')).then(r => r.json()), fetch(fayl(BASE + k + '.bin')).then(r => r.arrayBuffer()), rasm(k + '_k', 1), rasm(k + '_km')]).then(([j, b, map, mask]) => { let o = 0; j.g = j.lod.map(([n, f]) => { const g = new T.BufferGeometry, p = new Int16Array(b, o, n * 3), a = new Float32Array(n * 3); for (let i = 0; i < a.length; i++) a[i] = p[i] / 32767 * 4; o += n * 6; g.setAttribute('position', new T.BufferAttribute(a, 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(new Int8Array(b, o, n * 3), v => v / 127), 3)); o += n * 3; o += (4 - o % 4) % 4; g.setIndex(new T.BufferAttribute(Uint32Array.from(new Uint16Array(b, o, f * 3)), 1)); o += f * 6; o += (4 - o % 4) % 4; return g; }); return lib[k] = { ...j, map, mask }; }).catch(e => { delete kut[k]; throw e; });
 export const loadAvto = (ids, step = () => {}) => Promise.all(ids.map(id => ol(ID[id]).then(step)));

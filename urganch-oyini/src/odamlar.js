@@ -1,7 +1,8 @@
 // Boshqa o'yinchilar: silliq harakat, mashinasi, qoldirib ketgan mashinasi, ustidagi ism va mikrofon belgisi
 import * as T from 'three';
 import { scene, cam } from './sahna.js';
-import { carMesh } from './cars.js';
+import { carMesh, carGeo } from './cars.js';
+import { avtoBor, avtoMat, loadAvto } from './avto.js';
 import { CARS, CLOTHES } from './data.js';
 import { $, S, G, P, mode, sin, cos, abs, min, max, hypot, exp, wrap, clamp, PI } from './umumiy.js';
 import { yerda, tos } from './yurish.js';
@@ -11,7 +12,12 @@ export const SAHNA = { toshkent: 1, istanbul: 2, dubay: 3, parij: 4 }, sahnam = 
 /** Serverdagi vaqtinchalik raqam -> o'yinchi */
 export const odamlar = new Map; let mash = [];
 const bosh = () => { const b = new Set([...odamlar.values()].map(o => o.slot)); for (let i = 0; i < JOY; i++) if (!b.has(ASOS + i)) return ASOS + i; return -1; };
-const mashOl = m => { if (!m) return; scene.remove(m); m.userData.yoq = true; m.children[0]?.material.dispose(); };
+const mashOl = m => { if (!m) return; const u = m.userData; scene.remove(m); u.yoq = true; if (u.y) { u.y.userData.yoq = true; u.y.children[0]?.material.dispose(); } u.u?.material?.dispose(); };
+/** Boshqa o'yinchi mashinasi: yaqinda to'liq (salon, aylanadigan g'ildirak), uzoqda yengil nusxa */
+function mashLod(g, o, d) {
+  const u = g.userData, bor = avtoBor(o.car), yaq = !bor || d < (u.y?.visible ? 25 : 21); if (yaq && !u.y) { u.y = carMesh(o.car, o.col ?? undefined); g.add(u.y); }
+  if (!yaq && !u.u) { u.u = {}; loadAvto([o.car]).then(() => { if (u.yoq) return; u.u = new T.Mesh(carGeo(o.car, .45).paint, avtoMat(o.car, o.col ?? CARS[o.car].color)); u.u.castShadow = true; g.add(u.u); }).catch(() => { u.u = null; }); } if (u.u?.isMesh) u.u.visible = !yaq; if (u.y) u.y.visible = yaq || !u.u?.isMesh;
+}
 const korinadi = o => o.x !== null && o.sah === sahnam() && !S.hid.includes(o.p);
 /** Ko'rinishi: ism, mashina, kiyim, qoldirgan mashinasining joyi */
 export function keldi(i) {
@@ -42,7 +48,7 @@ export function odamChiz(dt) {
   if (!odamlar.size) return; cam.updateMatrixWorld(); const W = innerWidth, H = innerHeight, Y = []; let n = 0;
   for (const o of odamlar.values()) {
     if (o.x === null) continue; const d = hypot(o.x - P.x, o.z - P.z), hay = o.m === 1, c = o.cp; let mk = false;
-    if (o.kor && !mode.sahna && (hay ? d < 230 : c && hypot(c.x - P.x, c.z - P.z) < 190)) { if (!o.cm) { o.cm = carMesh(o.car, o.col ?? undefined); scene.add(o.cm); } mk = true; if (hay) { o.cm.position.set(o.x, o.y, o.z); o.cm.rotation.y = o.r; if (abs(o.yo) < 4) o.cm.userData.yur?.(o.yo, clamp(o.sp > 1 ? o.w * 2.4 / o.sp : 0, -.5, .5), 0); } else { if (c.y === null || (o.tos -= dt) < 0) { o.tos = 1; c.y = yerda(c.x, c.z, 1.2); } o.cm.position.set(c.x, c.y, c.z); o.cm.rotation.y = c.h; } } if (o.cm) o.cm.visible = mk;
+    if (o.kor && !mode.sahna && (hay ? d < 230 : c && hypot(c.x - P.x, c.z - P.z) < 190)) { if (!o.cm) scene.add(o.cm = new T.Group); mashLod(o.cm, o, hay ? d : hypot(c.x - P.x, c.z - P.z)); mk = true; if (hay) { o.cm.position.set(o.x, o.y, o.z); o.cm.rotation.y = o.r; if (abs(o.yo) < 4 && o.cm.userData.y?.visible) o.cm.userData.y.userData.yur?.(o.yo, clamp(o.sp > 1 ? o.w * 2.4 / o.sp : 0, -.5, .5), 0); } else { if (c.y === null || (o.tos -= dt) < 0) { o.tos = 1; c.y = yerda(c.x, c.z, 1.2); } o.cm.position.set(c.x, c.y, c.z); o.cm.rotation.y = c.h; } } if (o.cm) o.cm.visible = mk;
     if (o.slot >= 0) { if (o.kor && !hay && o.m !== 6 && d < 130) { const s = o.sp, ot = o.m === 4 || o.m === 5; if (!ot) o.ph += min(s, 6.5) * dt * (s > 3.6 ? 1.75 : 2.3); G.people.set(o.slot, o.x, o.y, o.z, o.r, o.ph, ot || s < .12 ? 0 : s < 3.4 ? s / 5 : clamp(s / 4.4, .7, 1.3), o.m === 3 ? 1 : ot ? o.m : 0); } else G.people.hide(o.slot); }
     // ism: yaqinda, devor ortida emas
     const e = o.el; let ko = o.kor && d < (hay ? 60 : 38); if (ko) { const h = o.y + (hay || o.m === 6 ? CARS[o.car].H + .4 : o.m === 5 ? 1.25 : o.m === 4 ? 1.1 : 2.02); if ((o.dv = (o.dv ?? 0) - dt) < 0) { o.dv = .25 + n * .013; o.dev = !mode.sahna && tos().nur(cam.position.x, cam.position.y, cam.position.z, o.x, h - .3, o.z, .02) < .97; } V.set(o.x, h, o.z).project(cam); ko = !o.dev && V.z < 1 && abs(V.x) < 1.02 && abs(V.y) < 1.02;

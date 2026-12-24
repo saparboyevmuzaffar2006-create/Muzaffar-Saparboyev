@@ -19,6 +19,7 @@ function chiqar(c, q, a, b) { for (let n = 0; n < 14; n++) { const f = random() 
 let boshi = true;
 export function yolQadam(dt, q = mode.in ? car : P) {
   const shaharda = hudud(q.x, q.z) === 'shahar' && !mode.sahna; trafG.visible = shaharda; sigT += dt; if (sigT > 11) { sigT = 0; sig = sig ? 0 : 1; G.muhit.signal(sig); } if (!shaharda) { for (const c of traffic) c.kor = false; return; }
+  const E = cam.matrixWorld.elements, En = hypot(E[8], E[10]) || 1, fx = -E[8] / En, fz = -E[10] / En, tg = Math.tan(cam.fov * PI / 360) * cam.aspect, kadrda = (x, z) => { const f = x * fx + z * fz; return f < -14 || abs(x * fz - z * fx) > max(18, f * tg + 9); }; // kamera ko'rmaydigan mashina chizilmaydi
   const cnt = {}; let nb = 0; const men = { x: q.x, z: q.z, v: q.v }, X = [men, ...(mode.in ? [] : [car]), ...G.net.mashinalar()];
   for (const c of traffic) {
     if (hypot(c.x - q.x, c.z - q.z) > UZ + 30) { if (!chiqar(c, q, boshi ? 30 : 130, UZ)) { c.kor = false; continue; } }
@@ -31,7 +32,7 @@ export function yolQadam(dt, q = mode.in ? car : P) {
     if (!c.turn) { [c.x, c.z] = lane(c.i, c.j, c.d, c.s); c.h = atan2(...dirs[c.d]); }
     // urilganda surilib, keyin asta qatoriga qaytadi
     if (c.vx || c.vz || c.ox || c.oz || c.oh) { const e = exp(-dt * 2.6), r = c.stop > 0 ? 1 : exp(-dt * .9); c.ox = clamp((c.ox + c.vx * dt) * r, -3, 3); c.oz = clamp((c.oz + c.vz * dt) * r, -3, 3); c.oh = clamp((c.oh + c.vw * dt) * r, -.8, .8); c.vx *= e; c.vz *= e; c.vw *= e; if (abs(c.ox) + abs(c.oz) + abs(c.oh) + abs(c.vx) + abs(c.vz) < .02) c.ox = c.oz = c.oh = c.vx = c.vz = c.vw = 0; c.x += c.ox; c.z += c.oz; c.h += c.oh; }
-    c.kor = hypot(c.x - cam.position.x, c.z - cam.position.z) < 215; if (!c.kor) continue; const id = cnt[c.k] = (cnt[c.k] ?? -1) + 1; D.position.set(c.x, 0, c.z); D.rotation.y = c.h; D.updateMatrix(); for (const m of tM[c.k]) m.setMatrixAt(id, D.matrix); tM[c.k][0].setColorAt(id, c.col); nurM.setMatrixAt(nb++, D.matrix);
+    c.kor = hypot(c.x - cam.position.x, c.z - cam.position.z) < 215; if (!c.kor || kadrda(c.x - cam.position.x, c.z - cam.position.z)) continue; const id = cnt[c.k] = (cnt[c.k] ?? -1) + 1; D.position.set(c.x, 0, c.z); D.rotation.y = c.h; D.updateMatrix(); for (const m of tM[c.k]) m.setMatrixAt(id, D.matrix); tM[c.k][0].setColorAt(id, c.col); nurM.setMatrixAt(nb++, D.matrix);
   } boshi = false;
   for (const k of YOL) { tM[k].forEach(m => { m.count = (cnt[k] ?? -1) + 1; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }); tM[k][0].instanceColor.needsUpdate = true; } nurM.count = nb; nurM.instanceMatrix.needsUpdate = true; nurM.visible = G.night > .3; poolM.opacity = G.night * .6;
 }
@@ -41,7 +42,7 @@ const NP = 42, YOLKA = 51, UZUN = 8 * YOLKA, peds = Array.from({ length: NP }, (
 const yurilmaydi = new Set(['k']), qirra = (s, h = YOLKA) => { const k = ((s % UZUN) + UZUN) % UZUN, e = floor(k / (2 * h)), t = k - e * 2 * h - h; return e === 0 ? [t, -h, PI / 2] : e === 1 ? [h, t, 0] : e === 2 ? [-t, h, -PI / 2] : [-h, -t, PI]; };
 /** Tomosha qilib yuruvchilar (obidalar atrofida): tasodifiy yo'nalish, devordan qaytadi */
 function sayr(p, q, dt) { if (hypot(p.x - q.x, p.z - q.z) > 70 || p.y > 3) { for (let n = 0; n < 8; n++) { const f = random() * 6.28, r = 18 + random() * 45, o = { x: q.x + sin(f) * r, z: q.z + cos(f) * r }, a = { ...o }; tos().push(o, .5, .15, 1.6, .4); if (hypot(o.x - a.x, o.z - a.z) > .1 || hudud(o.x, o.z) === 'shahar') continue; p.x = o.x; p.z = o.z; p.y = yerda(o.x, o.z, .8); p.a = random() * 6.28; break; } p.tm = 2 + random() * 5; } p.tm -= dt; if (p.tm < -3 - (p.sc * 50) % 4) { p.tm = 3 + random() * 7; p.a += (random() - .5) * 3; } const mv = p.tm > 0; if (mv) { p.x += sin(p.a) * 1.25 * dt; p.z += cos(p.a) * 1.25 * dt; const n = tos().push(p, .34, p.y, 1.6, .4); if (n) p.a = atan2(n.x, n.z) + (random() - .5) * 1.6; const f = yerda(p.x, p.z, p.y, .5); p.y += clamp(f - p.y, -3 * dt, 3 * dt); p.ph += dt * 5; } return mv; }
-const odam = (sl, x, y, z, a, ph, amp, pose, sc, d) => { G.people.set(sl, x, y, z, a, ph, amp, pose, sc); const m = G.people.s[sl].children[0]; m.castShadow = d < 26; };
+const odam = (sl, x, y, z, a, ph, amp, pose, sc, d) => { G.people.set(sl, x, y, z, a, ph, amp, pose, sc); };
 export function piyodaQadam(dt, q = mode.in ? car : P) {
   const joy = hudud(q.x, q.z), tashqi = joy !== 'shahar', R = ekran.hiQ > 1 ? 72 : 45, soat = S.hour, tun = soat < 6 || soat > 23, soni = mode.sahna ? 0 : tashqi ? 14 : tun ? 10 : NP; if (mode.sahna) return;
   peds.forEach((p, i) => {

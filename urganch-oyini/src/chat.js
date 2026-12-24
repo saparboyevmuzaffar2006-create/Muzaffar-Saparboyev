@@ -48,7 +48,7 @@ export function chatKeldi(m) {
 export const suhbatlarKeldi = L => { suh = L; N.xab = L.reduce((a, s) => a + s.y, 0); chiz(); belgi(); };
 export const suhbatKeldi = m => { X.set(m.p, m.L); N.xab = m.xab; if (kim?.p === m.p) kim.n = m.n; chiz(); belgi(); };
 // telefon klaviaturasi ochilganda chat ekranning ko'rinib turgan qismida qoladi
-{ const v = window.visualViewport, q = () => { const s = document.documentElement.style; s.setProperty('--vh', round(v.height) + 'px'); s.setProperty('--vt', round(v.offsetTop) + 'px'); }; if (v) { v.addEventListener('resize', q); v.addEventListener('scroll', q); q(); } }
+{ const v = window.visualViewport, q = () => { const s = document.documentElement.style; s.setProperty('--vh', round(v.height) + 'px'); s.setProperty('--vt', round(v.offsetTop) + 'px'); }; window.klav = h => { const s = document.documentElement.style; s.setProperty('--kb', h + 'px'); s.setProperty('--vh', innerHeight - h + 'px'); document.body.classList.toggle('klav', h > 0); if (h) document.activeElement?.scrollIntoView?.({ block: 'center' }); }; /* Android ilova chaqiradi */ if (v) { v.addEventListener('resize', q); v.addEventListener('scroll', q); q(); } }
 
 // ---------- o'yinchi kartasi ----------
 /** Yaqindagi, ro'yxatdagi yoki chatdagi o'yinchi bilan nima qilish mumkin */

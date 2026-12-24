@@ -131,7 +131,7 @@ export const net = Object.assign(N, {
   /** Boshqa o'yinchi hovlisi eshigi menga ochiqmi */
   kirsaBoladi: (no, e) => !e.kir || e.kir === 1 && dostmi(e.pid) || (N.taklif.get(no)?.t || 0) > Date.now(),
   jihozlar(no) { const j = jih.get(no); if (j) return j.kut && performance.now() - j.kut > 6000 ? (jih.delete(no), null) : j.j || null; if (N.ok && yubor({ t: 'jih', no })) jih.set(no, { kut: performance.now() }); return null; },
-  nuqtalar: () => yonidagilar(koringanlar()), dots: () => mode.sahna ? [] : koringanlar(), odamlar(L) { if (mode.sahna) return; for (const o of odamlar.values()) if (o.kor && o.m !== 6) L.push([o.x, o.y, o.z, o.m === 1 && abs(o.v) < 9 ? 1 : 0]); },
+  nuqtalar: () => yonidagilar(koringanlar()), dots: () => koringanlar(), odamlar(L) { if (mode.sahna) return; for (const o of odamlar.values()) if (o.kor && o.m !== 6) L.push([o.x, o.y, o.z, o.m === 1 && abs(o.v) < 9 ? 1 : 0]); },
   dokonOl(no, tur) { jonat(); if (!yubor({ t: 'dok', no, tur })) toast('Aloqa yo‘q, birozdan keyin urinib ko‘ring'); }, photo(k, d) { yubor({ t: 'rasm', k, d }); },
   tick(dt) { if (!N.on || !kirgan) return; soT -= dt; if ((navT -= dt) <= 0 && yub < oxirgi()) { navT = .1; jonat(); } if ((holT -= dt) < 0) holat(); if ((pingT -= dt) < 0) { pingT = 25; pingV = performance.now(); yubor({ t: 'ping' }); } joyYubor(dt); odamYur(dt); },
   chiz(dt) { if (!kirgan) return; odamChiz(dt); ovozQadam(dt); }, holat(z) { holat(z); }, async save() { if (!kirgan) return; holat(); jonat(); await new Promise(r => setTimeout(r, 60)); },

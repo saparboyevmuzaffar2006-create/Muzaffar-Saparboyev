@@ -1,11 +1,15 @@
 package uz.urganch.hayot;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.*;
 import java.io.InputStream;
@@ -15,10 +19,14 @@ import java.util.Map;
 /** O'yin sahifasini ilova ichidagi fayllardan to'liq ekranda ochadi. Internet faqat onlayn shahar uchun kerak. */
 public class MainActivity extends Activity {
     static final String HOST = "oyin.local";
+    static final int MIK = 7;
     WebView web;
+    PermissionRequest sorov;
+    int klav = 0;
 
     static String mime(String p) {
         if (p.endsWith(".html")) return "text/html";
+        if (p.endsWith(".js")) return "text/javascript"; if (p.endsWith(".txt")) return "text/plain";
         if (p.endsWith(".webp")) return "image/webp"; if (p.endsWith(".png")) return "image/png";
         if (p.endsWith(".json")) return "application/json";
         if (p.endsWith(".woff2")) return "font/woff2";
@@ -66,10 +74,49 @@ public class MainActivity extends Activity {
                 finish(); startActivity(new Intent(MainActivity.this, MainActivity.class)); return true;
             }
         });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest r) { runOnUiThread(() -> mikrofon(r)); }
+            @Override public void onPermissionRequestCanceled(PermissionRequest r) { if (sorov == r) sorov = null; }
+        });
         setContentView(web);
         full();
+        klaviatura();
         String k = b == null ? kod(getIntent()) : null;
         web.loadUrl("https://" + HOST + "/" + (k == null ? "" : "#k=" + k));
+    }
+
+    /** Ovozli chat: faqat o'yin sahifasiga va faqat mikrofonga ruxsat. O'yinchi mikrofon tugmasini bosgandagina so'raladi. */
+    void mikrofon(PermissionRequest r) {
+        String[] q = r.getResources();
+        if (!HOST.equals(r.getOrigin().getHost()) || q.length != 1 || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(q[0])) { r.deny(); return; }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { r.grant(q); return; }
+        if (sorov != null) sorov.deny();
+        sorov = r;
+        requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, MIK);
+    }
+
+    @Override public void onRequestPermissionsResult(int c, String[] p, int[] g) {
+        if (c != MIK || sorov == null) return;
+        PermissionRequest r = sorov; sorov = null;
+        if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) r.grant(r.getResources()); else r.deny();
+    }
+
+    /** Klaviatura balandligini sahifaga aytadi: chat va yozish maydoni uning tepasida turadi (to'liq ekranda oyna o'zi kichraymaydi). */
+    @SuppressWarnings("deprecation") void klaviatura() {
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            web.setOnApplyWindowInsetsListener((v, i) -> { klavBer(i.getInsets(WindowInsets.Type.ime()).bottom); return v.onApplyWindowInsets(i); });
+        } else {
+            View d = getWindow().getDecorView();
+            d.getViewTreeObserver().addOnGlobalLayoutListener(() -> { Rect r = new Rect(); d.getWindowVisibleDisplayFrame(r); int h = d.getHeight(), k = h - r.bottom; klavBer(k > h * .15 ? k : 0); });
+        }
+    }
+
+    void klavBer(int px) {
+        if (px == klav) return;
+        klav = px;
+        web.evaluateJavascript("window.klav && klav(" + Math.round(px / getResources().getDisplayMetrics().density) + ")", null);
     }
 
     /** Brauzerdan qaytgan bir martalik kirish kodi. Uni faqat kirishni boshlagan telefon ishlata oladi. */
