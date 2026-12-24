@@ -26,6 +26,6 @@ export function hud() {
 /** Tez o'zgaradigan ko'rsatkichlar: soat, tezlik, vites */
 export function hudTez() {
   const h = floor(S.hour); $('clock').textContent = `${String(h).padStart(2, '0')}:${String(floor((S.hour - h) * 6) * 10).padStart(2, '0')}`; const D = mode.in; $('hud').classList.toggle('drive', D); $('hud').classList.toggle('yol', !!mode.yol); $('dash').hidden = !D;
-  if (D) { $('spd').textContent = round(Math.abs(car.v) * 3.6); $('fuel').style.width = min(100, max(0, (S.fuel[S.car] ?? 0) / CARS[S.car].tank * 100)) + '%'; for (const b of $('kpp').children) b.classList.toggle('on', b.dataset.g === car.g); $('qol').classList.toggle('on', !!car.qol); $('vit').textContent = car.g === 'D' ? 'D' + (car.vit || 1) : car.g; }
+  if (D) { $('spd').textContent = round(Math.abs(car.v) * 3.6); $('fuel').style.width = min(100, max(0, (S.fuel[S.car] ?? 0) / CARS[S.car].tank * 100)) + '%'; $('qol').classList.toggle('on', !!car.qol); $('vit').textContent = car.g === 'D' ? 'D' + (car.vit || 1) : car.g; }
 }
 void P; void dist;

@@ -1,4 +1,4 @@
-// O'z mashinasi: gaz, tormoz, qo'l tormozi, avtomat korobka (P R N D), burilish, sirpanish, to'qnashuv, yoqilg'i
+// O'z mashinasi: gaz, tormoz, qo'l tormozi, avtomat korobka (vitesni gaz va tormoz o'zi almashtiradi), burilish, sirpanish, to'qnashuv, yoqilg'i
 import * as T from 'three';
 import { scene } from './sahna.js';
 import { CARS } from './data.js';
@@ -17,15 +17,15 @@ export const mashinaKor = k => { if (carM) carM.visible = k; };
 /** Vites. Yurib ketayotganda P va qarama-qarshi yo'nalish qo'yilmaydi */
 export function vites(g) { if (!mode.in || car.g === g) return; if (g === 'P' && abs(car.v) > 1 || g === 'R' && car.v > 1.2 || g === 'D' && car.v < -1.2) return toast('Avval to‘xtang'); car.g = g; sound(240, .05, 'square', .04); }
 const UZAT = [0, .14, .28, .46, .7, 1.02]; // avtomat korobkaning 5 pog'onasi (eng katta tezlikdan ulush)
-let quruq = false, chir = 0;
+let quruq = false, chir = 0, kutR = 0;
 export function mashinaQadam(dt) {
   const c = CARS[S.car]; let gas = 0, brk = 0, st = 0, qol = car.qol;
-  if (mode.in) { // klaviatura: oldinga va orqaga tugmalari vitesni o'zi almashtiradi
-    if (keys.u) { if (car.v < -.4) brk = 1; else { vites('D'); gas = 1; } } if (keys.d) { if (car.v > .4) brk = 1; else { vites('R'); gas = 1; } } gas = max(gas, inp.gas); brk = max(brk, inp.brk); if (gas && !brk && car.g === 'P') vites('D'); st = inp.rul; if (keys.b || inp.qol) qol = 1; if (gas && car.qol && !keys.b) { car.qol = 0; qol = keys.b || inp.qol ? 1 : 0; }
+  if (mode.in) { // gaz oldinga yurgizadi; tormoz avval to'xtatadi, bosib turilsa bir lahzadan keyin orqaga yurgizadi
+    const o = keys.u || inp.gas, t = keys.d || inp.brk; if (!t) kutR = 0; if (t && (car.v > .4 || o)) { brk = 1; kutR = .35; } else if (t && kutR > 0) { brk = 1; kutR -= dt; } else if (t) { vites('R'); gas = 1; } else if (o) { if (car.v < -.4) brk = 1; else { vites('D'); gas = 1; } } st = inp.rul; if (keys.b || inp.qol) qol = 1; if (gas && car.qol && !keys.b) { car.qol = 0; qol = keys.b || inp.qol ? 1 : 0; }
   } else { qol = 1; car.g = 'P'; }
   car.gas += clamp(gas - car.gas, -dt * 6, dt * 3.4); car.brk += clamp(brk - car.brk, -dt * 9, dt * 7); const F = S.fuel[S.car] ?? 0, bosh = F <= 0, top = bosh ? 4.5 : c.max, tr = car.g === 'R' ? 8 : top, yo = car.g === 'R' ? -1 : car.g === 'D' ? 1 : 0, sv = abs(car.v); if (mode.in && bosh && !quruq) toast('Yoqilg‘i tugadi. Sekin yurib shoxobchaga boring'); quruq = bosh;
   // tortish, tormoz, qarshilik
-  let a = 0; if (yo) { const v = car.v * yo; a = yo * c.acc * (car.g === 'R' ? .62 : 1) * car.gas * max(0, 1 - max(0, v / tr) ** 1.7); if (!car.gas && !car.brk && v < 1.6 && !qol && !bosh && mode.in) a += yo * .7; } // avtomat: tormoz qo'yib yuborilsa sekin siljiydi
+  let a = 0; if (yo) { const v = car.v * yo; a = yo * c.acc * (car.g === 'R' ? .62 : 1) * car.gas * max(0, 1 - max(0, v / tr) ** 1.7); }
   let sek = .18 + sv * .032 + sv * sv * .0009 + car.brk * 12.5 + (qol ? 6.2 : 0) + (car.g === 'P' ? 9 : 0); const dv = sek * dt; car.v += a * dt; car.v = abs(car.v) <= dv && !(a && car.brk < .1 && !qol) ? (a && !qol && car.brk < .1 ? car.v : 0) : car.v - sign(car.v) * dv;
   // burilish: old g'ildirak rulga, tezlik oshsa kamroq buriladi; shina ushlay olmasa sirpanadi
   car.st = lerp(car.st, st, min(1, dt * 13)); const ang = car.st * lerp(.62, .075, clamp(sv / 34, 0, 1)), g = qol && sv > 3 ? 1 : 0, wm = 9.2 / max(1, sv); let w = car.v / (c.L * .6) * Math.tan(ang); w = clamp(w, -wm, wm) * (g ? 1.5 : 1); car.w += (w - car.w) * min(1, dt * (g ? 5 : 11));

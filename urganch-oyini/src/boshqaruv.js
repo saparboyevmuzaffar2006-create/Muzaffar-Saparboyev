@@ -1,8 +1,7 @@
-// Boshqaruv: joystik, dumaloq rul yoki strelkalar, gaz, tormoz, qo'l tormozi, vites, kamera, klaviatura
+// Boshqaruv: joystik, < > strelkalar yoki dumaloq rul, gaz, tormoz (to'xtagach orqaga ham yurgizadi), qo'l tormozi, kamera, klaviatura
 import { cv } from './sahna.js';
 import { $, S, G, P, car, mode, clamp, hypot, abs, min, sign, wrap, atan2, PI } from './umumiy.js';
 import { ochiq, close, saqla } from './ekran.js';
-import { vites } from './mashina.js';
 import { ishqala } from './ishlar.js';
 export const keys = {}, touch = { x: 0, y: 0 }, inp = { x: 0, y: 0, gas: 0, brk: 0, qol: 0, rul: 0 };
 const code = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', Space: 'b' };
@@ -10,7 +9,7 @@ export const qoyvor = () => { for (const k in keys) keys[k] = 0; inp.gas = inp.b
 addEventListener('keydown', e => {
   if (!G.playing) return; if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') { if (e.code === 'Escape') { e.target.blur(); close(); } return; }
   if (code[e.code]) { if (!ochiq()) e.preventDefault(); keys[code[e.code]] = 1; } if (e.repeat) return; if (e.code === 'Escape') return ochiq() ? close() : G.telefon(); if (ochiq()) return;
-  const f = { KeyE: () => $('act').click(), KeyF: () => $('carbtn').click(), KeyM: () => $('mapbox').click(), KeyC: () => kameraTur(), KeyT: () => { e.preventDefault(); $('chatb').click(); }, KeyV: () => G.ovoz?.bos(1), KeyR: () => vites('R'), KeyP: () => vites('P'), KeyN: () => vites('N') }[e.code]; f?.();
+  const f = { KeyE: () => $('act').click(), KeyF: () => $('carbtn').click(), KeyM: () => $('mapbox').click(), KeyC: () => kameraTur(), KeyT: () => { e.preventDefault(); $('chatb').click(); }, KeyV: () => G.ovoz?.bos(1) }[e.code]; f?.();
 });
 addEventListener('keyup', e => { if (code[e.code]) keys[code[e.code]] = 0; if (e.code === 'KeyV') G.ovoz?.bos(0); }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; }); addEventListener('contextmenu', e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
 
@@ -19,7 +18,6 @@ addEventListener('keyup', e => { if (code[e.code]) keys[code[e.code]] = 0; if (e
   st.onpointerdown = e => { id = e.pointerId; st.setPointerCapture(id); mv(e); }; st.onpointermove = e => e.pointerId === id && mv(e); st.onpointerup = st.onpointercancel = st.onlostpointercapture = up; }
 // ---------- pedallar: bosib turiladi ----------
 for (const k of ['gas', 'brk', 'qol']) { const el = $(k), off = () => { inp[k] = 0; el.classList.remove('bos'); }; el.onpointerdown = e => { el.setPointerCapture(e.pointerId); if (k === 'qol' && abs(car.v) < .6) { car.qol = car.qol ? 0 : 1; return; } inp[k] = 1; el.classList.add('bos'); }; el.onpointerup = el.onpointercancel = el.onlostpointercapture = off; }
-$('kpp').onclick = e => { const g = e.target.dataset.g; if (g) vites(g); };
 
 // ---------- rul ----------
 const RM = 2.5, SAFAR = Array.from({ length: 16 }, (_, i) => i * 22.5); let ra = 0, rid = null, eski = 0, sa = 0; const sb = { l: 0, r: 0 };
@@ -30,7 +28,8 @@ export const RULLAR = [
   ['O‘yma yog‘och', `<circle cx="100" cy="100" r="84" fill="none" stroke="#8a4a1c" stroke-width="24"/><circle cx="100" cy="100" r="95" fill="none" stroke="#5a2c0e" stroke-width="3"/><circle cx="100" cy="100" r="73" fill="none" stroke="#5a2c0e" stroke-width="3"/>${SAFAR.map(a => `<path transform="rotate(${a} 100 100)" d="M100 9q9 7 0 14q-9-7 0-14z" fill="#e2ae6c"/><circle transform="rotate(${a + 11.25} 100 100)" cx="100" cy="16" r="3" fill="#e2ae6c"/>`).join('')}<path d="M26 91h48v18H26zM126 91h48v18h-48zM91 126h18v50H91z" fill="#733a14"/><circle cx="100" cy="100" r="31" fill="#8a4a1c" stroke="#e2ae6c" stroke-width="3"/><path d="M100 76l7 17 17 7-17 7-7 17-7-17-17-7 17-7z" fill="#e2ae6c"/>`],
   ['Koshin', `<circle cx="100" cy="100" r="84" fill="none" stroke="#0d6f86" stroke-width="24"/><circle cx="100" cy="100" r="95" fill="none" stroke="#f4ead6" stroke-width="3"/><circle cx="100" cy="100" r="73" fill="none" stroke="#f4ead6" stroke-width="3"/>${SAFAR.map((a, i) => `<path transform="rotate(${a} 100 100)" d="M100 7l7 9-7 9-7-9z" fill="${i % 2 ? '#f4ead6' : '#1c3f7a'}"/><path transform="rotate(${a + 11.25} 100 100)" d="M100 11l3 5-3 5-3-5z" fill="#38b3c4"/>`).join('')}<path d="M26 91h48v18H26zM126 91h48v18h-48zM91 126h18v50H91z" fill="#1c3f7a"/><circle cx="100" cy="100" r="33" fill="#0d6f86" stroke="#f4ead6" stroke-width="3"/><path d="M100 72l8 12 14-3-3 14 12 8-12 8 3 14-14-3-8 12-8-12-14 3 3-14-12-8 12-8-3-14 14 3z" fill="#f4ead6"/><circle cx="100" cy="103" r="9" fill="#1c3f7a"/>`],
 ];
-export function rulTur() { const s = S.soz.rul ? 1 : 0; $('hud').classList.toggle('strel', !!s); $('rul').innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true">${RULLAR[S.soz.ruld | 0]?.[1] || RULLAR[0][1]}</svg>`; }
+/** soz.bur: 0 - strelkalar (odatiy), 1 - dumaloq rul */
+export function rulTur() { $('hud').classList.toggle('strel', !S.soz.bur); ra = sa = 0; rid = null; sb.l = sb.r = 0; $('rul').innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true">${RULLAR[S.soz.ruld | 0]?.[1] || RULLAR[0][1]}</svg>`; }
 { const el = $('rul'), bur = e => { const r = el.getBoundingClientRect(); return atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); }, off = e => { if (e.pointerId === rid) rid = null; };
   el.onpointerdown = e => { rid = e.pointerId; el.setPointerCapture(rid); eski = bur(e); }; el.onpointermove = e => { if (e.pointerId !== rid) return; const b = bur(e); ra = clamp(ra + wrap(b - eski), -RM, RM); eski = b; }; el.onpointerup = el.onpointercancel = el.onlostpointercapture = off;
   for (const [id, k] of [['chap', 'l'], ['ong', 'r']]) { const b = $(id), o = () => { sb[k] = 0; b.classList.remove('bos'); }; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); sb[k] = 1; b.classList.add('bos'); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = o; } }
@@ -44,7 +43,7 @@ $('kam').onclick = kameraTur;
 /** Har kadrda: kiritishni bitta joyga yig'adi */
 export function boshqar(dt) {
   inp.x = clamp((keys.r ? 1 : 0) - (keys.l ? 1 : 0) + touch.x, -1, 1); inp.y = clamp((keys.u ? 1 : 0) - (keys.d ? 1 : 0) + touch.y, -1, 1); if (!mode.in) { ra = sa = 0; inp.rul = 0; return; }
-  const kl = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); if (S.soz.rul) { const t = clamp(sb.r - sb.l + kl, -1, 1), k = dt * (t ? 3.4 : 7); sa += clamp(t - sa, -k, k); inp.rul = sa; ra = sa * 1.2; }
+  const kl = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); if (!S.soz.bur) { const t = clamp(sb.r - sb.l + kl, -1, 1), k = dt * (t ? 3.4 : 7); sa += clamp(t - sa, -k, k); inp.rul = sa; ra = sa * 1.2; }
   else { if (rid === null) { if (kl) ra = clamp(ra + kl * dt * 6, -RM * .92, RM * .92); else ra -= ra * min(1, dt * (3.5 + min(7, abs(car.v) * .6))); } inp.rul = sign(ra) * (abs(ra) / RM) ** 1.25; $('rul').firstElementChild.style.transform = `rotate(${(ra * 180 / PI).toFixed(1)}deg)`; }
 }
 void P;

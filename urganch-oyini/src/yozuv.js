@@ -1,10 +1,10 @@
 // Peshtaxta va lavhalardagi yozuvlar: bitta katta tasvir (atlas), bitta chizish
 import * as T from 'three';
 import { U } from './tekstura.js';
-const W = 512, H = 80, UST = 4, QAT = 25, N = UST * QAT;
+const W = 512, H = 80, UST = 2, QAT = 25, N = 100; // ko'pi bilan 50 xil yozuv, 100 ta lavha
 export class Yozuvlar {
   constructor(scene) {
-    this.c = document.createElement('canvas'); this.c.width = W * UST; this.c.height = 2048; this.x = this.c.getContext('2d'); this.t = new T.CanvasTexture(this.c); this.t.colorSpace = T.SRGBColorSpace; this.t.anisotropy = 4; this.joy = new Map; this.navbat = Array.from({ length: N }, (_, i) => i);
+    this.c = document.createElement('canvas'); this.c.width = W * UST; this.c.height = 2048; this.x = this.c.getContext('2d'); this.t = new T.CanvasTexture(this.c); this.t.colorSpace = T.SRGBColorSpace; this.t.anisotropy = 4; this.joy = new Map; this.navbat = Array.from({ length: UST * QAT }, (_, i) => i);
     const g = new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1, 1)); this.uv = new T.InstancedBufferAttribute(new Float32Array(N * 4), 4); this.uv.setUsage(T.DynamicDrawUsage); g.setAttribute('joy', this.uv); const m = new T.MeshStandardMaterial({ map: this.t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: .8, emissive: 0xffffff, emissiveMap: this.t });
     m.onBeforeCompile = s => { s.uniforms.tun = U.tun; s.vertexShader = 'attribute vec4 joy;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=joy.xy+uv*joy.zw;vEmissiveMapUv=vMapUv;'); s.fragmentShader = 'uniform float tun;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=.06+tun*.5;'); };
     this.m = new T.InstancedMesh(g, m, N); this.m.frustumCulled = false; this.m.count = 0; this.m.renderOrder = 2; scene.add(this.m); this.O = new T.Object3D;

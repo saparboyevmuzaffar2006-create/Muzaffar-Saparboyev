@@ -14,9 +14,12 @@ void main(){vec3 n=normalize(v);float a=atan(n.z,n.x)/6.28319+.5,y=clamp(asin(cl
 vec3 q=n*150.;float st=step(.997,hs(floor(q)))*smoothstep(.34,.1,length(fract(q)-.5))*smoothstep(.05,.3,n.y);vec3 ng=mix(vec3(.022,.036,.075),vec3(.004,.008,.024),pow(max(n.y,0.),.5))+st*.7;float mo=dot(n,s);ng+=nt*(smoothstep(.9993,.9995,mo)*vec3(.9,.92,.85)+pow(max(mo,0.),60.)*.05);
 c=mix(c,ng+c*.03,nt);c=mix(gr,c,smoothstep(lo,lo+.17,n.y));gl_FragColor=vec4(c*gain,1.);
 #include <colorspace_fragment>
-}` })); sky.frustumCulled = false; scene.add(sky);
+}` })); sky.frustumCulled = false; sky.renderOrder = 9; scene.add(sky);
+// Avval yaqindagilar, keyin uzoqdagilar, eng oxirida osmon chiziladi: to'silgan joy ikki marta bo'yalmaydi. Masofa pog'onalari ichida bir xil materiallar yonma-yon turadi. yq - ko'p nusxali to'rdagi eng yaqin nusxa masofasi
+const pog = d => d < 8 ? 0 : d < 25 ? 1 : d < 60 ? 2 : d < 150 ? 3 : 4;
+R.setOpaqueSort((a, b) => { if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder; if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder; const p = a.object.yq ?? a.z, q = b.object.yq ?? b.z; return pog(p) - pog(q) || a.material.id - b.material.id || p - q || a.id - b.id; });
 const pm = new T.PMREMGenerator(R), envS = new T.Scene, envSky = sky.clone(); envSky.material = sky.material.clone(); envSky.material.uniforms = envU; envSky.scale.setScalar(.05); envS.add(envSky); let envT = null, envKey = ''; // osmon yorug'ligi: bino, mashina va odamga tushadi
-const bakeEnv = () => { const k = `${skyU.kd.value.toFixed(1)}|${skyU.nt.value.toFixed(1)}`; if (k === envKey) return; envKey = k; envU.gr.value.setHex(0x6b6250).multiplyScalar(1 - skyU.nt.value * .93); skyU.gain.value = 1.7; const t = pm.fromScene(envS, .01, .1, 200); skyU.gain.value = 1; scene.environment = t.texture; envT?.dispose(); envT = t; };
+const bakeEnv = () => { const k = `${skyU.kd.value.toFixed(1)}|${skyU.nt.value.toFixed(1)}`; if (k === envKey) return; envKey = k; envU.gr.value.setHex(0x6b6250).multiplyScalar(1 - skyU.nt.value * .93); skyU.gain.value = 1.7; const t = pm.fromScene(envS, .01, .1, 200); skyU.gain.value = 1; scene.environment = t.texture; envT?.dispose(); envT = t; pm._pingPongRenderTarget?.dispose(); };
 const cs = ['#0b1424', '#c3d5e3', '#d9a98c'].map(c => new T.Color(c)), azi = v => Math.atan2(v.z, v.x) / (2 * PI) + .5;
 /** Soatga qarab yorug'lik. Tun ulushini (0..1) qaytaradi */
 export function daylight(h) {

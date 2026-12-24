@@ -18,7 +18,7 @@ export class Muhit {
   async yukla(on = () => { }) {
     await teksturalar(on); const o = this.o, olam = this.olam = new Olam(this.scene, o); o.oldin?.(olam); const a = shahar(), b = xiva(), c = safar(), G = [...a.G, ...b.G, ...c.G], keys = new Set(G.flatMap(g => g.L.map(p => p.k))); for (const k of ['dokon:1', 'dokon:2', 'dokon:3', 'dokon:4', 'uy:0', 'uy:1', 'uy:2', 'hovyer:0', 'hovyer:1', 'hovyer:2', 'dar:0', 'dar:1', 'dar:2', 'dar:3', 'hov:tapchan', 'hov:ishkom', 'hov:hovuz', 'hov:garaj', 'hov:tandir', 'hov:orindiq']) keys.add(k);
     await olam.yukla(keys, on); for (const g of G) olam.qoy(g.id, g.L); HOVLILAR.forEach((_, n) => this.hovliQoy(n)); SHOPS.forEach((_, n) => this.dokonQoy(n));
-    const d = this.yer = new T.Mesh(dasht(), devorMat()); d.receiveShadow = true; d.frustumCulled = false; this.scene.add(d);
+    const d = this.yer = new T.Mesh(dasht(), devorMat()); d.receiveShadow = true; d.frustumCulled = false; d.yq = 900; this.scene.add(d);
     this.tabiat = new Tabiat(this.scene, this.R, [...a.T, ...b.T, ...c.T]); this.yoz = new Yozuvlar(this.scene); this.fon = []; this.sv = []; for (const g of G) for (const p of g.L) { if (p.k === 'kch:fonar') this.fon.push(p); else if (p.k === 'kch:svet') this.sv.push(p); } this.#chiroqlar(); this.vaqt = 9;
   }
   /** Hovlini qayta quradi. u berilmasa: egasi yo'q, tayyor uy */
@@ -42,8 +42,10 @@ export class Muhit {
   }
   /** Yaqindagi daraxt tanalari to'siq bo'ladi */
   #daraxtTosiq(P) { const T0 = this.olam.tos, F = this.dt ||= new Map; for (const [k, o] of this.tabiat.k) { const d = max(abs(o.x - P.x), abs(o.z - P.z)); if (d < 60 && !F.has(k)) { F.set(k, o); T0.qosh(o, o.l.filter(t => t.t < 3).map(t => { const r = .16 + t.s * .07; return [t.x - r, t.x + r, t.z - r, t.z + r, t.y - .5, t.y + 3]; })); } else if (d > 85 && F.has(k)) { F.delete(k); T0.ol(o); } } }
-  yur(dt, P, cam) { if (this.yoq) return; this.vaqt += dt; this.olam.yur(dt, P, cam); if (this.vaqt > .35) { this.vaqt = 0; this.#yaqin(P); } this.tabiat.yur(P, cam, maysami); }
+  yur(dt, P, cam) { if (this.yoq) return; this.vaqt += dt; this.olam.yur(dt, P, cam); if (this.vaqt > .35) { this.vaqt = 0; this.#yaqin(P); } this.tabiat.yur(P, cam, maysami, this.olam); }
   /** Butun dunyoni yashiradi (kichik safar sahnasi vaqtida) */
-  kor(k) { for (const o of [this.olam.g, this.yer, this.tabiat.g, this.yoz.m, this.pool, this.sig]) o.visible = k; this.yoq = !k; }
+  kor(k) { for (const o of [this.olam.g, this.yer, this.tabiat.g, this.yoz.m, this.pool, this.sig]) o.visible = k; this.yoq = !k; if (!k) this.olam.ufq.bor = false; else this.olam.ue = 1; }
+  /** Odam yoki mashina (x, z; yarim eni r, balandligi h) yaqin devorlar ortida ko'rinmay qolganmi */
+  yashirin(x, z, r, h) { return !this.yoq && this.olam.yashirin(x - r, x + r, z - r, z + r, h); }
   sifat(k) { this.olam.sif = k; this.tabiat.sif = k; U.rel.value = k > .75 ? 1 : 0; }
 }

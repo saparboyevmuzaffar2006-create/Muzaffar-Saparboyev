@@ -3,16 +3,26 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Q, TEKIS, M, QSON } from './qatlam.js';
 import { fayl, KAM } from './fayl.js';
+import { siqBor, siqil, bosh } from './siq.js';
 export { M, QSON };
 const rasm = u => new Promise((ok, xato) => { const i = new Image; i.onload = () => ok(i); i.onerror = () => xato(new Error('Rasm ochilmadi: ' + u)); i.src = u; });
 let rangT, relT; export const U = { ich: { value: .4 }, tun: { value: 0 }, rel: { value: 1 } };
+/** Siqilgan qatlamlar (siq.js). Birortasi chiqmasa null: unda hammasi oddiy yo'l bilan yuklanadi */
+async function siqiq(kalit, w, srgb, on) {
+  const D = kalit.length; let m = null; const ok = await Promise.all(kalit.map(async (k, i) => { const s = typeof k === 'string' ? await siqil(`assets/q/${k}.webp`, { w, h: w, ag: 1, srgb }) : k; if (!s) return false; m ||= s.L.map(([width, height, , z]) => ({ data: new Uint8Array(z * D), width, height, z })); s.L.forEach(([, , j, z], l) => m[l].data.set(s.o.subarray(j, j + z), z * i)); on(); return true; }));
+  if (ok.includes(false)) return null; const t = bosh(new T.CompressedArrayTexture(m, w, w, D, T.RGBA_ASTC_4x4_Format)); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; return t;
+}
 export async function teksturalar(on = () => {}) {
-  const kam = KAM, S = kam ? 256 : 512, N = kam ? 128 : 256, D = Q.length, a = new Uint8Array(S * S * 4 * D), b = new Uint8Array(N * N * 4 * D).fill(128);
+  if (await siqBor() && (rangT = await siqiq(Q.map(([k]) => k), 512, true, on))) { relT = await oddiy(on, true); return; }
+  await oddiy(on);
+}
+async function oddiy(on, faqatRelyef) {
+  const kam = KAM, S = kam ? 256 : 512, N = kam ? 128 : 256, D = Q.length, a = faqatRelyef ? null : new Uint8Array(S * S * 4 * D), b = new Uint8Array(N * N * 4 * D).fill(128);
   const joy = async (k, i, w, buf) => { const im = await rasm(fayl(`assets/q/${k}.webp`)), c = document.createElement('canvas'); c.width = c.height = w; const x = c.getContext('2d', { willReadFrequently: true }); x.translate(0, w); x.scale(1, -1); x.drawImage(im, 0, 0, w, w); buf.set(x.getImageData(0, 0, w, w).data, i * w * w * 4); on(); };
   for (let i = 0; i < D; i++) if (TEKIS.has(Q[i][0])) for (let q = i * N * N * 4, e = q + N * N * 4; q < e; q += 4) b[q + 2] = 255;
-  await Promise.all(Q.flatMap(([k], i) => TEKIS.has(k) ? [joy(k, i, S, a)] : [joy(k, i, S, a), joy(k + '_n', i, N, b)]));
+  await Promise.all(Q.flatMap(([k], i) => [...a ? [joy(k, i, S, a)] : [], ...TEKIS.has(k) ? [] : [joy(k + '_n', i, N, b)]]));
   const mk = (d, w, srgb) => { const t = new T.DataArrayTexture(d, w, w, D); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; setTimeout(() => { t.image.data = null; }); }; return t; }; // videokartaga o'tgach, xotiradagi nusxa kerak emas
-  rangT = mk(a, S, 1); relT = mk(b, N, 0);
+  if (faqatRelyef) return mk(b, N, 0); rangT = mk(a, S, 1); relT = mk(b, N, 0);
 }
 const PR = Q.map(([, , r, m, n, y]) => new T.Vector4(r, m, n, y || 0));
 /** Bino materiali. Atributlar: position, normal, uv (takror birligida), color (rgb = √rang, a = ichki yorug'lik), aux (qatlam, soya, .., ..) */

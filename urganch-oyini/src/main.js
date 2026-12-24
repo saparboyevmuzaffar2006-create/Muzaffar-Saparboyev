@@ -1,7 +1,7 @@
 // O'yin: barcha qismlarni ulaydi. Asosiy sikl, boshlanish, sifat
 import * as T from 'three';
 import { A } from './assets.js';
-import { scene, cam, R, daylight, sunAt, ekran, size, sun } from './sahna.js';
+import { cv, scene, cam, R, daylight, sunAt, ekran, size, sun } from './sahna.js';
 import { $, S, G, P, car, mode, saqlangan, qurilmaga, almashtir, joylashuv, hNow, min, max, abs, floor, ceil, round, sin, cos, PI, hypot, clamp, random, dist, once, ochir, tugma } from './umumiy.js';
 import { People } from './people.js';
 import { Muhit } from './muhit.js';
@@ -26,6 +26,7 @@ import { telefon, sozQolla } from './telefon.js';
 import { net } from './net.js';
 import { ovoz } from './ovoz.js';
 import { ls } from './aloqa.js';
+import { KAM } from './fayl.js';
 G.net = net; G.ovoz = ovoz; G.car = car; const people = G.people = new People(scene, A.people); people.cam = cam;
 const beam = new T.Mesh(new T.CylinderGeometry(1.1, 1.1, 26, 20, 1, true).translate(0, 13, 0), new T.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: .38, side: T.DoubleSide, depthWrite: false })); beam.visible = false; scene.add(beam);
 /** Do'kon qaysi savdogarniki: sotuvchi kerakmi (o'yinchi do'konida yollangan bo'lsa turadi) */
@@ -67,7 +68,7 @@ function qadam(dt, now, rasm) {
   acc += dt; if (acc > 12) { acc = 0; saqla(); }
 }
 /** Telefon qiynalsa sifat o'zi kamayadi (piksel, ko'rish masofasi, soya), bemalol chizsa bir pog'ona qaytadi. Daraja shu qurilmada eslab qolinadi */
-let bosqich = clamp(+ls.get('urganch-sifat') || 0, 0, 5), chek = 0; const olch = { n: 0, t: 0, past: 0, yax: 0, kut: 0 };
+let bosqich = clamp(+(ls.get('urganch-sifat') ?? (KAM ? 2 : 0)) || 0, 0, 5), chek = 0; const olch = { n: 0, t: 0, past: 0, yax: 0, kut: 0 };
 function qolla() { const s = S.soz.sif | 0, b = s === 1 ? 4 : s === 2 ? 0 : bosqich, d = devicePixelRatio || 1; ekran.dpr = min(d, [1.6, 1.25, 1, .9, .85, .75][b]) * (s === 2 && d > 1.6 ? 1.2 : 1); ekran.hiQ = b < 3 ? 2 : b < 5 ? 1 : 0; size(); people.q = [1, .85, .7, .6, .5, .4][b]; muhit.sifat([1, .85, .72, .62, .55, .48][b]); const q = b < 2 ? 2048 : 1024; if (sun.shadow.mapSize.x !== q) { sun.shadow.mapSize.set(q, q); sun.shadow.map?.dispose(); sun.shadow.map = null; } sun.castShadow = b < 5; scene.fog.far = [600, 520, 450, 400, 360, 320][b]; scene.fog.near = [110, 100, 85, 70, 60, 50][b]; }
 G.sifatQoy = qolla;
 function olchov(s, now) {
@@ -105,6 +106,8 @@ async function och() {
   await muhit.yukla(() => { yuk.textContent = `Shahar qurilmoqda ${min(99, round(++yN / Muhit.YUK * 100))}%`; }); { const h = S.hour; S.hour = 17.2; G.night = daylight(17.2); muhit.tun(G.night); S.hour = h; } setCar(); qolla(); rulTur(); uyYangila(); dokonYangila(); G.tayyor = true;
   yuk.disabled = false; yuk.textContent = saqlangan ? 'Oflayn: davom etish' : 'Oflayn o‘ynash'; $('fresh').hidden = !saqlangan; yuk.onclick = () => boshla(!saqlangan); $('fresh').onclick = e => { if (e.target.dataset.s) { ochir(); location.reload(); } else { e.target.dataset.s = 1; e.target.textContent = 'Hammasi o‘chadi. Aniqmi?'; } }; net.boshSahifa();
   window.kirish = k => net.back(k); window.orqaga = () => { if (!G.playing) return 'chiq'; if (ochiq()) { if ($('ph').textContent === 'Telefon') return 'chiq'; close(); } else if (net.chatYop?.()) return 'ok'; else telefon(); return 'ok'; }; // Android orqaga tugmasi
+  // Telefon videoxotirani tortib olsa (ilova uzoq fonda tursa bo'ladi) ekran bo'sh qoladi: saqlab, sahifani yangilaymiz. Onlayn bo'lsa o'yin o'zi davom etadi
+  cv.addEventListener('webglcontextlost', () => { if (G.playing) { saqla(); net.save(true); if (net.on) once(() => sessionStorage.setItem('davom', 1)); } const q = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', q); setTimeout(() => location.reload(), 500); }; document.addEventListener('visibilitychange', q); q(); });
   addEventListener('pagehide', () => { if (G.playing) { saqla(); net.save(true); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && G.playing) { saqla(); net.save(true); dvigatel(false); } });
 }
 if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });

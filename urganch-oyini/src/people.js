@@ -1,6 +1,7 @@
 // Realistik odamlar: bitta skelet, protsedurali yurish. Modellar assets/people.* (tools/bake_people.py yig'adi)
 import * as T from 'three';
-import { fayl, yengil } from './fayl.js';
+import { fayl } from './fayl.js';
+import { rasm } from './siq.js';
 export const OUTFITS = { p_ish: 'Ko‘ylak va jinsi', p_oddiy: 'Yengil kiyim', p_sport: 'Kundalik kiyim', p_usta: 'Ish kiyimi', p_kastyum: 'Kostyum' };
 const B = {}; ['root', 'spine', 'neck', 'head', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR'].forEach((k, i) => B[k] = i);
 export async function loadPeople(base = 'assets/', step = () => {}) {
@@ -9,7 +10,7 @@ export async function loadPeople(base = 'assets/', step = () => {}) {
     const g = new T.BufferGeometry, n = c.nv, [p, nr, uv, si, sw, ix] = c.o;
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(b, p, n * 3), 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, nr, n * 3), 3, true)); g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(b, uv, n * 2), 2, true));
     g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(b, si, n * 4), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(b, sw, n * 4), 4, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, ix, c.ni), 1));
-    const map = yengil(await tl.loadAsync(fayl(base + c.name + '.webp'))); map.flipY = false; map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+    const map = await rasm(base + c.name + '.webp', { srgb: true }); map.anisotropy = 4;
     const m = new T.MeshStandardMaterial({ map, roughness: .78, metalness: 0, alphaTest: .45, side: T.DoubleSide, envMapIntensity: .7 }); if (c.normal) { m.normalMap = await tl.loadAsync(fayl(base + c.name + '_n.webp')); m.normalMap.flipY = false; }
     const gl = [g, ...(c.lod || []).map(([o, n]) => { const q = new T.BufferGeometry; for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(new T.BufferAttribute(new Uint16Array(b, o, n), 1)); return q; })]; lib[c.name] = { g, gl, m, joints: c.joints, parents: j.parents }; step();
   })); return lib;

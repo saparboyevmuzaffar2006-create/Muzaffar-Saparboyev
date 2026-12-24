@@ -7,6 +7,8 @@ const SERVER = readFileSync('server/manzil.txt', 'utf8').trim(); if (SERVER && !
 const yig = async (kirish, o = {}) => (await build({ entryPoints: [kirish], bundle: true, minify: true, format: 'iife', write: false, target: 'es2020', legalComments: 'none', ...o })).outputFiles[0].text;
 // Bino geometriyasini yasaydigan ishchi oqim: assets/ishchi.js
 writeFileSync('assets/ishchi.js', await yig('src/ishchi.js'));
+// Teksturani siquvchi ishchi oqim: assets/siqish.js (ichida src/astc.wasm)
+writeFileSync('assets/siqish.js', await yig('src/siqish.js', { loader: { '.wasm': 'binary' } }));
 // Ovozli chat kodeki: faqat ovozli chat ishlatilganda yuklanadi. node: qismi brauzerda bajarilmaydi
 writeFileSync('assets/kodek.js', await yig('src/kodek.js', { globalName: 'OpusKodek', charset: 'utf8', external: ['node:*'], logOverride: { 'empty-import-meta': 'silent' } }));
 // Har bir faylning mazmun izi: fayl o'zgarsa manzili ham o'zgaradi va eskisi keshdan olinmaydi (src/fayl.js)

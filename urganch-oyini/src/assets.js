@@ -4,10 +4,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { loadPeople } from './people.js';
 import { loadAvto } from './avto.js';
 import { fayl, yengil } from './fayl.js';
+import { rasm } from './siq.js';
 export const YOL = ['shovot', 'qumri', 'karvon', 'amu', 'sarbon', 'jayhun', 'malika', 'laylak']; // yo'lda yuradigan mashinalar
 export const A = { tex: {}, people: null, mod: {} };
 const RASM = 'bark osmon shom barg tol terak ot'.split(' '), SAFAR = 'yolak dasht suvoq gisht f_glass f_glass_e f_glass_n f_glass_r'.split(' '), tl = new T.TextureLoader; // SAFAR faqat uzoq shaharlarga kerak
-const teks = async k => { const t = yengil(await tl.loadAsync(fayl(`assets/tex/${k}.webp`))), sky = k === 'osmon' || k === 'shom'; if (!/_[nr]$/.test(k)) t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.wrapT = sky ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = 8; if (sky) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } A.tex[k] = t; };
+const teks = async k => { const sky = k === 'osmon' || k === 'shom', t = sky ? await rasm(`assets/tex/${k}.webp`, { srgb: true, ag: 1, mip: false }) : yengil(await tl.loadAsync(fayl(`assets/tex/${k}.webp`))); if (!/_[nr]$/.test(k)) t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.wrapT = sky ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = 8; if (sky) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } A.tex[k] = t; };
 let sf = null;
 /** Toshkent, Istanbul, Dubay, Parij sahnasi rasmlari: birinchi marta kerak bo'lganda yuklanadi */
 export const safarYuk = () => sf ||= Promise.all(SAFAR.map(teks)).then(() => { A.safar = true; }).catch(e => { sf = null; throw e; });

@@ -5,7 +5,7 @@ Urganch va Xorazmdagi hayot haqida 3D o'yin (o'zbekcha). Ishlab pul topasiz, uy 
 ## Ishga tushirish
 ```
 npm install
-npm run build        # index.html, assets/ishchi.js, assets/kodek.js
+npm run build        # index.html, assets/ishchi.js, assets/siqish.js, assets/kodek.js
 npx serve .          # brauzerda server orqali oching (file:// ishlamaydi)
 ```
 
@@ -35,10 +35,10 @@ Serverda ularning raqami saqlanadi. Yangisini faqat oxiriga qo'shing:
 - `src/data.js`: `UYLAR`, `DARVOZA`.
 
 ## Tuzilishi
-- `main.js` asosiy sikl; `umumiy.js` umumiy holat; `ekran.js`, `hud.js`, `telefon.js`, `xarita.js` ekran; `boshqaruv.js` joystik, rul va pedallar.
-- `dunyo.js` xarita rejasi, `shahar.js` nima qayerda turadi, `olam.js` va `muhit.js` binolarni yaqinlashganda yasab, uzoqlashganda oladi, `ishchi.js` bino shaklini alohida oqimda yasaydi, `tosiq.js` devor va qavatlar.
+- `main.js` asosiy sikl; `umumiy.js` umumiy holat; `ekran.js`, `hud.js`, `telefon.js`, `xarita.js` ekran; `boshqaruv.js` joystik, strelkalar yoki rul, gaz va tormoz.
+- `dunyo.js` xarita rejasi, `shahar.js` nima qayerda turadi, `olam.js` va `muhit.js` binolarni yaqinlashganda yasab, uzoqlashganda oladi, `ishchi.js` bino shaklini alohida oqimda yasaydi, `tosiq.js` devor va qavatlar, `ufq.js` devor ortida qolgan binolarni topadi (ular chizilmaydi).
 - `qur.js` bino quruvchi; `binolar.js` do'konlar, `uy.js` uylar, `bino.js` ko'p qavatli binolar, `jamoat.js` jamoat binolari, `obida.js` tarixiy obidalar, `jihoz.js` jihozlar va do'kon ichlari.
-- `tekstura.js` va `qatlam.js` hamma bino uchun bitta tekstura to'plami.
+- `tekstura.js` va `qatlam.js` hamma bino uchun bitta tekstura to'plami. `siq.js` va `siqish.js` (alohida oqim) rasmlarni telefonning o'zida ASTC ga siqadi; qo'llanmasa oddiy yo'l ishlaydi. Siquvchi `src/astc.wasm`: `bash tools/siqish/yig.sh`.
 - `qoida.js` o'yin qoidalari, `data.js` va `narx.js` narxlar.
 - `uylar.js` uy va jihoz qo'yish, `dokonlar.js` do'kon, `ishlar.js` ishlar, `savdo.js` xarid joylari, `safar.js` sayohat.
 - `net.js`, `aloqa.js`, `odamlar.js` onlayn qism; `chat.js` yozishma; `ovoz.js` ovozli chat; `kabinet.js` asoschi kabineti.
@@ -48,6 +48,7 @@ Serverda ularning raqami saqlanadi. Yangisini faqat oxiriga qo'shing:
 Yangi bino qo'shish: tegishli faylda `QOLIP` ga funksiya yozing, `shahar.js` da joyini ko'rsating. To'siq, qavat, eshik va lift shu funksiyaning o'zidan olinadi.
 
 ## Versiyalar
+- **1.4.2**: mashina `<` `>` tugmalari, gaz va tormoz bilan boshqariladi (tormoz orqaga ham yurgizadi, dumaloq rul sozlamalarda); siqilgan teksturalar: videoxotira ikki baravar kam; devor ortida qolgan binolar chizilmaydi.
 - **1.4.1**: do'konni bezatish (pol, devor, jihoz), javonlarga mol tanlash, do'konga kirish ruxsati; uy xonalarining poli va devori; hisoblarning kunlik zaxirasi va tiklash; soxta so'rovlarga qarshi qoidalar mustahkamlandi.
 - **1.4.0**: katta xarita (1360 hovli, 1002 do'kon), ichiga kiriladigan ko'p qavatli binolar va obidalar, ovozli chat, yangi yozishma, 4 xil rul, qo'l tormozi va avtomat korobka, o'yin telefoni, birga mashinada yurish, pul va mulk hisobi serverda.
 - **1.3**: avtosalonda 23 ta mashina, 20 tasi rasmdan yasalgan. Nomlari o'ylab topilgan, belgilar yo'q.
