@@ -13,6 +13,7 @@ export const kodi = c => String(c ?? '').toUpperCase().replace(/[^\p{L}\p{N}]/gu
 export const uyQisqa = s => { const { no, jih, ...k } = uyKor(s); void no; void jih; return k; }, dokQisqa = s => { const d = dokKor(s); return d && { d: d.d, t: d.t, m: d.m, s: d.s }; };
 const boshlang = s => !s.stats.jobs && !s.stats.earned && !s.shop.lvl && s.cars.length < 2 && s.money <= 1e5; // hali hech narsa qilmagan hisob
 
+const SINOV = ['3fn7CzvO', 'DtwtgWwT', 'CeQsUDw1', 'EjbUuTHk', 'UpIFgkzr', '7k6dBXBO', 'eIMUwtKC', 'GVuVxxcp', 'Fmbn7kre', 'gWOy78SM', '7nAI4FG7', '2uihGUX4'];
 const JADVAL = ['CREATE TABLE IF NOT EXISTS acc(uid TEXT PRIMARY KEY,pid TEXT UNIQUE,name TEXT,nkey TEXT UNIQUE,state TEXT,rev INTEGER DEFAULT 0,quota REAL DEFAULT 500000,saved INTEGER,strikes INTEGER DEFAULT 0,struck INTEGER DEFAULT 0,mute INTEGER DEFAULT 0,ban INTEGER DEFAULT 0,sid TEXT,zone TEXT,made INTEGER,seen INTEGER)', 'CREATE TABLE IF NOT EXISTS photo(uid TEXT,k TEXT,d TEXT,PRIMARY KEY(uid,k))', 'CREATE TABLE IF NOT EXISTS rep(id INTEGER PRIMARY KEY AUTOINCREMENT,at INTEGER,by TEXT,pid TEXT,name TEXT,text TEXT,why TEXT,UNIQUE(by,pid,text))', 'CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT)', 'CREATE TABLE IF NOT EXISTS dok(no INTEGER PRIMARY KEY,uid TEXT UNIQUE,at INTEGER)', 'CREATE TABLE IF NOT EXISTS promo(code TEXT PRIMARY KEY,sum INTEGER,max INTEGER,used INTEGER DEFAULT 0,at INTEGER)', 'CREATE TABLE IF NOT EXISTS promou(code TEXT,uid TEXT,at INTEGER,PRIMARY KEY(code,uid))',
   // 1.4
   'CREATE TABLE IF NOT EXISTS hov(no INTEGER PRIMARY KEY,uid TEXT UNIQUE,at INTEGER)', 'CREATE TABLE IF NOT EXISTS ulan(uid TEXT PRIMARY KEY,gid TEXT,at INTEGER)', 'CREATE INDEX IF NOT EXISTS ulang ON ulan(gid)', 'CREATE TABLE IF NOT EXISTS dost(a TEXT,b TEXT,ok INTEGER DEFAULT 0,at INTEGER,PRIMARY KEY(a,b))', 'CREATE INDEX IF NOT EXISTS dostb ON dost(b)', 'CREATE TABLE IF NOT EXISTS xab(id INTEGER PRIMARY KEY AUTOINCREMENT,a TEXT,b TEXT,x TEXT,at INTEGER,oq INTEGER DEFAULT 0)', 'CREATE INDEX IF NOT EXISTS xaba ON xab(a)', 'CREATE INDEX IF NOT EXISTS xabb ON xab(b)', 'CREATE TABLE IF NOT EXISTS zax(uid TEXT,at INTEGER,state TEXT,PRIMARY KEY(uid,at))'];
@@ -21,7 +22,7 @@ export class Hisob extends DurableObject {
   constructor(c, e) {
     super(c, e); this.q = c.storage.sql; for (const t of JADVAL) this.q.exec(t);
     const U = new Set(this.q.exec('PRAGMA table_info(acc)').toArray().map(r => r.name)); for (const k of ['meta', 'uyk', 'dokk']) if (!U.has(k)) this.q.exec(`ALTER TABLE acc ADD COLUMN ${k} TEXT`);
-    if (!this.one("SELECT v FROM kv WHERE k='v2'")) this.katta();
+    if (!this.one("SELECT v FROM kv WHERE k='v2'")) this.katta(); if (!this.one("SELECT v FROM kv WHERE k='toz1'")) this.sinovToz();
   }
   one(s, ...a) { return this.q.exec(s, ...a).toArray()[0]; }
   owner() { return this.one("SELECT v FROM kv WHERE k='owner'")?.v; }
@@ -32,6 +33,11 @@ export class Hisob extends DurableObject {
       if (!a.state) continue; this.q.exec('INSERT OR IGNORE INTO zax VALUES(?,?,?)', a.uid, now, a.state);
       try { const no = this.hovBer(a.uid), s = kochir(JSON.parse(a.state), no), d = this.dokNo(a.uid); s.uy.no = no; if (s.shop.lvl) s.shop.no = d ?? this.dokBer(a.uid) ?? 0; this.yoz(a.uid, s, '{}'); } catch (er) { console.error('kochir', er?.message); }
     } this.q.exec("INSERT OR REPLACE INTO kv VALUES('v2','1')");
+  }
+  /** Jonli serverni tekshirish uchun ochilgan, hech narsa qilmagan sinov hisoblari (aniq ro'yxat): hovlilari bo'shaydi */
+  sinovToz() {
+    for (const p of SINOV) { const a = this.one('SELECT uid,state FROM acc WHERE pid=?', p); if (a && boshlang(JSON.parse(a.state))) for (const t of ['hov', 'dok', 'acc']) this.q.exec(`DELETE FROM ${t} WHERE uid=?`, a.uid); }
+    this.q.exec("INSERT OR REPLACE INTO kv VALUES('toz1','1')");
   }
   yoz(uid, s, meta) { this.q.exec('UPDATE acc SET state=?,meta=?,uyk=?,dokk=?,rev=rev+1 WHERE uid=?', JSON.stringify(s), meta, JSON.stringify(uyQisqa(s)), JSON.stringify(dokQisqa(s)), uid); }
 

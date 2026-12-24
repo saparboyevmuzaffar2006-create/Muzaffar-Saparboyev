@@ -110,9 +110,10 @@ $('nform').onsubmit = e => { e.preventDefault(); const n = $('nm').value.trim();
 
 // ---------- joylashuvni yuborish ----------
 let oxJoy = '', oxCp = '', joyT = 0, oxV = 0, oxM = -1; const J = new DataView(new ArrayBuffer(16)), CP = new DataView(new ArrayBuffer(11)), bur = r => Math.round(((r % (2 * PI)) + 2 * PI) % (2 * PI) / (2 * PI) * 65535);
+const oxQ = [0, 0]; // oxirgi yuborilgan joy: avtobus yoki safardan keyin darrov xabar beriladi
 function joyYubor(dt) {
   joyT -= dt; if (mode.yol || !N.ok) return; const c = mode.in, q = c ? car : P, o = P.otir, m = c ? 1 : o ? o.yer ? 5 : 4 : P.pose === 1 ? 3 : 0, r = c ? car.h : P.r, v = c ? car.v : P.v, y = c ? car.y : o ? o.y : P.y, k = `${m}|${q.x.toFixed(2)}|${q.z.toFixed(2)}|${y.toFixed(1)}|${wrap(r).toFixed(2)}|${v.toFixed(1)}|${sahnam()}`;
-  if (k !== oxJoy) { const yaqin = odamlar.size, or = yaqin ? c ? .2 : .25 : 1.2, tez = m !== oxM || abs(v) > .2 !== abs(oxV) > .2; if (joyT <= 0 || tez && joyT < or - .09) { J.setUint8(0, 2); J.setUint8(1, m | sahnam() << 4); J.setInt32(2, Math.round(q.x * 100)); J.setInt32(6, Math.round(q.z * 100)); J.setInt16(10, Math.round(y * 50)); J.setUint16(12, bur(r)); J.setInt16(14, Math.round(v * 100)); if (yuborB(J.buffer)) { oxJoy = k; joyT = or; oxV = v; oxM = m; } } }
+  if (k !== oxJoy) { const yaqin = odamlar.size, or = yaqin ? c ? .2 : .25 : 1.2, uz = hypot(q.x - oxQ[0], q.z - oxQ[1]) > 40, tez = uz || m !== oxM || abs(v) > .2 !== abs(oxV) > .2; if (joyT <= 0 || tez && joyT < or - .09) { J.setUint8(0, 2); J.setUint8(1, m | sahnam() << 4); J.setInt32(2, Math.round(q.x * 100)); J.setInt32(6, Math.round(q.z * 100)); J.setInt16(10, Math.round(y * 50)); J.setUint16(12, bur(r)); J.setInt16(14, Math.round(v * 100)); if (yuborB(J.buffer)) { oxJoy = k; joyT = or; oxV = v; oxM = m; oxQ[0] = q.x; oxQ[1] = q.z; } } }
   if (!c && abs(car.v) < .1) { const k2 = `${car.x.toFixed(1)}|${car.z.toFixed(1)}|${wrap(car.h).toFixed(1)}`; if (k2 !== oxCp) { CP.setUint8(0, 3); CP.setInt32(1, Math.round(car.x * 100)); CP.setInt32(5, Math.round(car.z * 100)); CP.setUint16(9, bur(car.h)); if (yuborB(CP.buffer)) oxCp = k2; } } else if (c) oxCp = '';
 }
 
@@ -147,4 +148,6 @@ Object.assign(tugma, {
   kChiq() { if (N.me.google) return tugma.kChiqHa(); open('Hisobdan chiqish', `<p>Bu mehmon hisobi. Shu telefonda keyin ham «Mehmon bo‘lib kirish» orqali qaytasiz. Ilova o‘chirilsa, mehmon hisobi topilmaydi: avval Google’ga ulab qo‘ygan ma’qul.</p><div class="btns">${bt('kChiqHa', 'Chiqish')}${bt('sozlama', 'Orqaga', '', 0, 1, 'alt')}</div>`); },
   async kChiqHa() { await net.save(); toxta = true; setTimeout(() => { ls.del(TOK); location.reload(); }, 300); },
 });
-void row; void daraja; void HOVLILAR; void RULLAR; void wrap;
+// taklif qilingan hovliga yo'l
+tugma.oHovli = no => { const h = HOVLILAR[+no], t = N.taklif.get(+no); if (!h) return; if (mode.trip) return toast('Avval shaharga qayting'); G.nav = { x: h.gx, z: h.gz, name: `${t?.n ? t.n + ' hovlisi' : +no + 1 + '-hovli'}` }; close(); hud(); toast(`Yo‘l ko‘rsatildi: ${G.nav.name}`); };
+void row; void daraja; void RULLAR; void wrap;
