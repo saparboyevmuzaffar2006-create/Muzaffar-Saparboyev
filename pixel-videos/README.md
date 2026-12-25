@@ -34,7 +34,18 @@
 > Kitobda II bob matni hali yo‘q edi. Shuning uchun ssenariylar (`topics2.py`) JSST tavsiyalari va umumiy xalqaro amaliyot asosida yozildi. Bu matnlarni mutaxassis va SSV protokollari bilan albatta tekshiring.
 > Yangi sahna turlari: `Values` (ko‘rsatkichlar paneli: AB chegaralari, glyukoza testi, qon yo‘qotish) va `Growth` (homila o‘sish grafigi, persentil chiziqlari bilan).
 
-III–V boblar kitobga matni qo‘shilgach tayyorlanadi.
+## Tayyor videolar (III bob: xizmatni tashkil etish)
+| Mavzu | Fayl |
+|---|---|
+| 3.1 Muassasada xizmatni tashkil etish | `out/mavzu_3_1.mp4` |
+| 3.2 Patronaj va uyga tashriflar | `out/mavzu_3_2.mp4` |
+| 3.3 Hamkorlik va yo‘naltirish | `out/mavzu_3_3.mp4` |
+| 3.4 Laboratoriya, dori va jihozlar | `out/mavzu_3_4.mp4` |
+
+> III bob matni ham kitobda yo‘q edi, ssenariylar `topics3.py` da. Muassasa darajalari, patronaj tartibi va dori ro‘yxati SSV buyruqlari bilan tekshirilishi kerak.
+> Yangi sahna turlari: `Route` (yo‘l xaritasi), `Visit` (uyga tashrif), `Stock` (dori ombori).
+
+IV–V boblar hali tayyorlanmagan.
 
 ## Qayta render qilish
 ```bash
@@ -46,17 +57,17 @@ python3 make.py --stills 1.3   # tekshirish uchun PNG kadrlar
 Kerak bo‘ladi: Python 3, Pillow, NumPy, ffmpeg.
 
 - `engine.py`: dvigatel (personajlar, ikonalar, sahna turlari, render).
-- `topics.py`: I bob ssenariylari (matnlar kitobdan olingan); `topics2.py`: II bob.
+- `topics.py`: I bob ssenariylari (matnlar kitobdan olingan); `topics2.py`: II bob; `topics3.py`: III bob.
 
 > Dozalar, muddatlar va hujjat shakllari O‘zbekiston Respublikasi SSV ning amaldagi klinik protokollari bilan solishtirilishi kerak (kitobdagi eslatmaga ko‘ra).
 
 ## Ovozlashtirish (NeuronAI)
-Ovozli versiyalar: `out/mavzu_1_X_ovozli.mp4`, `out/mavzu_2_X_ovozli.mp4`.
+Ovozli versiyalar: `out/mavzu_1_X_ovozli.mp4`, `out/mavzu_2_X_ovozli.mp4`, `out/mavzu_3_X_ovozli.mp4`.
 
 - Ovozlar NeuronAI stock ovozlari: diktor **Akmal**, hamshira Nodira **Nigora**, Madina **Madina**.
 - `voice.py --script`: har bir sahnadan diktor matnini yig‘adi (qisqartmalar ochiladi: AB → arterial bosim, UTT → ultratovush tekshiruvi va h.k.) va `voice/script_X.json` ga yozadi.
 - Har bir mavzu bitta `text_to_dialogue` so‘rovi bilan ovozlashtirilgan (`voice/d_X.opus`).
-- `align.py`: yozuvni qatorlarga ajratadi (raqamli jimliklar + belgilar soniga ko‘ra DP) → `voice/lines_X.json`.
+- `align.py`: yozuvni qatorlarga ajratadi (qatorlar orasidagi ~0,21 s jimlik + belgilar soniga ko‘ra DP; WAV fayl kerak) → `voice/lines_X.json`.
 - `voice.py X audio lines`: sahna vaqtlarini ovozga moslaydi (ro‘yxat bandlari, Negele kalendarlari, tez yordam qadamlari aynan aytilayotgan paytda chiqadi), musiqani pasaytirib ovoz bilan aralashtiradi.
 
 ```bash

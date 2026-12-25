@@ -273,3 +273,6 @@ TOPICS = {"1.1": t11, "1.2": t12, "1.3": t13, "1.4": t14, "1.5": t15,
 
 from topics2 import TOPICS2  # noqa: E402
 TOPICS.update(TOPICS2)
+
+from topics3 import TOPICS3  # noqa: E402
+TOPICS.update(TOPICS3)

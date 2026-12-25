@@ -28,6 +28,7 @@ def speak(s):
     s = re.sub(r"≥\s*(\d+)/(\d+) mm sim\. ust\.", r"\1 ga \2 millimetr simob ustuni va undan yuqori", s)
     s = re.sub(r"≥\s*(\d+)/(\d+)", r"\1 ga \2 va undan yuqori", s)
     s = s.replace("marta/daqiqa", "marta daqiqasiga").replace("TMI ga", "tana massa indeksiga")
+    s = re.sub(r"(\d+)–(\d+) °C", r"\1 dan \2 darajagacha", s)
     s = s.replace("1,5–2 g", "bir yarimdan ikki grammgacha")
     s = re.sub(r"≥\s*(\d+) ml\b", r"\1 millilitr va undan ko‘p", s)
     s = re.sub(r"(\d+),0\b", r"\1", s)
@@ -51,7 +52,7 @@ def speak(s):
     s = re.sub(r"\bUTT si\b", "ultratovush tekshiruvi", s)
     for a, b in (("AB", "arterial bosim"), ("OHK", "oxirgi hayz kuni"), ("UTT", "ultratovush tekshiruvi"),
                  ("TMI", "tana massa indeksi"), ("SFB", "simfiz-fundus balandligi"),
-                 ("JSST", "Jahon sog‘liqni saqlash tashkiloti"), ("III bob", "Uchinchi bob"), ("II bob", "Ikkinchi bob"),
+                 ("JSST", "Jahon sog‘liqni saqlash tashkiloti"), ("IV bob", "To‘rtinchi bob"), ("III bob", "Uchinchi bob"), ("II bob", "Ikkinchi bob"),
                  ("4 T", "to‘rt T"), ("TALVASA", "talvasa"), ("OIV", "O-I-V"), ("II bob", "Ikkinchi bob"),
                  ("I bob", "Birinchi bob"), ("VAZIYATLI MASALA", "Vaziyatli masala")):
         s = re.sub(r"\b" + re.escape(a) + r"\b", b, s)
@@ -98,10 +99,16 @@ def segs(sc):
     if n == "Values":
         out = [(NARR, speak(sc.heading))]
         for ic, lab, val, col in sc.rows:
-            out.append((NARR, speak(f"{lab}: {val}" if re.search(r"\d", val) else lab)))
+            out.append((NARR, speak(f"{val.capitalize()}: {lab}" if getattr(sc, "val_first", False) else
+                                    f"{lab}: {val}" if re.search(r"\d", val) else lab)))
         if sc.note:
             out.append((NARR, speak(sc.note)))
         return out
+    if n == "Route":
+        out = [(NARR, speak(sc.heading))] + [(NARR, speak(f"{a}: {b}" if b else a)) for ic, a, b in sc.stops]
+        return out + ([(NARR, speak(sc.back))] if sc.back else [])
+    if n in ("Visit", "Stock"):
+        return [(NARR, speak(sc.heading))] + [(NARR, speak(s)) for s in (sc.steps if n == "Visit" else sc.rules)]
     if n == "Growth":
         return [(NARR, speak(sc.body))]
     if n == "Ambulance":
@@ -128,7 +135,7 @@ def apply(sc, d):
     if n in ("Definition",):
         sc.dur = 0.7 + d[0] + 1.3
         return [0.7]
-    if n in ("ListScene", "Danger", "Ambulance"):
+    if n in ("ListScene", "Danger", "Ambulance", "Route", "Visit", "Stock"):
         offs = [0.3]
         acc = 0.3 + d[0] + GAP
         starts = []

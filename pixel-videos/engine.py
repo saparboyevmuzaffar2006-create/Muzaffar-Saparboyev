@@ -1197,8 +1197,8 @@ class Values(Scene):
             fv = font(20 if len(val) <= 9 else 16)
             vw = int(fv.getlength(val))
             ls = wrap(lab, font(12), W - 90 - vw - 10)
-            for j, ln in enumerate(ls[:3]):
-                text(d, (56 + off, y + (rh - 6) // 2 - len(ls[:3]) * 8 + j * 16), ln, font(12), P["white"])
+            for j, ln in enumerate(ls[:4]):
+                text(d, (56 + off, y + (rh - 6) // 2 - len(ls[:4]) * 8 + j * 16), ln, font(12), P["white"])
             pulse = active and int(t * 3) % 2 == 0
             text_outline(d, (W - 20 + off, y + (rh - 6) // 2), val, fv,
                          P[col] if not pulse else P["white"], anchor="rm")
@@ -1266,6 +1266,238 @@ class Growth(Scene):
         yb = 340
         pixel_box(d, 12, yb, W - 12, min(H - 6, yb + len(lines) * 21 + 30))
         draw_lines(d, 26, yb + 15, lines, font(14), P["white"], 21, int(max(0, t - 0.8) * CPS))
+
+
+class Route(Scene):
+    """Yo'l xaritasi: ilon izi yo'l, bekatlar birma-bir yonadi, Madina ular bo'ylab yuradi."""
+
+    def __init__(self, num, title, heading, stops, back=None, ico="walk"):
+        self.num, self.title, self.heading, self.stops, self.back, self.ico = num, title, heading, stops, back, ico
+        self.starts = [0.8 + i * 2.6 for i in range(len(stops) + bool(back))]
+        self.dur = self.starts[-1] + 4.2
+
+    def pos(self, i):
+        gap = 480 // max(1, len(self.stops) - 1)
+        return (62 if i % 2 == 0 else W - 62), 116 + i * min(gap, 96)
+
+    def draw(self, img, t):
+        img.paste(Image.fromarray(dither_gradient((38, 92, 88), (24, 58, 74), h=H, w=W)))
+        d = ImageDraw.Draw(img)
+        d.fontmode = "1"
+        for i in range(90):  # maysa
+            gx, gy = (i * 97) % W, 80 + (i * 61) % (H - 84)
+            sw = 1 if int(t * 2 + i) % 4 == 0 else 0
+            d.line((gx, gy, gx + sw, gy - 3), fill=P["teal"] if i % 3 else P["green"])
+        header(d, self.num, self.title)
+        k = ease_out(t / 0.5)
+        d.rectangle((10, 36, 10 + int((W - 20) * k), 66), fill=P["purple"] if "purple" in P else P["navy"])
+        if k > 0.6:
+            icon(d, self.ico, 30, 51, 10, t)
+            text(d, (48, 44), self.heading, font(14), P["white"])
+        n = len(self.stops)
+        pts = [self.pos(i) for i in range(n)]
+        for a, b in zip(pts, pts[1:]):  # yo'l
+            d.line((*a, *b), fill=P["ink"], width=17)
+        for a, b in zip(pts, pts[1:]):
+            d.line((*a, *b), fill=P["gray"], width=13)
+            for q in range(1, 12, 2):
+                x0, y0 = a[0] + (b[0] - a[0]) * q / 12, a[1] + (b[1] - a[1]) * q / 12
+                x1, y1 = a[0] + (b[0] - a[0]) * (q + 1) / 12, a[1] + (b[1] - a[1]) * (q + 1) / 12
+                d.line((x0, y0, x1, y1), fill=P["yellow"])
+        cur = max([i for i in range(n) if t >= self.starts[i]], default=-1)
+        for i, (ic, lab, sub) in enumerate(self.stops):
+            x, y = pts[i]
+            on, act = i <= cur, i == cur
+            r = 21 + (int(t * 4) % 2 if act else 0)
+            d.ellipse((x - r - 2, y - r - 2, x + r + 2, y + r + 2), fill=P["ink"])
+            d.ellipse((x - r, y - r, x + r, y + r), fill=P["yellow"] if act else P["white"] if on else P["dgray"])
+            d.ellipse((x - r + 3, y - r + 3, x + r - 3, y + r - 3), fill=P["navy"] if on else P["ink"])
+            if on:
+                icon(d, ic, x, y, 12, t)
+            else:
+                text(d, (x, y), str(i + 1), font(14), P["gray"], anchor="mm")
+        for i, (ic, lab, sub) in enumerate(self.stops):  # yozuvlar
+            if i > cur:
+                continue
+            x, y = pts[i]
+            act = i == cur
+            f1, f2 = font(13), font(12)
+            bw = 222
+            l1, l2 = wrap(lab, f1, bw - 18), wrap(sub, f2, bw - 18) if sub else []
+            hh = len(l1) * 17 + len(l2) * 15 + 13
+            kx = ease_out((t - self.starts[i]) / 0.3)
+            left = i % 2 == 0
+            bx = (x + 30 + int((1 - kx) * 30)) if left else (x - 30 - bw - int((1 - kx) * 30))
+            by = y - hh // 2
+            pixel_box(d, bx, by, bx + bw, by + hh, fill=P["dgray"] if act else P["ink"],
+                      border=P["yellow"] if act else P["gray"], inner=P["ink"])
+            nc = int((t - self.starts[i]) * CPS)
+            draw_lines(d, bx + 10, by + 6, l1, f1, P["yellow"] if act else P["white"], 17, nc)
+            draw_lines(d, bx + 10, by + 6 + len(l1) * 17, l2, f2, P["white"] if act else P["lgray"], 15,
+                       max(0, nc - len(lab)))
+        if cur >= 0:  # yurayotgan Madina
+            x, y = pts[cur]
+            m = min(1.0, (t - self.starts[cur]) / 0.9)
+            if cur > 0 and m < 1:
+                px, py = pts[cur - 1]
+                x, y = step(px + (x - px) * m), step(py + (y - py) * m)
+                spr = draw_woman(t, 0.7)
+                spr = spr.resize((32, 50), Image.NEAREST)
+                if pts[cur][0] < px:
+                    spr = spr.transpose(Image.FLIP_LEFT_RIGHT)
+                img.paste(spr, (x - 16, y - 46 - int(t * 8) % 2), spr)
+        if self.back and t >= self.starts[n]:
+            d = ImageDraw.Draw(img)
+            d.fontmode = "1"
+            lt = t - self.starts[n]
+            ls = wrap("↩ " + self.back, font(13), W - 48)
+            hh = len(ls) * 18 + 16
+            pixel_box(d, 12, H - hh - 8, W - 12, H - 8, fill=P["ink"], border=P["lgreen"], inner=P["ink"])
+            draw_lines(d, 24, H - hh, ls, font(13), P["lgreen"], 18, int(lt * CPS))
+            for a, b in zip(pts, pts[1:]):  # orqaga oqayotgan nuqtalar
+                for q in range(3):
+                    f = 1 - ((lt * 0.7 + q / 3) % 1)
+                    qx, qy = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
+                    d.rectangle((qx - 2, qy - 2, qx + 2, qy + 2), fill=P["lgreen"])
+
+
+class Visit(Scene):
+    """Patronaj: hamshira mahalla ko'chasidan yurib uyga keladi, qadamlar pastda chiqadi."""
+
+    def __init__(self, num, title, heading, steps):
+        self.num, self.title, self.heading, self.steps = num, title, heading, steps
+        self.starts = [1.0 + i * 2.8 for i in range(len(steps))]
+        self.dur = self.starts[-1] + 5
+
+    def house(self, d, x, base, wall, roof, t, lit=False):
+        d.rectangle((x, base - 62, x + 84, base), fill=wall)
+        d.polygon([(x - 8, base - 62), (x + 42, base - 98), (x + 92, base - 62)], fill=roof)
+        d.line((x - 8, base - 62, x + 92, base - 62), fill=P["ink"])
+        d.rectangle((x + 34, base - 38, x + 52, base), fill=P["hair"])
+        d.point((x + 49, base - 19), fill=P["yellow"])
+        for wx in (x + 9, x + 60):
+            d.rectangle((wx, base - 46, wx + 16, base - 28), fill=P["yellow"] if lit else P["sky"])
+            d.line((wx + 8, base - 46, wx + 8, base - 28), fill=P["white"])
+            d.line((wx, base - 37, wx + 16, base - 37), fill=P["white"])
+            d.rectangle((wx - 1, base - 27, wx + 17, base - 26), fill=P["white"])
+
+    def draw(self, img, t):
+        img.paste(Image.fromarray(dither_gradient(P["sky"], (190, 236, 240), h=230, w=W)), (0, 30))
+        d = ImageDraw.Draw(img)
+        d.fontmode = "1"
+        arrive = 4.6
+        off = int(min(t, arrive) * 70)
+        d.ellipse((290, 46, 322, 78), fill=P["yellow"])
+        for i in range(4):  # bulutlar
+            cx = (i * 120 + 40 - int(t * 6)) % (W + 80) - 40
+            cy = 66 + (i * 23) % 40
+            d.rectangle((cx, cy, cx + 34, cy + 7), fill=P["white"])
+            d.rectangle((cx + 7, cy - 5, cx + 25, cy), fill=P["white"])
+        for i in range(12):  # tog'lar
+            mx = i * 70 - off // 5 % 70 - 40
+            d.polygon([(mx, 240), (mx + 45, 176 + (i % 2) * 12), (mx + 90, 240)], fill=(120, 168, 190))
+        walls = [P["wall"], (238, 205, 160), (214, 226, 214)]
+        roofs = [P["red"], P["orange"], P["teal"]]
+        for i in range(6):
+            x = i * 128 + 12 - off
+            if -100 < x < W + 20:
+                self.house(d, x, 246, walls[i % 3], roofs[i % 3], t, lit=(i == 4 and t > arrive))
+                tx = x + 106
+                d.rectangle((tx - 2, 222, tx + 2, 246), fill=P["hair"])
+                d.ellipse((tx - 13, 192, tx + 13, 226), fill=P["green"])
+                d.ellipse((tx - 8, 196, tx + 2, 208), fill=P["lgreen"])
+        d.rectangle((0, 246, W, 262), fill=P["green"])
+        d.rectangle((0, 262, W, 300), fill=P["lgray"])
+        for i in range(12):
+            x = i * 34 - off % 34
+            d.line((x, 262, x - 10, 300), fill=P["gray"])
+        header(d, self.num, self.title)
+        walking = t < arrive
+        nx = step(min(150, 20 + t * 90))
+        bob = int(t * 7) % 2 if walking else 0
+        spr = draw_nurse(t, talk=not walking and int(t) % 5 < 2)
+        paste_sprite(img, spr, nx, 288 - bob)
+        if not walking:
+            mx = step(235 + (1 - ease_out((t - arrive) / 0.8)) * 30)
+            paste_sprite(img, draw_woman(t, 0.8), mx, 288, flip=True)
+            d = ImageDraw.Draw(img)
+            heart(d, 193, 196 - int(t * 3) % 3, 6)
+        img.paste(Image.fromarray(dither_gradient(P["ink"], P["navy"], h=H - 300, w=W)), (0, 300))
+        d = ImageDraw.Draw(img)
+        d.fontmode = "1"
+        text_outline(d, (W // 2, 318), self.heading.upper(), font(15), P["yellow"], anchor="mm")
+        y = 336
+        for i, s in enumerate(self.steps):
+            st = self.starts[i]
+            if t < st:
+                break
+            act = i == len(self.steps) - 1 or t < self.starts[i + 1]
+            ls = wrap(s, font(13), W - 62)
+            hh = len(ls) * 17 + 10
+            icon(d, "n%d" % (i + 1), 26, y + hh // 2, 9)
+            draw_lines(d, 44, y + 5, ls, font(13), P["white"] if act else P["lgray"], 17, int((t - st) * CPS))
+            y += hh + 2
+
+
+class Stock(Scene):
+    """Dori ombori: javondagi qutilar kamayadi, minimal chegaraga yetganda buyurtma keladi."""
+
+    def __init__(self, num, title, heading, names, rules):
+        self.num, self.title, self.heading, self.names, self.rules = num, title, heading, names, rules
+        self.starts = [1.0 + i * 2.8 for i in range(len(rules))]
+        self.dur = self.starts[-1] + 5
+
+    def draw(self, img, t):
+        img.paste(Image.fromarray(dither_gradient(P["ink"], P["navy"])))
+        d = ImageDraw.Draw(img)
+        d.fontmode = "1"
+        header(d, self.num, self.title)
+        d.rectangle((14, 40, W - 14, 322), fill=P["hair"])
+        d.rectangle((20, 46, W - 20, 316), fill=(58, 44, 52))
+        cols = [P["cyan"], P["pink"], P["lgreen"]]
+        order = self.starts[1] if len(self.starts) > 1 else 3.0
+        for r, nm in enumerate(self.names):
+            base = 124 + r * 88
+            d.rectangle((20, base, W - 20, base + 7), fill=P["hair"])
+            d.line((20, base, W - 20, base), fill=P["orange"])
+            full, low = 8, [2, 3, 2][r % 3]
+            f = min(1.0, t / max(order, 0.1))
+            cnt = full - (full - low + 1) * f
+            if t > order + 1.2:
+                cnt = low - 1 + (full - low + 1) * min(1.0, (t - order - 1.2) / 1.6)
+            c = int(round(cnt))
+            for q in range(c):
+                x = 30 + q * 28
+                col = cols[r % 3]
+                d.rectangle((x, base - 34, x + 23, base - 1), fill=col)
+                d.rectangle((x, base - 34, x + 23, base - 30), fill=P["white"])
+                d.rectangle((x + 21, base - 29, x + 23, base - 1), fill=P["dgray"])
+                d.rectangle((x + 8, base - 20, x + 13, base - 9), fill=P["white"])
+                d.rectangle((x + 5, base - 17, x + 16, base - 12), fill=P["white"])
+            mx = 30 + low * 28 - 3
+            for yy in range(base - 44, base, 6):  # minimal chegara
+                d.line((mx, yy, mx, yy + 3), fill=P["yellow"])
+            text(d, (mx, base - 52), "min", font(9), P["yellow"], anchor="mm")
+            bad = c <= low
+            text(d, (W - 28, base - 66), nm, font(12), P["white"], anchor="ra")
+            bx = 268
+            d.rectangle((bx, base - 28, W - 28, base - 8), fill=P["ink"])
+            if bad and int(t * 4) % 2:
+                d.rectangle((bx, base - 28, W - 28, base - 8), fill=P["red"])
+            text(d, ((bx + W - 28) // 2, base - 18), "KAM!" if bad else "BOR", font(11),
+                 P["white"] if bad else P["lgreen"], anchor="mm")
+        text_outline(d, (W // 2, 342), self.heading.upper(), font(15), P["yellow"], anchor="mm")
+        y = 360
+        for i, s in enumerate(self.rules):
+            st = self.starts[i]
+            if t < st:
+                break
+            act = i == len(self.rules) - 1 or t < self.starts[i + 1]
+            ls = wrap(s, font(13), W - 62)
+            hh = len(ls) * 17 + 12
+            icon(d, "n%d" % (i + 1), 26, y + hh // 2, 9)
+            draw_lines(d, 44, y + 6, ls, font(13), P["white"] if act else P["lgray"], 17, int((t - st) * CPS))
+            y += hh + 3
 
 
 class Outro(Scene):
