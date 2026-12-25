@@ -1,0 +1,10 @@
+[
+ {"scene":1,"t":1.0,"max":8.6,"text":"Tug‘ruqdan keyin ona va chaqaloqni kuzatish. Chaqaloq tug‘ildi, kuzatuv esa davom etadi."},
+ {"scene":2,"t":10.3,"max":9.2,"text":"Homiladorlikda sakkizta tashrif bor. To‘qqizinchi tashrif esa tug‘ruqdan so‘ng bo‘ladi."},
+ {"scene":3,"t":20.6,"max":9.2,"text":"Onaning shikoyati, umumiy holati va kayfiyati so‘raladi. Tos tubi mashqlari o‘rgatiladi. Tromboz xavfi bo‘lsa, kompression paypoq kiyiladi."},
+ {"scene":4,"t":30.6,"max":9.0,"text":"Chaqaloq uchun: emizish va parvarish, ka vitamini, skrining tekshiruvi va emlash haqida suhbat."},
+ {"scene":5,"t":40.7,"max":9.0,"text":"Ona rezusi manfiy, chaqaloqniki musbat bo‘lsa, onaga anti-de yuboriladi. Yetmish ikki soatdan kechiktirilmaydi."},
+ {"scene":6,"t":50.6,"max":9.2,"text":"Kayfiyat Edinburg shkalasi bilan tekshiriladi. O‘n ball va undan ko‘p bo‘lsa, mutaxassisga yuboriladi."},
+ {"scene":7,"t":61.2,"max":6.1,"text":"Kuchli qon ketish yoki tutqanoq bo‘lsa, darhol yordam chaqiring!"},
+ {"scene":8,"t":68.3,"max":6.0,"text":"To‘qqizinchi tashrifni o‘tkazib yubormang."}
+]
