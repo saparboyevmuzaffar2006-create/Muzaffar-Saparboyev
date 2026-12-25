@@ -1,0 +1,278 @@
+AJDODLAR IZIDAN: MUZAFFAR — OVOZLAR KATALOGI
+Sana: 2026-12-25 | Manba: NeuronAI (tayyor ovozlar) | Format: WAV, 24 kHz, 16 bit, mono
+Fayl manzillari AJDODLAR_IZIDAN/VOICE_CAST/ papkasiga nisbatan.
+
+UMUMIY MATN:
+«Tarix hech qachon unutilmaydi. Inson o‘z ajdodlarining merosini anglaganida, kelajak sari dadil qadam tashlaydi. Bugun biz oldimizda turgan buyuk sinovga tayyormiz. Chunki haqiqiy kuch — bilimda, jasoratda va birlikdadir!»
+
+BAHOLASH USULI (muhim)
+Moslik bahosi NeuronAI teglari va o‘lchovlarga (ovoz balandligi, temp, dinamika,
+nafaslilik) asoslangan dastlabki tavsiya. Namunalar quloq bilan baholanmagan:
+aksent va aktyorlik ta’sirini tinglab, yakuniy qarorni siz qabul qilasiz.
+36 ta faylning hammasi NeuronAI nutqni matnga o‘girish xizmati bilan tekshirildi:
+so‘zlar matnga mos chiqdi. Bu tekshiruv aksentni ko‘rsatmaydi.
+Audio qayta ishlanmagan: effekt yoki tembr o‘zgartirish yo‘q.
+
+========================================================================
+ERKAK ROLLARI
+========================================================================
+
+Asosiy hikoyachi
+  NeuronAI ovozi : Akmal
+  Identifikator  : akmal
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 128 Hz
+  Moslik         : Yaxshi. Past-o‘rta tembr, baland va jonli dinamika, ona tili o‘zbekcha.
+  Umumiy matn    : Narrator/Asosiy_Hikoyachi.wav (13.3 s)
+
+Amir Temur
+  NeuronAI ovozi : Kaveh
+  Identifikator  : kaveh
+  Asosiy tili    : fors
+  O‘rtacha ton   : 118 Hz
+  Moslik         : O‘rta-yaxshi. Past, to‘q va eng barqaror ohanglardan biri. Ona tili fors: aksentini tinglab tasdiqlang. Nutqlar 0.85-0.9 tezlikda.
+  Umumiy matn    : Historical_Characters/Amir_Temur.wav (12.8 s)
+  Buyruq         : Historical_Characters/Amir_Temur_Buyruq.wav (13.2 s, tezlik 0.85)
+    Matn: «Lashkarboshilar, quloq soling! Tong otmasdan qo‘shin saf tortsin. O‘ng qanot daryo bo‘ylab yursin, chap qanot tepalikni egallasin. Hech kim mening amrimsiz ortga chekinmasin! Bu — mening farmonim!»
+  Jangovar nutq  : Historical_Characters/Amir_Temur_Jangovar_Nutq.wav (10.3 s, tezlik 0.9)
+    Matn: «Bahodirlarim! Bugun ortimizda ona yurt, oldimizda esa zafar turibdi. Kuch — adolatda, g‘alaba — birlikda! Qilichlaringizni ko‘taring! Olg‘a, bahodirlarim, olg‘a!»
+
+Jaloliddin Manguberdi
+  NeuronAI ovozi : Kamronbek
+  Identifikator  : kamron
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 183 Hz
+  Moslik         : O‘rta-yaxshi. Yosh, baland, ohangi keng va harakatchan. NeuronAI tegi «neutral».
+  Umumiy matn    : Historical_Characters/Jaloliddin_Manguberdi.wav (13.8 s)
+  Buyruq         : Historical_Characters/Jaloliddin_Manguberdi_Buyruq.wav (7.8 s)
+    Matn: «Otliqlar, menga ergashing! Kamonchilar, qirg‘oqni to‘sing! Dushman daryodan o‘tmasin! Bir qadam ham ortga yo‘l yo‘q! Hujumga!»
+  Jangovar nutq  : Historical_Characters/Jaloliddin_Manguberdi_Jangovar_Nutq.wav (10.0 s)
+    Matn: «Yigitlar! Ular bizni sindirdik, deb o‘ylashdi. Yo‘q! Yuragimiz urar ekan, Vatan tirik! Men bosh egmayman, siz ham bosh egmang! Ona yurt uchun, ozodlik uchun — olg‘a!»
+
+Ibn Sino
+  NeuronAI ovozi : Bobojon
+  Identifikator  : bobojon
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 115 Hz
+  Moslik         : Yaxshi. Past va sekin, keksa donishmandga mos.
+  Umumiy matn    : Historical_Characters/Ibn_Sino.wav (19.6 s)
+
+Abu Rayhon Beruniy
+  NeuronAI ovozi : Rinat
+  Identifikator  : rinat
+  Asosiy tili    : tatar
+  O‘rtacha ton   : 140 Hz
+  Moslik         : O‘rta-yaxshi. Eng tekis ohang, aniq va vazmin. Ona tili tatar.
+  Umumiy matn    : Historical_Characters/Abu_Rayhon_Beruniy.wav (12.6 s)
+
+Mirzo Ulug‘bek
+  NeuronAI ovozi : Bahrom
+  Identifikator  : bahrom
+  Asosiy tili    : tojik
+  O‘rtacha ton   : 136 Hz
+  Moslik         : Yaxshi. Sekin, xotirjam, salobatli temp. Ona tili tojik.
+  Umumiy matn    : Historical_Characters/Mirzo_Ulugbek.wav (17.3 s)
+
+Bobur
+  NeuronAI ovozi : Jasur
+  Identifikator  : jasur
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 111 Hz
+  Moslik         : Yaxshi. Sinovdagi eng past o‘zbekcha ovoz, suhbat ohangida samimiy.
+  Umumiy matn    : Historical_Characters/Bobur.wav (12.0 s)
+
+Spitamen
+  NeuronAI ovozi : Chyngyz
+  Identifikator  : chyngyz
+  Asosiy tili    : qirg‘iz
+  O‘rtacha ton   : 155 Hz
+  Moslik         : Yaxshi. Baland va ravshan, qat’iy. Ona tili qirg‘iz.
+  Umumiy matn    : Historical_Characters/Spitamen.wav (12.7 s)
+  Buyruq va jangovar nutq : Historical_Characters/Spitamen_Buyruq_Jangovar.wav (8.8 s)
+    Matn: «Shoshilmang! Ular cho‘lga ichkarilab kirsin. Belgi berilganda ikki tomondan o‘rab olamiz. Biz ozmiz, lekin bu yer — bizniki! Endi vaqti keldi. Zarba bering!»
+
+Sirli notanish shaxs
+  NeuronAI ovozi : Samir
+  Identifikator  : samir
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 164 Hz
+  Moslik         : O‘rta-yaxshi. Eng sokin va nafasli erkak ovozi, pichirlashga yaqin. Tembri juda past emas.
+  Umumiy matn    : Male_Voices/Sirli_Notanish_Shaxs.wav (14.9 s)
+
+Sarkarda 1
+  NeuronAI ovozi : Yerlan
+  Identifikator  : yerlan
+  Asosiy tili    : qozoq
+  O‘rtacha ton   : 158 Hz
+  Moslik         : Yaxshi. Baland va ishonchli. Ona tili qozoq.
+  Umumiy matn    : Male_Voices/Sarkarda_1.wav (14.6 s)
+  Buyruq         : Male_Voices/Sarkarda_1_Buyruq.wav (7.6 s)
+    Matn: «Birinchi saf, qalqonlarni ko‘taring! Kamonchilar, tayyorlaning! Buyruqni kuting! Hech kim joyidan jilmasin! Oting!»
+
+Sarkarda 2
+  NeuronAI ovozi : Tural
+  Identifikator  : tural
+  Asosiy tili    : ozarbayjon
+  O‘rtacha ton   : 149 Hz
+  Moslik         : Yaxshi. Kuchli, dinamik. Ona tili ozarbayjon.
+  Umumiy matn    : Male_Voices/Sarkarda_2.wav (13.1 s)
+
+Sarkarda 3
+  NeuronAI ovozi : Myrat
+  Identifikator  : myrat
+  Asosiy tili    : turkman
+  O‘rtacha ton   : 161 Hz
+  Moslik         : Yaxshi. Baland, tekis, qat’iy. Ona tili turkman.
+  Umumiy matn    : Male_Voices/Sarkarda_3.wav (12.6 s)
+========================================================================
+AYOL ROLLARI
+========================================================================
+
+Tomiris
+  NeuronAI ovozi : Dilnoza
+  Identifikator  : dilnoza
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 215 Hz
+  Moslik         : Yaxshi. Past-o‘rta ayol tembri, baland va dinamik.
+  Umumiy matn    : Historical_Characters/Tomiris.wav (14.0 s)
+  Buyruq         : Historical_Characters/Tomiris_Buyruq.wav (10.8 s)
+    Matn: «Elchiga ayting: massagetlar yurti sotilmaydi! Darvozalarni yoping, otlarni egarlang. Kim yurtimga qilich bilan kelsa, javobini qilichdan oladi. Bu — malikangizning amri!»
+  Jangovar nutq  : Historical_Characters/Tomiris_Jangovar_Nutq.wav (11.1 s)
+    Matn: «Ey, dasht farzandlari! Bu tuproqda ajdodlarimiz yotibdi, bu osmon ostida bolalarimiz ulg‘ayadi. Biz qul bo‘lib yashamaymiz! Nayzalarni ko‘taring! Erk uchun, el uchun — jangga!»
+
+Tarixiy ayol hikoyachi
+  NeuronAI ovozi : Nigora
+  Identifikator  : nigora
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 175 Hz
+  Moslik         : Juda yaxshi. NeuronAI’da aynan «narration» uchun belgilangan. Iliq va ravon.
+  Umumiy matn    : Narrator/Tarixiy_Ayol_Hikoyachi.wav (15.5 s)
+
+Saroy malikasi
+  NeuronAI ovozi : Saodat
+  Identifikator  : saodat
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 225 Hz
+  Moslik         : Yaxshi. Rasmiy, sekin va vazmin.
+  Umumiy matn    : Female_Voices/Saroy_Malikasi.wav (19.8 s)
+
+Ayol jangchi
+  NeuronAI ovozi : Malika
+  Identifikator  : malika
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 267 Hz
+  Moslik         : O‘rta-yaxshi. Tez, baland, dadil. Tembri yosh.
+  Umumiy matn    : Female_Voices/Ayol_Jangchi.wav (12.3 s)
+  Jangovar nutq  : Female_Voices/Ayol_Jangchi_Jangovar_Nutq.wav (7.8 s)
+    Matn: «Opa-singillar, qo‘rqmang! Qo‘limizda qilich, yuragimizda jasorat bor. Bugun biz ham jang maydonidamiz! Safni buzmang, orqamdan yuring! Olg‘a!»
+
+Sirli ayol personaj
+  NeuronAI ovozi : Surayyo
+  Identifikator  : surayyo
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 263 Hz
+  Moslik         : Yaxshi. Sokin, nafasli, ohangi o‘zgaruvchan.
+  Umumiy matn    : Female_Voices/Sirli_Ayol_Personaj.wav (16.6 s)
+========================================================================
+MUQOBIL VA ZAXIRA OVOZLAR
+========================================================================
+
+Amir Temur (muqobil)
+  NeuronAI ovozi : Qorbobo
+  Identifikator  : qorbobo
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 123 Hz
+  Moslik         : Muqobil. Ona tili o‘zbekcha, sekin va past. Ammo aslida Qorbobo personaji.
+  Umumiy matn    : Historical_Characters/Amir_Temur_Muqobil.wav (20.8 s)
+  Buyruq         : Historical_Characters/Amir_Temur_Muqobil_Buyruq.wav (17.7 s)
+    Matn: «Lashkarboshilar, quloq soling! Tong otmasdan qo‘shin saf tortsin. O‘ng qanot daryo bo‘ylab yursin, chap qanot tepalikni egallasin. Hech kim mening amrimsiz ortga chekinmasin! Bu — mening farmonim!»
+
+Jaloliddin (muqobil)
+  NeuronAI ovozi : Tural
+  Identifikator  : tural
+  Asosiy tili    : ozarbayjon
+  O‘rtacha ton   : 149 Hz
+  Moslik         : Muqobil. Pastroq va og‘irroq. Umumiy matn namunasi: Sarkarda 2 fayli.
+  Jangovar nutq  : Historical_Characters/Jaloliddin_Manguberdi_Muqobil_Jangovar_Nutq.wav (9.4 s)
+    Matn: «Yigitlar! Ular bizni sindirdik, deb o‘ylashdi. Yo‘q! Yuragimiz urar ekan, Vatan tirik! Men bosh egmayman, siz ham bosh egmang! Ona yurt uchun, ozodlik uchun — olg‘a!»
+
+Zaxira erkak
+  NeuronAI ovozi : Emre
+  Identifikator  : emre
+  Asosiy tili    : turk
+  O‘rtacha ton   : 147 Hz
+  Moslik         : Zaxira. Ona tili turk.
+  Umumiy matn    : Male_Voices/Zaxira/Zaxira_Emre.wav (12.8 s)
+
+Zaxira erkak
+  NeuronAI ovozi : Erkin
+  Identifikator  : erkin
+  Asosiy tili    : uyg‘ur
+  O‘rtacha ton   : 150 Hz
+  Moslik         : Zaxira. Tez sur’atli. Ona tili uyg‘ur.
+  Umumiy matn    : Male_Voices/Zaxira/Zaxira_Erkin.wav (11.2 s)
+
+Zaxira erkak
+  NeuronAI ovozi : Omar
+  Identifikator  : omar
+  Asosiy tili    : arab
+  O‘rtacha ton   : 159 Hz
+  Moslik         : Zaxira. Ona tili arab.
+  Umumiy matn    : Male_Voices/Zaxira/Zaxira_Omar.wav (13.0 s)
+
+Zaxira ayol
+  NeuronAI ovozi : Buvijon
+  Identifikator  : buvijon
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 189 Hz
+  Moslik         : Zaxira. Keksa ayol, ona yoki buvi rollari uchun.
+  Umumiy matn    : Female_Voices/Zaxira/Zaxira_Buvijon.wav (17.6 s)
+
+Zaxira ayol
+  NeuronAI ovozi : Madina
+  Identifikator  : madina
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 240 Hz
+  Moslik         : Zaxira. Do‘stona, yordamchi ohangida.
+  Umumiy matn    : Female_Voices/Zaxira/Zaxira_Madina.wav (13.1 s)
+
+Zaxira ayol
+  NeuronAI ovozi : Qorqiz
+  Identifikator  : qorqiz
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 276 Hz
+  Moslik         : Zaxira. Yosh va yorqin.
+  Umumiy matn    : Female_Voices/Zaxira/Zaxira_Qorqiz.wav (16.1 s)
+
+Zaxira ayol
+  NeuronAI ovozi : Humo
+  Identifikator  : humo
+  Asosiy tili    : o‘zbek
+  O‘rtacha ton   : 370 Hz
+  Moslik         : Zaxira. Juda baland: ertak yoki bola personaji uchun.
+  Umumiy matn    : Female_Voices/Zaxira/Zaxira_Humo.wav (14.2 s)
+
+========================================================================
+MAVJUD OVOZLAR (o‘zgartirilmadi, qayta yaratilmadi)
+========================================================================
+  Rustam         : rustam         — Muzaffar uchun
+  Sardor         : sardor         — jangovar sahnalar uchun
+  Zulmat qiroli  : zulmat-qiroli  — yovuz va sirli qahramonlar uchun
+  Bu uchtasining audio fayllari repozitoriyda topilmadi, shuning uchun manzil yo‘q.
+
+NEURONAI IMKONIYATLARI
+  - Ro‘yxatda 89 ta ovoz ko‘rildi: 87 ta tayyor, 2 ta klon. O‘zbekcha tayyor ovoz 18 ta.
+  - Ro‘yxatdan 25 tasi o‘zbekcha matnda sinaldi: bo‘sh turgan 15 ta o‘zbekcha ovozning
+    hammasi va 10 ta boshqa tildagi erkak ovozi. Qolganlari o‘zbekcha sinalmadi.
+  - Bo‘sh o‘zbekcha erkak ovozi atigi 6 ta, shu sabab ayrim rollarga qardosh va yaqin
+    tillardagi ovozlar tanlandi.
+  - Tezlikni 0.5-2 oralig‘ida o‘zgartirish mumkin. «Jangovar» yoki «g‘azab» kabi
+    hissiyot sozlamasi yo‘q, teglar faqat kulgi, xo‘rsinish, hayrat, savol kabilar uchun.
+
+KREDIT SARFI (1 kredit = 1 so‘m)
+  Ovoz yaratish (36 ta)      : 2 186.40
+  Talaffuz tekshiruvi (36 ta): 480.71
+  Jami                       : 2 667.11
+  Narx: tayyor ovoz 0.3, klon 0.5 kredit/belgi. Xarid qilinmadi.
+
+Buyruq va jangovar nutqlar loyiha uchun yozilgan badiiy matn, tarixiy iqtibos emas.
