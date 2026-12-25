@@ -1,0 +1,13 @@
+import { clamp, lerp, seg, ss, eio, eo, back, mulberry, hash } from '/core/lib.js';
+import { W, H, cnv, pts, circ, ink, hatch, write, noiseTile, fillT, M, HEART } from './kit.js';
+export { clamp, lerp, seg, ss, eio, eo, back, mulberry, hash, W, H, cnv, pts, circ, ink, hatch, write, noiseTile, fillT, M, HEART };
+await Promise.all(['Caveat', 'Sacr', 'Jost', 'Kalam', 'Pix', 'Arch', 'Corm'].map(f => document.fonts.load(`60px ${f}`, 'Tug‘ruq')));
+export const layer = (w, h) => { const c = cnv(w, h), g = c.getContext('2d'); g.cv = c; return g; };
+export const clr = g => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.clearRect(0, 0, g.canvas.width, g.canvas.height); };
+export const vig = (g, a, c = '40,25,10') => { const d = g.createRadialGradient(W / 2, H / 2, 700, W / 2, H / 2, 1200); d.addColorStop(0, `rgba(${c},0)`); d.addColorStop(1, `rgba(${c},${a})`); g.fillStyle = d; g.fillRect(0, 0, W, H); };
+export const at = (g, x, y, s, f) => { g.save(); g.translate(x, y); g.scale(s, s); f(g); g.restore(); };
+export const mix = (a, b, k) => { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(clamp(v + (B[i] - v) * k, 0, 255)).toString(16).padStart(2, '0')).join(''); };
+export const txt = (g, s, x, y, f, c, al = 'center') => { g.font = f; g.fillStyle = c; g.textAlign = al; g.fillText(s, x, y); g.textAlign = 'left'; };
+export const PAPER = noiseTile(512, v => [120, 100, 70, clamp((v - .5) * 150, 0, 40)], 8);
+export const TOOTH = noiseTile(512, (v, w) => [0, 0, 0, clamp((v * .7 + w * .3 - .3) * 700 + 70, 0, 255)], 7);
+export const cloud = (n, seed, a = .22, k = 46) => { const c = cnv(n, n), g = c.getContext('2d'), r = mulberry(seed); g.filter = `blur(${n / 28}px)`; for (let i = 0; i < k; i++) { const x = r() * n, y = r() * n, s = n * (.04 + r() * .11); g.fillStyle = `rgba(0,0,0,${.06 + r() * a})`; for (const p of [-n, 0, n]) for (const q of [-n, 0, n]) { g.beginPath(); g.ellipse(x + p, y + q, s, s * .7, 0, 0, 7); g.fill(); } } return c; };
