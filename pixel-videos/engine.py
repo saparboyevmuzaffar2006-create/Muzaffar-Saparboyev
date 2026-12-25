@@ -788,7 +788,7 @@ class ListScene(Scene):
 
 
 class Timeline(Scene):
-    """1.3: 8 ta kontakt. Ayol yuradi, qorni kattalashadi."""
+    """1.3: 8 ta tashrif. Ayol yuradi, qorni kattalashadi."""
 
     def __init__(self, num, title, stops, note):
         self.num, self.title, self.stops, self.note = num, title, stops, note
@@ -812,14 +812,14 @@ class Timeline(Scene):
         pixel_box(d, 14, 40, 124, 78, fill=P["ink"], border=P["pink"], inner=P["pink2"])
         text(d, (24, 46), "HAFTA", font(9), P["pink"])
         text(d, (24, 56), str(week) if cur >= 0 else "0", font(16), P["white"])
-        text(d, (78, 46), "KONTAKT", font(8), P["lgray"])
+        text(d, (78, 46), "TASHRIF", font(8), P["lgray"])
         text(d, (88, 56), str(cur + 1) if cur >= 0 else "-", font(16), P["yellow"])
         # yo'l: 2 qator x 4
         img2 = Image.fromarray(dither_gradient(P["ink"], P["purple"], h=H - 336, w=W))
         img.paste(img2, (0, 336))
         d = ImageDraw.Draw(img)
         d.fontmode = "1"
-        text(d, (W // 2, 350), "JSST: kamida 8 ta kontakt", font(13), P["yellow"], anchor="mm")
+        text(d, (W // 2, 350), "JSST: kamida 8 ta tashrif", font(13), P["yellow"], anchor="mm")
         pts = []
         for i in range(8):
             row = i // 4

@@ -23,7 +23,7 @@ def t31():
             ("tape", "O‘lchovlar", "AB, vazn, siydik tahlili"),
             ("steth", "Ko‘rik", "shifokor yoki akusherka"),
             ("tube", "Laboratoriya", "natija shu kuni"),
-            ("calendar", "Maslahat", "keyingi kontakt sanasi"),
+            ("calendar", "Maslahat", "keyingi tashrif sanasi"),
         ]),
         ListScene(n, ti, "Xona va sharoit", [
             ("lock", "Maxfiylik", "alohida xona, parda, yopiq eshik"),

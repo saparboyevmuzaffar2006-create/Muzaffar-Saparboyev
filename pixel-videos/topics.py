@@ -67,28 +67,28 @@ def t12():
         ], "list"),
         Outro(n, ti, "Antenatal parvarish — bir martalik ko‘rik emas, balki ona va homila xavfsizligi "
                      "uchun rejali, muntazam xizmatlar majmuasi.",
-              "1.3. Antenatal kuzatuv tamoyillari va kontaktlar modeli"),
+              "1.3. Antenatal kuzatuv tamoyillari va tashriflar modeli"),
     ]
 
 
 def t13():
-    n, ti = "1.3", "Antenatal kuzatuv tamoyillari va kontaktlar modeli"
+    n, ti = "1.3", "Antenatal kuzatuv tamoyillari va tashriflar modeli"
     stops = [(12, "≤12 hft"), (20, "20 hft"), (26, "26 hft"), (30, "30 hft"),
              (34, "34 hft"), (36, "36 hft"), (38, "38 hft"), (40, "40 hft")]
     return [
         Intro(CH, n, ti),
         ListScene(n, ti, "Asosiy tamoyillar", [
             ("clock", "Erta qamrov", "kuzatuvga imkon qadar 12 haftagacha olish"),
-            ("calendar", "Muntazamlik", "tavsiya etilgan kontaktlarni o‘tkazib yubormaslik"),
-            ("warning", "Xavfga asoslanish", "xavf omili bor ayolga ko‘proq e’tibor va qo‘shimcha kontakt"),
+            ("calendar", "Muntazamlik", "tavsiya etilgan tashriflarni o‘tkazib yubormaslik"),
+            ("warning", "Xavfga asoslanish", "xavf omili bor ayolga ko‘proq e’tibor va qo‘shimcha tashrif"),
             ("flask", "Dalillarga asoslanish", "faqat samaradorligi isbotlangan tekshiruv va muolajalar"),
             ("heart", "Ayolga yo‘naltirilganlik", "ehtiyoj, qadriyat va tanlovi inobatga olinadi"),
             ("people", "Uzluksizlik", "homiladorlik, tug‘ruq va tug‘ruqdan keyingi parvarish bog‘langan"),
         ], "star"),
         Timeline(n, ti, stops,
-                 "41 haftada — qo‘shimcha kontakt. Murakkab holatlarda kontaktlar soni shifokor qaroriga ko‘ra ko‘payadi."),
-        Outro(n, ti, "JSST modeli (2016): kamida 8 ta kontakt — 12 haftagacha, so‘ng 20, 26, 30, 34, 36, 38 va 40 hafta.\n\n"
-                     "Har kontaktda: tekshiruvlar, maslahat va navbatdagi tashrif sanasi aniq belgilanadi.",
+                 "41 haftada — qo‘shimcha tashrif. Murakkab holatlarda tashriflar soni shifokor qaroriga ko‘ra ko‘payadi."),
+        Outro(n, ti, "JSST modeli (2016): kamida 8 ta tashrif — 12 haftagacha, so‘ng 20, 26, 30, 34, 36, 38 va 40 hafta.\n\n"
+                     "Har tashrifda: tekshiruvlar, maslahat va navbatdagi tashrif sanasi aniq belgilanadi.",
               "1.4. Birinchi qabul va homiladorlikni kuzatuvga olish"),
     ]
 
@@ -96,7 +96,7 @@ def t13():
 def t14():
     n, ti = "1.4", "Birinchi qabul va homiladorlikni kuzatuvga olish"
     return [
-        Intro(CH, n, ti, "Eng keng qamrovli kontakt"),
+        Intro(CH, n, ti, "Eng keng qamrovli tashrif"),
         ListScene(n, ti, "Birinchi qabul qadamlari", [
             ("n1", "Tasdiqlash", "shikoyat, ko‘rik, zarur bo‘lsa test yoki UTT"),
             ("n2", "Muddatni aniqlash", "OHK bo‘yicha, Negele qoidasi"),
@@ -104,7 +104,7 @@ def t14():
             ("n4", "Anamnez", "va xavf omillarini baholash"),
             ("n5", "Umumiy ko‘rik", "bo‘y, vazn, TMI, AB, puls, harorat, yurak-o‘pka, qalqonsimon bez, shishlar"),
             ("n6", "Laboratoriya", "amaldagi protokolga muvofiq"),
-            ("n7", "Reja", "keyingi kontakt, tekshiruvlar, profilaktika, maslahat"),
+            ("n7", "Reja", "keyingi tashrif, tekshiruvlar, profilaktika, maslahat"),
         ], "clipboard"),
         Negele(n, ti),
         ListScene(n, ti, "Laboratoriya tekshiruvlari", [
@@ -141,11 +141,11 @@ def t15():
             ("noentry", "Odatlar", "chekish, alkogol, giyohvandlik, oilaviy zo‘ravonlik"),
             ("house", "Ijtimoiy", "kam ta’minlanganlik, tibbiy xizmatdan uzoqlik"),
         ], "warning"),
-        Definition(n, ti, "Har kontaktda qayta baholang!",
-                   "Xavf omillari bir marta emas, har kontaktda qayta baholanadi — yangi xavflar paydo bo‘lishi mumkin. "
+        Definition(n, ti, "Har tashrifda qayta baholang!",
+                   "Xavf omillari bir marta emas, har tashrifda qayta baholanadi — yangi xavflar paydo bo‘lishi mumkin. "
                    "Xavf aniqlansa, ayol yuqori xavfli guruhga kiritiladi va kuzatuv rejasi o‘zgartiriladi.",
                    "clock", "orange"),
-        Outro(n, ti, "To‘liq anamnez — xavfni erta aniqlashning kaliti. Xavf omillari har kontaktda qayta ko‘riladi.",
+        Outro(n, ti, "To‘liq anamnez — xavfni erta aniqlashning kaliti. Xavf omillari har tashrifda qayta ko‘riladi.",
               "1.6. Ona va homila holatini baholash"),
     ]
 
@@ -157,7 +157,7 @@ def t16():
         Gauge(n, ti, "bp",
               "Arterial bosim o‘tirgan holda, tinch vaziyatda, mos manjetda o‘lchanadi. "
               "AB ≥ 140/90 mm sim. ust. — yuqori: takroran o‘lchash va keyingi baholash talab etiladi."),
-        ListScene(n, ti, "Ona holati — har kontaktda", [
+        ListScene(n, ti, "Ona holati — har tashrifda", [
             ("scale", "Vazn", "va uning o‘sishi (TMI ga qarab me’yor farqlanadi)"),
             ("drop", "Anemiya", "rangparlik, holsizlik; gemoglobin tekshiruvi"),
             ("leg", "Shishlar", "yuz, qo‘l va oyoqlarda keskin yoki tez shishish"),
@@ -173,7 +173,7 @@ def t16():
             ("tape", "SFB", "~20 haftadan; hafta soniga mos bo‘lishi kerak. Past bo‘lsa — o‘sish cheklanishiga shubha"),
             ("baby", "UTT", "18–22 haftada tafsiliy tekshiruv; indikatsiya bo‘lsa — qo‘shimcha"),
         ], "baby"),
-        Outro(n, ti, "Har kontaktda: AB, vazn, shishlar, shikoyatlar — onada; harakat, yurak urishi, SFB — homilada.",
+        Outro(n, ti, "Har tashrifda: AB, vazn, shishlar, shikoyatlar — onada; harakat, yurak urishi, SFB — homilada.",
               "1.7. Antenatal maslahat va profilaktika"),
     ]
 
@@ -242,20 +242,20 @@ def t19():
     return [
         Intro(CH, n, ti),
         Definition(n, ti, "Kuratorlik",
-                   "Kuzatuvdagi har bir homilador ayol uchun mas’ul xodim tayinlanadi. U kontaktlarni, "
+                   "Kuzatuvdagi har bir homilador ayol uchun mas’ul xodim tayinlanadi. U tashriflarni, "
                    "tekshiruvlarni, yo‘naltirishni va qaytarma aloqani nazorat qiladi.", "people", "cyan"),
         ListScene(n, ti, "Mas’ul xodim vazifalari", [
-            ("list", "", "Ayollar ro‘yxatini yuritish, keyingi kontakt sanasini kuzatish"),
+            ("list", "", "Ayollar ro‘yxatini yuritish, keyingi tashrif sanasini kuzatish"),
             ("phone", "", "Kelmagan ayolni telefon yoki patronaj orqali topish"),
             ("warning", "", "Yuqori xavfli ayollarni alohida ro‘yxatda ushlash"),
             ("people", "", "Oila shifokori, akusher-ginekolog, hamshira, laborant bilan axborot almashish"),
         ], "clipboard"),
-        ListScene(n, ti, "Har kontaktda yoziladi", [
+        ListScene(n, ti, "Har tashrifda yoziladi", [
             ("calendar", "", "Sana va homiladorlik muddati, shikoyatlar"),
             ("steth", "", "AB, vazn, SFB, homila yurak urishi"),
             ("tube", "", "Laboratoriya natijalari, xavf omillari"),
             ("pill", "", "Berilgan maslahat va dorilar"),
-            ("hospital", "", "Yo‘naltirish va keyingi kontakt sanasi"),
+            ("hospital", "", "Yo‘naltirish va keyingi tashrif sanasi"),
             ("doc", "", "Ayol qo‘lidagi almashinuv / individual karta ham to‘ldiriladi"),
         ], "pen"),
         Gauge(n, ti, "case",

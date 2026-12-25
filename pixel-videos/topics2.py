@@ -30,7 +30,7 @@ def t21():
         ListScene(n, ti, "Profilaktika", [
             ("pill", "Aspirin", "yuqori xavfli ayollarga past dozada, 12 haftadan (yaxshisi 16 haftagacha) boshlab"),
             ("pill", "Kalsiy", "iste’moli past hududlarda kuniga 1,5–2 g"),
-            ("heart", "AB nazorati", "har kontaktda; xavfli ayolga ko‘proq kontakt"),
+            ("heart", "AB nazorati", "har tashrifda; xavfli ayolga ko‘proq tashrif"),
         ], "shield"),
         Ambulance(n, ti, [
             "AB ≥160/110: 15 daqiqa ichida bosimni tushiruvchi dori (protokol bo‘yicha)",
@@ -94,12 +94,12 @@ def t23():
             ("thermo", "", "Infeksiyalar"),
         ], "warning"),
         ListScene(n, ti, "Kuzatuv va boshqaruv", [
-            ("tape", "SFB", "har kontaktda o‘lchash"),
+            ("tape", "SFB", "har tashrifda o‘lchash"),
             ("baby", "UTT", "fetometriya va kindik arteriyasi dopplerometriyasi"),
             ("walk", "Harakat", "ayolga homila harakatini kuzatishni o‘rgatish"),
             ("hospital", "Yo‘naltirish", "tug‘ruq vaqti va joyi statsionarda, doppler natijasiga ko‘ra"),
         ], "steth"),
-        Outro(n, ti, "SFB har kontaktda o‘lchanadi. Muddatdan past bo‘lsa — UTT va dopplerometriya, "
+        Outro(n, ti, "SFB har tashrifda o‘lchanadi. Muddatdan past bo‘lsa — UTT va dopplerometriya, "
                      "chekishni tashlash, AB nazorati va kuzatuvni kuchaytirish.",
               "2.4. Venoz tromboembolik asoratlar"),
     ]

@@ -13,7 +13,7 @@
 |---|---|
 | 1.1 Hurmatga asoslangan muloqot | `out/mavzu_1_1.mp4` |
 | 1.2 Tushuncha, maqsad, vazifalar | `out/mavzu_1_2.mp4` |
-| 1.3 Tamoyillar va kontaktlar modeli | `out/mavzu_1_3.mp4` |
+| 1.3 Tamoyillar va tashriflar modeli | `out/mavzu_1_3.mp4` |
 | 1.4 Birinchi qabul | `out/mavzu_1_4.mp4` |
 | 1.5 Anamnez va xavf omillari | `out/mavzu_1_5.mp4` |
 | 1.6 Ona va homila holatini baholash | `out/mavzu_1_6.mp4` |

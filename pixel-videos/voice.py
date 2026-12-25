@@ -81,7 +81,7 @@ def segs(sc):
             out.append((NARR, speak(f"{b}: {s}" if b else s)))
         return out
     if n == "Timeline":
-        return [(NARR, "Jahon sog‘liqni saqlash tashkiloti kamida sakkizta kontaktni tavsiya qiladi: "
+        return [(NARR, "Jahon sog‘liqni saqlash tashkiloti kamida sakkizta tashrifni tavsiya qiladi: "
                        "birinchisi o‘n ikki haftagacha, so‘ng yigirma, yigirma olti, o‘ttiz, o‘ttiz to‘rt, "
                        "o‘ttiz olti, o‘ttiz sakkiz va qirq haftalarda."),
                 (NARR, speak(sc.note))]
