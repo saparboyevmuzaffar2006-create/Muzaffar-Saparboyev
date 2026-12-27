@@ -9,6 +9,7 @@ import { daraja, ustama } from './qoida.js';
 import { LINES, SON, QADAM, CHET, RW, HOVLILAR, KVARTAL, hudud } from './dunyo.js';
 import { JOM } from './shahar.js';
 import { ustida } from './joy15.js';
+import { tamirda } from './tamir.js';
 import { traffic, tosiq, qatordan, qatorga } from './harakat.js';
 import { carM, orinQoy } from './mashina.js';
 import { kuzovUsti } from './avto.js';
@@ -29,8 +30,8 @@ const yaqL = v => LINES[clamp(round((v + CHET) / QADAM), 0, SON)], tort = (v, l)
 /** Manzilga eng yaqin yo'l cheti: x, z - yo'lkada turadigan joy, tx, tz - mashina to'xtaydigan joy, r - ko'chaga qarab turish. f - bino yuzi qaysi ko'chaga qaragani */
 function chet(x, z, f = 0) {
   if (x < -CHET - 12) { const s = z >= 0 ? 1 : -1; return { x, z: s * 7.6, tx: x, tz: s * 4.4, r: s > 0 ? PI : 0 }; } const lx = yaqL(x); let lz = yaqL(z); if (f && (lz - z) * f < 0) lz = clamp(lz + f * QADAM, -CHET, CHET);
-  if (!f && abs(x - lx) < abs(z - lz)) { const s = x < lx ? -1 : 1; let q = tort(z, lz); if (abs(q - 60) < 20) q = q < 60 ? 38 : 82; return { x: lx + s * 7.4, z: q, tx: lx + s * 4.4, tz: q, r: s > 0 ? -PI / 2 : PI / 2 }; }
-  const s = z < lz ? -1 : 1, q = tort(x, lx); return { x: q, z: lz + s * 7.4, tx: q, tz: lz + s * 4.4, r: s > 0 ? PI : 0 };
+  if (!f && abs(x - lx) < abs(z - lz)) { const s = x < lx ? -1 : 1; let q = tort(z, lz); if (abs(q - 60) < 20) q = q < 60 ? 38 : 82; if (tamirda(lx, q)) q += q < lz ? -26 : 26; return { x: lx + s * 7.4, z: q, tx: lx + s * 4.4, tz: q, r: s > 0 ? -PI / 2 : PI / 2 }; }
+  const s = z < lz ? -1 : 1; let q = tort(x, lx); if (tamirda(q, lz)) q += q < lx ? -26 : 26; return { x: q, z: lz + s * 7.4, tx: q, tz: lz + s * 4.4, r: s > 0 ? PI : 0 };
 }
 const NOM = { bozor: ['Dehqon bozori', 'Bozorga'], choyxona: ['Milliy taomlar', 'Milliy taomlarga'], kutubxona: ['Kutubxona', 'Kutubxonaga'], maktab: ['Maktab', 'Maktabga'], servis: ['Avtoservis', 'Avtoservisga'], vokzal: ['Vokzal', 'Vokzalga'], xiyobon: ['Xiyobon', 'Xiyobonga'], muzey: ['Muzey', 'Muzeyga'], mehmonxona: ['Mehmonxona', 'Mehmonxonaga'], teatr: ['Teatr', 'Teatrga'], savdo: ['Savdo markazi', 'Savdo markaziga'], shifoxona: ['Shifoxona', 'Shifoxonaga'], sport: ['Sport majmuasi', 'Sport majmuasiga'], toyxona: ['To‘yxona', 'To‘yxonaga'], saroy: ['Madaniyat saroyi', 'Madaniyat saroyiga'], aeroport: ['Aeroport', 'Aeroportga'], dori: ['Dorixona', 'Dorixonaga'], xiva: ['Xiva, Ichan Qal’a', 'Xivaga'], savdouyi: ['Savdo uyi', 'Savdo uyiga'] };
 const PJ = { bozor: 'bozor', choyxona: 'oshxona', servis: 'servis', vokzal: 'vokzal', aeroport: 'aeroport', dori: 'dori', xiva: 'xiva' };
@@ -171,7 +172,7 @@ function kutish(J, dt) {
   if (!mode.in) { if (J.h) { G.people.hide(HL); J.h = null; } return; } if (G.gap || ypxBor()) return; const h = J.h;
   if (J.tk) { if ((J.tkT -= dt) < 0) { J.tk = null; kartYop(); J.w = 3 + random() * 4; } } else if (!h && (J.w -= dt) < 0 && !ochiq()) { const H = Object.keys(HIKOYA).filter(k => hikBor(k) && Date.now() - (oxirgi[k] || 0) > 24e4), M = ['tun', 'poyezd', 'mort', 'toy'].filter(k => !yopiq(k)); let o = null; if (car.x > -900) { if (H.length && random() < .4) { const k = tan(H); oxirgi[k] = Date.now(); o = hikTuz(k); } else if (M.length && J.son && random() < .22) o = tuz(tan(M)); } o ||= tuz('yol'); if (!o) { J.w = 3; return; } J.tk = o; J.tkT = 15; taklifKor(o); }
   // qo'l ko'targan odam: harakat yo'nalishida, o'ng tomonda
-  if (!h) { if (J.tk || (J.hw -= dt) > 0 || abs(car.v) < 4 || hudud(car.x, car.z) !== 'shahar') return; J.hw = 2; const s = sin(car.h), k = cos(car.h), bx = abs(s) > .95, by = abs(k) > .95; if (!bx && !by) return; const l = yaqL(bx ? car.z : car.x); if (abs((bx ? car.z : car.x) - l) > RW) return; const ol = 75 + random() * 45, a = (bx ? car.x + sign(s) * ol : car.z + sign(k) * ol), y = yaqL(a); if (abs(a - y) < 20 || abs(a) > CHET - 20 || !bx && abs(a - 60) < 20) return; const q = bx ? { x: a, z: l + sign(s) * 7.4, r: s > 0 ? PI : 0 } : { x: l - sign(k) * 7.4, z: a, r: k > 0 ? PI / 2 : -PI / 2 }, tur = turTanla(), [kim, ism] = tan(ODAM[tur]); const p = { ...q }; tos().push(p, .3, .3, 1.6, .4); if (hypot(p.x - q.x, p.z - q.z) > .8) return; J.h = { ...p, kim, ism, tur, hx: bx ? sign(s) : 0, hz: bx ? 0 : sign(k) }; J.hw = 16 + random() * 22; return; }
+  if (!h) { if (J.tk || (J.hw -= dt) > 0 || abs(car.v) < 4 || hudud(car.x, car.z) !== 'shahar') return; J.hw = 2; const s = sin(car.h), k = cos(car.h), bx = abs(s) > .95, by = abs(k) > .95; if (!bx && !by) return; const l = yaqL(bx ? car.z : car.x); if (abs((bx ? car.z : car.x) - l) > RW) return; const ol = 75 + random() * 45, a = (bx ? car.x + sign(s) * ol : car.z + sign(k) * ol), y = yaqL(a); if (abs(a - y) < 20 || abs(a) > CHET - 20 || !bx && abs(a - 60) < 20) return; const q = bx ? { x: a, z: l + sign(s) * 7.4, r: s > 0 ? PI : 0 } : { x: l - sign(k) * 7.4, z: a, r: k > 0 ? PI / 2 : -PI / 2 }, tur = turTanla(), [kim, ism] = tan(ODAM[tur]); if (tamirda(q.x, q.z)) return; const p = { ...q }; tos().push(p, .3, .3, 1.6, .4); if (hypot(p.x - q.x, p.z - q.z) > .8) return; J.h = { ...p, kim, ism, tur, hx: bx ? sign(s) : 0, hz: bx ? 0 : sign(k) }; J.hw = 16 + random() * 22; return; }
   const d = dist(h, car); chiz(HL, h, 2); h.r = wrap(h.r + wrap(atan2(car.x - h.x, car.z - h.z) - h.r) * min(1, dt * 3)); const ot = (car.x - h.x) * h.hx + (car.z - h.z) * h.hz; if (d > 150 || ot > 38) { G.people.hide(HL); J.h = null; return; } if (d < YQN && toxtadi(J, dt)) savdolash(J, h);
 }
 /** Ko'chadagi yo'lovchi bilan kelishish */

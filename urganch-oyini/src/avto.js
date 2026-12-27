@@ -107,13 +107,30 @@ function salon(A) { // o'rindiqlar, panel, rul. Rul chapda (+X)
 }
 
 // Guruh darrov qaytadi; fayllari hali kelmagan bo'lsa, mashina kelishi bilan ko'rinadi. children[0] - kuzov.
+/** Yomg'irda oynadagi tomchilar va artgich: k kuchi, q qor, y yorug'lik, t vaqt, f yurgan yo'l */
+export const TOM = { k: { value: 0 }, q: { value: 0 }, y: { value: 1 }, t: { value: 0 }, f: { value: 0 } };
+const nurT = new T.Raycaster, nD = new T.Vector3(0, 0, -1);
+/** Old oynaning qiyaligi: pastki cheti va yuqoriga yo'nalishi [y, z, dy, dz] (oldindan orqaga ikkita nur) */
+function oldOyna(A) { const o = new T.Mesh(A.g[0]), q = k => { nurT.set(nV.set(.12, A.H * k, A.L), nD); return nurT.intersectObject(o, false)[0]?.point.z; }, a = q(.7), b = q(.86); if (a === undefined || b === undefined) return new T.Vector4(A.H * .625, A.wz[0] - .4, .5, -.866); const dy = A.H * .16, dz = Math.min(-.02, b - a), l = Math.hypot(dy, dz), y0 = A.H * .635; return new T.Vector4(y0, a - dz / dy * (A.H * .7 - y0), dy / l, dz / l); }
+function tomchi(A) {
+  const m = new T.ShaderMaterial({ uniforms: { ...UN(A), rasm: { value: A.map }, niqob: { value: A.mask }, uK: { value: oldOyna(A) }, ...TOM }, transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: 'varying vec3 vP,vO;void main(){vP=position;vO=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*.004,1.);}', fragmentShader: `varying vec3 vP,vO;uniform sampler2D rasm,niqob;uniform float t,k,q,y,f;uniform vec4 uK;${UD}vec2 ic(vec2 t,vec4 r){return r.xy+clamp(t,.004,.996)*r.zw;}
+float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*17.);}
+void main(){vec3 nq;{ ${PR} } vec3 O=normalize(vO);if(smoothstep(.35,.65,nq.g)<.5||O.y<-.3)discard;float D=1.5,R=1.62,old=step(.2,O.z)*step(abs(O.x),.75)*step(0.,vP.z+.4);vec2 u=old>.5?vec2(vP.x,dot(vP.yz-uK.xy,uK.zw)):abs(O.x)>.6?vec2(vP.z,vP.y):vec2(vP.x,vP.y*.5+vP.z*.866);
+ float z=mod(t,D)/D,w=z<.5?R*z*2.:R*(2.-z*2.),g=0.,e=1.,bl=0.;w=.02+w;
+ if(old>.5)for(int i=0;i<2;i++){vec2 v=u-vec2(uS.z*(i==0?.27:-.09),-.02);float L=length(v),A=atan(v.y,-v.x),l=i==0?.6:.54,s=smoothstep(.1,.14,L)*(1.-smoothstep(l-.02,l,L))*step(0.,A)*step(A,R+.03);if(s>g){g=s;float a1=A/(2.*R),a2=1.-a1;e=min(fract(z-a1),fract(z-a2));}bl=max(bl,(1.-smoothstep(.007,.011,abs(sin(A-w))*L))*step(0.,cos(A-w))*step(L,l));}
+ e=mix(1.,e*1.5,g);vec4 c=vec4(0.);vec2 pq=u*(old>.5?1.:.85);
+ for(int i=0;i<3;i++){float s=26.+float(i)*24.;vec2 p=pq*s+float(i)*3.7;p.y-=f*float(i)*.03;vec2 id=floor(p),r=vec2(h(id),h(id+7.3)),m=fract(p)-.5-(r-.5)*.5;float o=.12+.26*h(id+3.1)*(1.-float(i)*.12),d=length(m*vec2(1.,.82))/o,on=step(h(id+floor(t*.11+r.x)*1.7),k*clamp(e*1.2,0.,1.)*.5);float b=on*smoothstep(1.,.72,d);if(q>.5)c+=vec4(vec3(.92,.95,1.)*y,1.)*b*.5*(1.-c.a);else{vec3 S=mix(vec3(.05,.06,.07),vec3(.85,.9,.95),smoothstep(-.7,.8,-m.y/o*.9+.25*m.x/o))*y;S+=smoothstep(.28,.1,length(m/o-vec2(-.3,.38)))*.7*y;c+=vec4(S,1.)*b*.6*(1.-c.a);}}
+ c=mix(c,vec4(.012,.012,.014,1.),bl);if(c.a<.01)discard;gl_FragColor=vec4(c.rgb/max(c.a,.001),c.a);
+#include <colorspace_fragment>
+}` }); return m;
+}
 export function avtoMesh(id, color, oz = false) {
   const o = new T.Group, k = ID[id]; o.userData.yur = () => {}; o.userData.holat = (k, z) => { o.userData.hol0 = [k, z]; }; o.userData.tayyor = lib[k] ? Promise.resolve(toldir(o, id, color, oz)) : ol(k).then(() => { if (!o.userData.yoq) toldir(o, id, color, oz); }).catch(() => {}); return o;
 }
 function toldir(o, id, color, oz) { // g'ildiraklar alohida aylanadi va buriladi
   const g = avtoGeo(id), k = ID[id], A = lib[k], m = avtoMat(id, color, true), om = oynaMat(id), b = new T.Mesh(g.paint, m); b.castShadow = b.receiveShadow = true; o.add(b); o.userData.w = joy(A).map(j => { const h = new T.Group, w = new T.Mesh(g.wheel, m), r = new T.Group; w.rotation.y = j.s < 0 ? PI : 0; r.add(w); h.add(r); h.position.set(j.x, A.wr, j.z); h.userData = { f: j.f }; w.castShadow = true; o.add(h); return h; });
   const ich = new T.Mesh(g.ich, m), oy = new T.Mesh(A.g[0], om); oy.renderOrder = 2; o.add(ich, oy); o.userData.orin = orinlar(A); o.userData.tepa = A.H || A.g[0].boundingBox?.max.y;
-  if (oz) m.userData.u.tun = ozTun;
+  if (oz) { m.userData.u.tun = ozTun; const t = new T.Mesh(A.g[0], tomchi(A)); t.renderOrder = 8; o.userData.tomchi = t; t.visible = false; o.add(t); }
   if (oz) { const qoy = () => { m.userData.u.rasm.value = katta.map; m.userData.u.niqob.value = katta.mask; }; if (katta?.k === k) qoy(); else Promise.all([rasm(k, 1), rasm(k + '_m')]).then(([map, mask]) => { if (o.userData.yoq || katta?.k === k) { map.dispose(); mask.dispose(); if (!o.userData.yoq) qoy(); return; } tozala(); katta = { k, map, mask }; qoy(); }).catch(() => {}); }
   o.userData.yur = (d, st = 0, t = 0) => { for (const h of o.userData.w) { h.children[0].rotation.x = (h.children[0].rotation.x + d / A.wr) % (2 * PI); if (h.userData.f) h.rotation.y = st; } m.userData.u.tormoz.value += (t - m.userData.u.tormoz.value) * .3; }; o.userData.holat = (k, z) => { m.userData.u.kir.value = k; m.userData.u.zar.value = z; }; if (o.userData.hol0) o.userData.holat(...o.userData.hol0); return o;
 }

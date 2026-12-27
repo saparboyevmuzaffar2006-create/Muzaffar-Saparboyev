@@ -48,7 +48,7 @@ export function rulTur() { $('hud').classList.toggle('strel', !S.soz.bur); $('hu
 // ---------- kamera: ekranni surish ----------
 { let dr = null; cv.onpointerdown = e => { if (document.activeElement?.blur && document.activeElement !== document.body) document.activeElement.blur(); if (G.W) { G.W.id = e.pointerId; ishqala(e); cv.setPointerCapture(e.pointerId); return; } if (dr) return; dr = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove = e => { if (G.W) { if (G.W.id === e.pointerId) ishqala(e); return; } if (!dr || dr.id !== e.pointerId) return; G.camY = wrap(G.camY - (e.clientX - dr.x) * .0062); G.camP = clamp(G.camP + (e.clientY - dr.y) * .0042, mode.in ? -.05 : -.95, 1.15); dr.x = e.clientX; dr.y = e.clientY; G.camFree = 2.5; }; cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = () => { dr = null; if (G.W) G.W.id = null; }; }
-export function kameraTur() { if (!mode.in) return; S.soz.kam = ((S.soz.kam | 0) + 1) % 3; G.birinchi = true; saqla(); }
+export function kameraTur() { if (!mode.in) return; S.soz.kam = ((S.soz.kam | 0) + 1) % (G.haydovchiJoyi?.() ? 3 : 2); G.birinchi = true; saqla(); }
 $('kam').onclick = kameraTur;
 
 /** Har kadrda: kiritishni bitta joyga yig'adi */

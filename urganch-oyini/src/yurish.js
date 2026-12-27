@@ -22,7 +22,7 @@ export function yur(dt) {
   const eng = P.pose === 1 ? 2.3 : ich ? 2.6 : 5.4, sp = m > .1 ? qadamT(m, eng) * (S.outfit === 'p_ish' ? 1.12 : 1) * (S.en < 15 || S.food < 12 ? .6 : 1) * (1 - .36 * min(1, (P.qiya || 0) / .5)) : 0; P.v = lerp(P.v, sp, min(1, dt * (sp > P.v ? 6.5 : 9))); if (P.v < .02) P.v = 0;
   const s = P.v * dt, n = max(1, ceil(s / .14)), dx = sin(P.r) * s / n, dz = cos(P.r) * s / n, ok = tayyor(P), x0 = P.x, z0 = P.z, y0 = P.y;
   for (let i = 0; i < n; i++) { const ox = P.x, oz = P.z; P.x += dx; P.z += dz; if (mode.sahna) { mode.sahna.solids.push(P, .35); continue; } const t = tos(); t.push(P, .28, P.y, 1.7, .48); if (t.tepa(P.x, P.z, P.y) && !t.tepa(ox, oz, P.y)) { if (!t.tepa(P.x, oz, P.y)) P.z = oz; else if (!t.tepa(ox, P.z, P.y)) P.x = ox; else { P.x = ox; P.z = oz; } } }
-  if (!mode.sahna) { let t = false; if (abs(P.y - car.y) < 1.4) t = kuzovdan(P, car, CARS[S.car].L, CARS[S.car].W) || t; if (P.y < 1) for (const c of traffic) if (c.kor) t = kuzovdan(P, c, 4.4, 1.75) || t; for (const c of G.net.mashinalar()) t = kuzovdan(P, c, 4.4, 1.75) || t; if (t) tos().push(P, .28, P.y, 1.7, .48); cheklov(P); }
+  if (!mode.sahna) { let t = false; if (abs(P.y - car.y) < 1.4) t = kuzovdan(P, car, CARS[S.car].L, CARS[S.car].W) || t; if (P.y < 1) for (const c of traffic) if (c.kor) t = kuzovdan(P, c, c.L || 4.4, c.W || 1.75) || t; for (const c of G.net.mashinalar()) t = kuzovdan(P, c, 4.4, 1.75) || t; if (t) tos().push(P, .28, P.y, 1.7, .48); cheklov(P); }
   const f = yerda(P.x, P.z, P.y), d = f - P.y; if (!ok && d < -.4) P.vy = 0; else if (d > -.42 || P.vy >= 0 && d > -.6 && P.vy === 0) { P.y += abs(d) < .015 ? d : d * min(1, dt * 22); P.vy = 0; } else { P.vy = max(-18, P.vy - 17 * dt); P.y = max(f, P.y + P.vy * dt); if (P.y === f) P.vy = 0; }
   const yl = hypot(P.x - x0, P.z - z0); if (!mode.sahna && yl < 1) G.yurdi[1] += yl; P.qiya = lerp(P.qiya || 0, yl > .004 ? min(1, abs(P.y - y0) / yl) : 0, min(1, dt * 8)); const vv = yl / max(dt, .001); P.ph += min(P.v, vv + .4) * dt * (P.v > 3.6 ? 1.75 : 2.3);
   G.people.set(0, P.x, P.y, P.z, P.r, P.ph, P.v < 3.4 ? P.v / 5 : clamp(P.v / 4.4, .7, 1.3), P.pose);
@@ -52,8 +52,10 @@ export function kamera(dt) {
   G.silkin = max(0, G.silkin - dt); const e = G.camD; cam.position.set(tx + dx * e, max(P.y + .22, ty + dy * e) + G.silkin * sin(performance.now() * .09) * .35, tz + dz * e); const kk = cos(p); look.set(cam.position.x + sin(G.camY) * kk, cam.position.y - sin(p), cam.position.z + cos(G.camY) * kk); cam.lookAt(look); G.birinchi = false;
 }
 /** 1: kapot, 2: haydovchi ko'zi */
+/** Salon ichidan qarash: ko'z haydovchi o'rnida. Ichi ishlanmagan mashinada kapotdan qaraladi */
 function ichkamera(dt, kam, c) {
-  const s = sin(car.h), k = cos(car.h), [a, b, y] = kam === 1 ? [c.L * .2, 0, 1.32] : [-c.L * .03, c.W * .2, 1.16], yaw = G.camFree > 0 ? G.camY : car.h, p = G.camFree > 0 ? G.camP - .12 : .05; if (G.camFree <= 0) G.camY = car.h;
+  const o = kam === 2 && G.haydovchiJoyi?.(); if (kam === 2 && !o) kam = 1;
+  const s = sin(car.h), k = cos(car.h), [a, b, y] = kam === 1 ? [c.L * .2, 0, 1.32] : [o[2] + .05, o[0] * .96, o[1] + .755 * o[3]], yaw = G.camFree > 0 ? G.camY : car.h, p = G.camFree > 0 ? G.camP - .12 : .05; if (G.camFree <= 0) G.camY = car.h;
   cam.position.set(car.x + s * a + k * b, car.y + y + G.silkin * sin(performance.now() * .09) * .2, car.z + k * a - s * b); G.silkin = max(0, G.silkin - dt); look.set(cam.position.x + sin(yaw), cam.position.y - sin(p), cam.position.z + cos(yaw)); cam.lookAt(look); G.birinchi = false;
 }
 void PI;

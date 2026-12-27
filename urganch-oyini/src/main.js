@@ -1,7 +1,9 @@
 // O'yin: barcha qismlarni ulaydi. Asosiy sikl, boshlanish, sifat
 import * as T from 'three';
 import { A } from './assets.js';
-import { cv, scene, cam, R, daylight, sunAt, ekran, size, sun } from './sahna.js';
+import { tamirlar } from './tamir.js';
+import { havoQadam, havoSinov } from './havo.js';
+import { cv, scene, cam, R, HV, daylight, sunAt, ekran, size, sun } from './sahna.js';
 import { $, S, G, P, car, mode, saqlangan, qurilmaga, almashtir, joylashuv, hNow, min, max, abs, floor, ceil, round, sin, cos, PI, hypot, clamp, random, dist, once, ochir, tugma, ishda } from './umumiy.js';
 import { People, ypxKiyim, kelinKiyim } from './people.js';
 import { Muhit } from './muhit.js';
@@ -69,7 +71,7 @@ function qadam(dt, now, rasm) {
   R.info.reset(); people.vaqtOt(dt); if (!G.playing) { const a = now * .00004 + 2.6; KO.set(-60 + sin(a) * 82, 30, 128 + cos(a) * 82); cam.position.copy(KO); cam.lookAt(-60, 8, 162); const Q = { x: -60, y: .15, z: 128 }; muhit.yur(dt, Q, cam); yolQadam(dt, { x: -60, z: 128, v: 0 }); piyodaQadam(dt, { x: -60, z: 128, v: 0 }); net.tick(dt); people.hide(0); sunAt(-60, 140); musiqaQadam(dt); R.render(scene, cam); return; }
   if (net.on) { const h = net.hours(); S.day = floor(h / 24); S.hour = h % 24; } net.tick(dt); const pause = ochiq() && !net.on; if (G.sc) { yolQadam(dt); piyodaQadam(dt); xodimQadam(dt); sahnaQadam(dt); if (!mode.in) people.hide(0); } else if (!pause) {
     boshqar(dt); if (!mode.trip) { if (!net.on) { S.hour += dt * .035; if (S.hour >= 24) { S.hour -= 24; S.day++; } } ehtiyoj(dt); mashinaQadam(dt); } if (!mode.sahna) { yolQadam(dt); piyodaQadam(dt); xodimQadam(dt); } else sayrQadam(dt);
-    if (mode.yol) net.yolovchi(dt); else if (!mode.in && !G.snap && !G.W && !G.gap) yur(dt); ypxQadam(dt); taksiQadam(dt); haydovchi(); vazifaQadam(dt); ishQadam(dt); dokonQadam(dt); joyQadam(); suv(dt); vitrinaQadam(dt);
+    if (mode.yol) net.yolovchi(dt); else if (!mode.in && !G.snap && !G.W && !G.gap) yur(dt); ypxQadam(dt); taksiQadam(dt); haydovchi(); vazifaQadam(dt); havoQadam(dt); ishQadam(dt); dokonQadam(dt); joyQadam(); suv(dt); vitrinaQadam(dt);
   }
   if (G.sc) ; else if (G.snap) { suratQadam(dt); if (!G.snap) kamera(dt); } else if (G.W) yuvQadam(dt); else kamera(dt); if (G.gap) gapKamera(dt); musiqaQadam(dt); muhit.yur(pause ? 0 : dt, P, cam); net.chiz(dt); if (!pause) zarraQadam(dt, cv.height / (2 * Math.tan(cam.fov * PI / 360)), G.night);
   uT -= dt; if (uT < 0) { uT = .5; if (!mode.trip) { uyQadam(); dokonYangila(); } G.ich = !mode.sahna && !!muhit.olam.ichida(P); } hT -= dt; if (hT < 0) { hT = .12; korsat(); } mT -= dt; if (mT < 0) { mT = .18; kichik(); }
@@ -78,7 +80,7 @@ function qadam(dt, now, rasm) {
 }
 /** Telefon qiynalsa sifat o'zi kamayadi (piksel, ko'rish masofasi, soya), bemalol chizsa bir pog'ona qaytadi. Daraja shu qurilmada eslab qolinadi */
 let bosqich = clamp(+(ls.get('urganch-sifat') ?? (KAM ? 2 : 0)) || 0, 0, 5), chek = 0; const olch = { n: 0, t: 0, past: 0, yax: 0, kut: 0 };
-function qolla() { const s = S.soz.sif | 0, b = s === 1 ? 4 : s === 2 ? 0 : bosqich, d = devicePixelRatio || 1; ekran.dpr = min(d, [1.6, 1.25, 1, .9, .85, .75][b]) * (s === 2 && d > 1.6 ? 1.2 : 1); ekran.hiQ = b < 3 ? 2 : b < 5 ? 1 : 0; size(); people.q = [1, .85, .7, .6, .5, .4][b]; muhit.sifat([1, .85, .72, .62, .55, .48][b]); const q = b < 2 ? 2048 : 1024; if (sun.shadow.mapSize.x !== q) { sun.shadow.mapSize.set(q, q); sun.shadow.map?.dispose(); sun.shadow.map = null; } sun.castShadow = b < 5; scene.fog.far = [600, 520, 450, 400, 360, 320][b]; scene.fog.near = [110, 100, 85, 70, 60, 50][b]; }
+function qolla() { const s = S.soz.sif | 0, b = s === 1 ? 4 : s === 2 ? 0 : bosqich, d = devicePixelRatio || 1; ekran.dpr = min(d, [1.6, 1.25, 1, .9, .85, .75][b]) * (s === 2 && d > 1.6 ? 1.2 : 1); ekran.hiQ = b < 3 ? 2 : b < 5 ? 1 : 0; size(); people.q = [1, .85, .7, .6, .5, .4][b]; muhit.sifat([1, .85, .72, .62, .55, .48][b]); const q = b < 2 ? 2048 : 1024; if (sun.shadow.mapSize.x !== q) { sun.shadow.mapSize.set(q, q); sun.shadow.map?.dispose(); sun.shadow.map = null; } sun.castShadow = b < 5; HV.far = [600, 520, 450, 400, 360, 320][b]; HV.near = [110, 100, 85, 70, 60, 50][b]; }
 G.sifatQoy = qolla;
 function olchov(s, now) {
   const o = olch; if (!G.playing || ochiq() && !net.on || s > .7) { if (!G.playing) o.kut = now + 6000; o.n = o.t = 0; return; } if (now < o.kut) return; o.n++; o.t += s; if (o.t < 2.5) return;
@@ -121,5 +123,5 @@ async function och() {
   cv.addEventListener('webglcontextlost', () => { if (G.playing) { saqla(); net.save(true); if (net.on) once(() => sessionStorage.setItem('davom', 1)); } const q = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', q); setTimeout(() => location.reload(), 500); }; document.addEventListener('visibilitychange', q); q(); });
   addEventListener('pagehide', () => { if (G.playing) { saqla(); net.save(true); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && G.playing) { saqla(); net.save(true); dvigatel(false); } });
 }
-if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { SHOPS, taksi: taksiSinov, taksiTugat, mash: () => carM, svet: svetofor, gap, gapYop, suhbatlash, buz, ypxBekor, giro, titra, yerga, turish, yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });
+if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { SHOPS, taksi: taksiSinov, taksiTugat, havo: havoSinov, tamir: tamirlar, mash: () => carM, svet: svetofor, gap, gapYop, suhbatlash, buz, ypxBekor, giro, titra, yerga, turish, yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });
 export const tayyorla = och(); requestAnimationFrame(kadr); void hypot; void clamp; void random; void PI; void once; void hudud;
