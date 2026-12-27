@@ -239,15 +239,17 @@ export function buildWorld(scene) {
 
   /* tashqi halqa: daraxtlar va tepaliklar */
   for (let q = 0; q < 420; q++) { const a = R() * 6.283, r = rr(1.1, 1.65), x = CX + Math.max(-1, Math.min(1, Math.cos(a) * 1.3)) * (LX / 2 + 16) * r, z = CZ + Math.max(-1, Math.min(1, Math.sin(a) * 1.3)) * (LZ / 2 + 16) * r; R() < .5 ? trees.push([x, z, rr(1, 1.9), 1]) : poplars.push([x, z, rr(1, 1.6), 1]); }
+  // daraxtlar: hududlarga bo'linadi, kadrga tushmagan hudud chizilmaydi
+  const field = (geo, mat, list, fn, shadow) => { const o = new T.Object3D(), cell = new Map(); list.forEach((e, i) => { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); let c = null; fn(o, e, i, { setColorAt: (_, k) => c = k.clone() }); o.updateMatrix(); const k = Math.floor(e[0] / 130) + ',' + Math.floor(e[1] / 130); (cell.get(k) || cell.set(k, []).get(k)).push([o.matrix.clone(), c]); }); for (const L of cell.values()) { const m = new T.InstancedMesh(geo, mat, L.length); L.forEach(([x, c], i) => { m.setMatrixAt(i, x); if (c) m.setColorAt(i, c); }); m.castShadow = !!shadow; m.computeBoundingSphere(); scene.add(m); } };
   const inst = (geo, mat, list, fn, shadow) => { const m = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(); list.forEach((e, i) => { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); fn(o, e, i, m); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = !!shadow; m.frustumCulled = false; scene.add(m); return m; };
   const crown = new Batch(); for (const [x, y, z, r] of [[0, 4.3, 0, 1.8], [1, 3.7, .5, 1.3], [-.9, 3.8, -.5, 1.35]]) crown.add(new T.IcosahedronGeometry(r, 1), 0xffffff, x, y, z);
   const tr = new Batch(); tr.add(new T.CylinderGeometry(.16, .26, 3.4, 6), 0x7a5a3e, 0, 1.6, 0); const wh = tr.add(new T.CylinderGeometry(.262, .275, .9, 6), 0xf2eee2, 0, .55, 0);
-  inst(tr.build(), mPlain, trees, (o, [x, z, s]) => { o.position.set(x, 0, z); o.scale.setScalar(s); });
+  field(tr.build(), mPlain, trees, (o, [x, z, s]) => { o.position.set(x, 0, z); o.scale.setScalar(s); });
   const col = new T.Color(), leaf = snowy(new T.MeshLambertMaterial({ vertexColors: true }), .8);
   const low = new Batch().add(new T.IcosahedronGeometry(2.1, 0), 0xffffff, 0, 4, 0);
-  for (const f of [0, 1]) inst((f ? low : crown).build(), leaf, trees.filter(t => !!t[3] === !!f), (o, [x, z, s, far], i, m) => { o.position.set(x, 0, z); o.scale.setScalar(s); o.rotation.y = R() * 6; m.setColorAt(i, col.setHSL(.2 + R() * .09, .42 + R() * .12, .29 + R() * .1)); if (!far) solid(x, z, .6 * s, .6 * s, 5); }, !f);
+  for (const f of [0, 1]) field((f ? low : crown).build(), leaf, trees.filter(t => !!t[3] === !!f), (o, [x, z, s, far], i, m) => { o.position.set(x, 0, z); o.scale.setScalar(s); o.rotation.y = R() * 6; m.setColorAt(i, col.setHSL(.2 + R() * .09, .42 + R() * .12, .29 + R() * .1)); if (!far) solid(x, z, .6 * s, .6 * s, 5); }, !f);
   const pop = new Batch().add(new T.ConeGeometry(1.35, 10, 7), 0xffffff, 0, 6, 0).add(new T.CylinderGeometry(.2, .25, 1.4, 5), 0x8a6a48, 0, .6, 0);
-  inst(pop.build(), leaf, poplars, (o, [x, z, s, far], i, m) => { o.position.set(x, 0, z); o.scale.setScalar(s); m.setColorAt(i, col.setHSL(.27 + R() * .06, .4, .24 + R() * .07)); if (!far) solid(x, z, .7, .7, 5); }, true);
+  field(pop.build(), leaf, poplars, (o, [x, z, s, far], i, m) => { o.position.set(x, 0, z); o.scale.setScalar(s); m.setColorAt(i, col.setHSL(.27 + R() * .06, .4, .24 + R() * .07)); if (!far) solid(x, z, .7, .7, 5); }, true);
   const lp = new Batch().add(new T.CylinderGeometry(.09, .14, 7, 6), 0x44575c, 0, 3.5, 0).box(.12, .12, 2.2, 0x44575c, 0, 6.95, 1);
   const rot = (o, [x, z, dx, dz]) => { o.position.set(x, 0, z); o.rotation.y = Math.atan2(dx, dz); };
   inst(lp.build(), mPlain, lamps, (o, e) => { rot(o, e); solid(e[0], e[1], .4, .4, 5); });
