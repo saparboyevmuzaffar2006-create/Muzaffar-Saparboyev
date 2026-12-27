@@ -40,7 +40,7 @@ export const JAVON = {
   kitob: [['Yon devor javonlari', ['kitob', 'daftar']], ['Orqa javon', ['kitob', 'daftar']], ['O‘rtadagi stol', ['kitob', 'daftar', 'esdalik']]],
   hunar: [['Yon devor tokchalari', ['sopol', 'esdalik']], ['Orqa devor', ['gilam', 'atlas']], ['O‘rtadagi stol', ['sopol', 'esdalik']]],
   avto: [['Shina stellaji', ['shina']], ['Orqa javon', ['moy', 'emal', 'asbob']], ['Yon javon', ['moy', 'emal', 'asbob']]],
-  mebel: [['Chap qator', ['stul', 'kreslo']], ['O‘ng qator', ['stul', 'kreslo']], ['Orqa tokcha']],
+  mebel: [['Chap qator', ['stul', 'kreslo']], ['O‘ng qator', ['stul', 'kreslo']], ['Orqa tokcha', ['sopol', 'esdalik', 'kochat', 'gilam']]],
   choyxona: [['Peshtaxta', ['choy', 'somsa', 'non']], ['Peshtaxta ortidagi tokcha', CHOY], ['To‘rdagi tokcha', CHOY]],
 };
 const { PI } = Math;

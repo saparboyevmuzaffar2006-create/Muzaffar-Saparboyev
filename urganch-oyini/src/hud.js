@@ -3,6 +3,9 @@ import { $, S, G, P, mode, car, floor, round, min, max, dist } from './umumiy.js
 import { CARS, GOODS, MATS, SHOP, SELLER_PRICE, TRIPS, UYLAR, PLACES, fmt, short } from './data.js';
 import { daraja, qutilar, uyda } from './qoida.js';
 import { ishYozuvi } from './ishlar.js';
+import { mh, yoqHol } from './qoida15.js';
+import { yoqAlmash } from './ustaxona.js';
+const HARF = { b: 'B', p: 'P', m: 'M', e: 'E' }; $('yoqT').onclick = () => yoqAlmash();
 const goodsN = () => { let n = 0; for (const k in S.trunk) if (GOODS[k]) n += S.trunk[k]; return n; };
 /** Keyingi qadam: [matn, joy] */
 export function maqsad() {
@@ -26,6 +29,6 @@ export function hud() {
 /** Tez o'zgaradigan ko'rsatkichlar: soat, tezlik, vites */
 export function hudTez() {
   const h = floor(S.hour); $('clock').textContent = `${String(h).padStart(2, '0')}:${String(floor((S.hour - h) * 6) * 10).padStart(2, '0')}`; const D = mode.in; $('hud').classList.toggle('drive', D); $('hud').classList.toggle('yol', !!mode.yol); $('dash').hidden = !D;
-  if (D) { $('spd').textContent = round(Math.abs(car.v) * 3.6); $('fuel').style.width = min(100, max(0, (S.fuel[S.car] ?? 0) / CARS[S.car].tank * 100)) + '%'; $('qol').classList.toggle('on', !!car.qol); $('vit').textContent = car.g === 'D' ? 'D' + (car.vit || 1) : car.g; }
+  if (D) { $('spd').textContent = round(Math.abs(car.v) * 3.6); const q = yoqHol(S), y = $('yoqT'); $('fuel').style.width = min(100, max(0, q.q / q.T * 100)) + '%'; if (y.dataset.t !== q.t) { y.dataset.t = q.t; y.textContent = HARF[q.t]; } y.disabled = !mh(S).g; $('dash').classList.toggle('kam', q.q < q.T * .12); $('qol').classList.toggle('on', !!car.qol); $('vit').textContent = car.g === 'D' ? 'D' + (car.vit || 1) : car.g; }
 }
 void P; void dist;

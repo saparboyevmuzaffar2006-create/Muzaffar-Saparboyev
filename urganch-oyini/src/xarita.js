@@ -7,7 +7,7 @@ import { open } from './ekran.js';
 import { egasi, meniki, dokonNomi } from './dokonlar.js';
 import { nishon } from './nuqta.js';
 const RANG = { m: '#ddd0a9', s: '#e6cda2', f: '#cdc8b7', F: '#cdc8b7', c: '#c6cfc6', p: '#a9c47c', P: '#a9c47c', k: '#c3d09a', A: '#b7bdc1', V: '#d3c7b0', B: '#e2c48f', K: '#d3c7b0', Y: '#cfc6b4', T: '#d9cfc0', O: '#cfcac2' };
-const JR = { oshxona: '#b3541e', kiyim: '#6a3f8f', oziq: '#2f8a57', dori: '#2f8a57', qurilish: '#8a4a1c', uy: '#c8402f', bozor: '#d9541e', ulgurji: '#8a4a1c', dala: '#d9541e', kuryer: '#d9541e', moyka: '#d9541e', dokon: '#0b7285', salon: '#6a3f8f', ayoqsh: '#2f8a57', vokzal: '#0b3a5e', aeroport: '#0b3a5e', xiva: '#0b7285' };
+const JR = { oshxona: '#b3541e', kiyim: '#6a3f8f', oziq: '#2f8a57', dori: '#2f8a57', qurilish: '#8a4a1c', uy: '#c8402f', bozor: '#d9541e', ulgurji: '#8a4a1c', dala: '#d9541e', kuryer: '#d9541e', moyka: '#d9541e', dokon: '#0b7285', salon: '#6a3f8f', ayoqsh: '#2f8a57', gaz: '#2f8a57', ayoqsh2: '#2f8a57', ayoqsh3: '#2f8a57', ayoqsh4: '#2f8a57', servis: '#1f4e9a', ehtiyot: '#1f4e9a', moyka2: '#d9541e', moyka3: '#d9541e', vokzal: '#0b3a5e', aeroport: '#0b3a5e', xiva: '#0b7285' };
 const BINO = /^(uy|turar|jam|bin|npc|dokon|xiva|sf|qur):/;
 /** Shahar asosi (dunyo birligida). x0..z1 - ko'rinadigan oyna, k - 1 metr necha piksel */
 export function asos(c, x0, x1, z0, z1, k) {

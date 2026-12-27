@@ -1,6 +1,7 @@
 // O'yinchining do'koni: sotib olish, mol, narx, javonlar, bezak, sotuvchi, daraja, tur, kirish ruxsati, xaridorlar va hisobot
 import { SHOPS, SHOP, SHOPT, SHOPT_PRICE, SELLER_PRICE, GOODS, PLACES, CARS, fmt, short } from './data.js';
 import { qutilar, narx, xaridor, oraliq, dokKor, yukSoni } from './qoida.js';
+import { yukJoy } from './qoida15.js';
 import { JIHOZ, POLX, DEVX, DICH, JAVON, DOKJ_MAX } from './narx.js';
 import { dokMarkaz, hovGa } from './dunyo.js';
 import { S, G, P, car, mode, abs, hypot, random, floor, dist, esc, PI, atan2, ceil, tugma } from './umumiy.js';
@@ -76,6 +77,6 @@ Object.assign(tugma, { dolTur(k) { tanlov = k; dokonPanel(olNo); }, dol(k) { if 
 /** Tur yoki daraja almashsa, do'kon ichi boshqacha bo'ladi: turgan jihozlar omborga qaytadi */
 function almash(a) { const n = S.shop.jih.length; if (!xarid(a)) return; toast('Do‘kon yangilandi' + (n ? `. ${n} ta jihoz omborga qaytdi` : '')); yangilaOch(); }
 // ---------- ulgurji ----------
-export const ulgurji = () => { const c = CARS[S.car], f = c.cargo - yukSoni(S), y = dist(car, P) < 30; open('Ulgurji ombor', `<p>${y ? `${c.name} yukxonasi: ${yukSoni(S)} / ${c.cargo} quti.` : 'Mashinangizni shu yerga olib keling: mol yukxonaga ortiladi.'}</p>` + Object.entries(GOODS).filter(([, g]) => g.cost).sort((a, b) => (b[1].tur === S.shop.tur) - (a[1].tur === S.shop.tur)).map(([k, g]) => row(g.name, `${g.box} dona ${fmt(g.cost * g.box)} so‘m, ${SHOPT[g.tur].toLowerCase()}. Yukxonada: ${S.trunk[k] || 0} quti`, `<div class="btns">${bt('mol', '1 quti', k, !y || f < 1)}${bt('mol', '5 quti', k, !y || f < 5, 5, 'alt')}</div>`)).join('')); };
+export const ulgurji = () => { const c = CARS[S.car], f = yukJoy(S) - yukSoni(S), y = dist(car, P) < 30; open('Ulgurji ombor', `<p>${y ? `${c.name} yukxonasi: ${yukSoni(S)} / ${yukJoy(S)} quti.` : 'Mashinangizni shu yerga olib keling: mol yukxonaga ortiladi.'}</p>` + Object.entries(GOODS).filter(([, g]) => g.cost).sort((a, b) => (b[1].tur === S.shop.tur) - (a[1].tur === S.shop.tur)).map(([k, g]) => row(g.name, `${g.box} dona ${fmt(g.cost * g.box)} so‘m, ${SHOPT[g.tur].toLowerCase()}. Yukxonada: ${S.trunk[k] || 0} quti`, `<div class="btns">${bt('mol', '1 quti', k, !y || f < 1)}${bt('mol', '5 quti', k, !y || f < 5, 5, 'alt')}</div>`)).join('')); };
 Object.assign(tugma, { mol(k, n) { if (xarid({ t: 'mol', k, n })) ulgurji(); }, ulgurji });
 void close; void hud; void PI; void saqla;

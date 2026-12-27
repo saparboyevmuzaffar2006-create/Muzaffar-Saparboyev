@@ -15,7 +15,6 @@ export function telefon() {
   open('Telefon', `<div class="ilova">${ilova('katta', 'Xarita', 'xarita')}${on ? ilova('dostlar', 'Do‘stlar', 'dost', s.sorov) + ilova('xabarlar', 'Xabarlar', 'xabar', s.xabar) + ilova('odamlar', 'O‘yinchilar', 'odam') : ''}${ilova('uyim', 'Uyim', 'uy')}${ilova('dokonim', 'Do‘konim', 'dokon')}${ilova('ishlar', 'Ish topish', 'ish')}${ilova('garajT', 'Mashinam', 'mashina')}${ilova('hisobim', 'Hisobim', 'hisob')}${ilova('albom', 'Albom', 'albom')}${on ? ilova('promokod', 'Promokod', 'promo') : ''}${on && G.net.me?.egasi ? ilova('kabinet', 'Kabinet', 'kabinet') : ''}${ilova('sozlama', 'Sozlamalar', 'soz')}</div>`);
 }
 G.telefon = telefon;
-const mashinam = () => open('Mashinam', `<p>${CARS[S.car].name}: bakda ${round(S.fuel[S.car] ?? 0)} / ${CARS[S.car].tank} litr.</p><div class="btns">${bt('chaqir', 'Yonimga chaqirish: 20 ming')}${bt('mashinaYol', 'Mashinaga yo‘l', '', 0, 1, 'alt')}</div><p style="margin-top:12px">Boshqa mashinaga o‘tish: uyingizdagi garajda yoki avtosalonda. Garajingizda ${S.cars.length} ta mashina bor.</p>`);
 const hisobim = () => { const s = S.shop, u = S.uy, n = (a, b) => `<div class="row"><span>${a}</span><b>${b}</b></div>`; open('Hisobim', (G.net.on ? G.net.hisobYozuv() : '<p>Oflayn hisob: shu telefonda saqlanadi.</p>') + n('Pul', fmt(S.money) + ' so‘m') + n('Umumiy boylik', fmt(boylik(S)) + ' so‘m') + n('Daraja', daraja(S)) + n('Uy', `${u.no + 1}-hovli, ${u.quril ? 'qurilyapti' : UYLAR[u.tur].name.toLowerCase()}`) + n('Do‘kon', s.lvl ? `${s.no + 1}-do‘kon, ${s.lvl}-daraja` : 'Yo‘q') + n('Mashinalar', S.cars.length) + n('Bajarilgan ishlar', S.stats.jobs) + n('Sotilgan mol', S.stats.sold) + n('Jami daromad', fmt(S.stats.earned)) + n('Kun', S.day)); };
 
 // ---------- sozlamalar ----------
@@ -30,7 +29,7 @@ export function sozlama() {
 }
 export const sozSaqla = () => { G.net.on ? G.net.holat(true) : saqla(); };
 export const sozQolla = () => { rulTur(); kuchQoy(); G.sifatQoy?.(); G.ovoz?.yangila(); };
-Object.assign(tugma, { katta: () => mode.trip ? toast('Xarita Urganchda ishlaydi') : katta(), hisobim, garajT: mashinam, sozlama, mashinaYol() { G.nav = { x: G.car.x, z: G.car.z, name: 'Mashinam' }; close(); }, bosh() { saqla(); G.net.chiq?.(); setTimeout(() => location.reload(), 400); } });
+Object.assign(tugma, { katta: () => mode.trip ? toast('Xarita Urganchda ishlaydi') : katta(), hisobim, sozlama, mashinaYol() { G.nav = { x: G.car.x, z: G.car.z, name: 'Mashinam' }; close(); }, bosh() { saqla(); G.net.chiq?.(); setTimeout(() => location.reload(), 400); } });
 // data-n="0" ham kerak: umumiy bosish (+n || 1) nolni 1 ga aylantiradi, shuning uchun qiymat to'g'ridan-to'g'ri olinadi
 tugma.sQoy = (k, _, d) => { S.soz[k] = +d.n; if (k === 'bur' && +d.n === 2) giroYoq(); if (k === 'tit') titra(80); if (k === 'kam') G.birinchi = true; sozQolla(); sozSaqla(); sozlama(); };
 $('tel').onclick = telefon; $('mapbox').onclick = () => tugma.katta();

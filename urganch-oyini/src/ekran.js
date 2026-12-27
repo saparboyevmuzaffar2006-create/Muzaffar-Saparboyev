@@ -3,6 +3,7 @@ import * as T from 'three';
 import { cam } from './sahna.js';
 import { $, S, G, P, abs, hNow, qurilmaga, joylashuv, round, tugma } from './umumiy.js';
 import { amal, daraja, ustama } from './qoida.js';
+import { sanoq } from './qoida15.js';
 import { fmt, short } from './data.js';
 import { fayl } from './fayl.js';
 import { sound, coin, xato } from './tovush.js';
@@ -24,7 +25,7 @@ $('px').onclick = close; $('panel').onclick = e => { if (e.target === $('panel')
 $('pb').onclick = e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const d = b.dataset; tugma[d.a]?.(d.k, +d.n || 1, d); hud(); };
 
 // ---------- amal ----------
-export const saqla = () => { if (G.net.on) return; joylashuv(); qurilmaga(); };
+export const saqla = () => { if (G.net.on) return; const [a, b] = G.yurdi; if (a) sanoq(S, 'km', a / 1000); if (b) sanoq(S, 'piy', b); G.yurdi = [0, 0]; joylashuv(); qurilmaga(); };
 /** Bitta amal: qoida tekshiradi, bajaradi, saqlaydi. Xato bo'lsa yozuvi ko'rsatiladi */
 export function bajar(a, jim) {
   const l = daraja(S), r = G.net.on ? G.net.amal(a) : amal(S, a, { soat: hNow(), online: false });

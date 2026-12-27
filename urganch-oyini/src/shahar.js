@@ -1,5 +1,6 @@
 // Shahar joylashuvi: qaysi bino, daraxt va jihoz qayerda turadi. Faqat ma'lumot: three.js'siz
 import { KVARTAL, HOVLILAR, HOV, UYJOY, SHOPS, dokMarkaz, LINES, CHET, QADAM, SON, XIVA, REGISTON, KALON, hovDan, tur } from './dunyo.js';
+import { SHOXOB, USTAXONA, MOYKALAR, bosh15 } from './joy15.js';
 const { PI, abs, floor, max, min, round, sin, cos, hypot } = Math;
 /** Tasodif, lekin har doim bir xil: 0..1 */
 export const hz = (a, b = 0) => { let h = Math.imul(round(a * 10) + 1013, 374761393) + Math.imul(round(b * 10) + 77, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -70,14 +71,23 @@ export const RASTALAR = [[-20, 2], [-16.6, 0], [-3, 2], [.4, 0]].flatMap(([dz, r
 function kvartal(k) {
   const L = [{ k: 'yer:' + ({ P: 'p', T: 't', O: 't', A: 'a', V: 'v', B: 't', K: 't', Y: 't', D: 'd', F: 'f' }[k.t] || k.t), x: k.x, z: k.z, y: 0 }], T = []; J[k.t === 'F' ? 'f' : k.t](k, L, T); return { id: `k${k.i}|${k.j}`, L, T };
 }
+/** 1.5: shoxobchalar, avtoservis, jihozlar do'koni va moykalar */
+function joy15() {
+  const L = [], T = [], fon = (x, z, r) => L.push({ k: 'kch:fonar', x, z, r, uz: .85 }); for (const s of SHOXOB) if (s.lot) { const [x, z, r, y] = s.lot; L.push({ k: 'yb:shox:' + s.t, x, z, y, r, yoz: s.t.includes('b') ? 'AYOQSH' : 'GAZ SHOXOBCHASI', tur: 'bin' }); }
+  for (const [k, n] of [['servis', 'AVTOSERVIS'], ['ehtiyot', 'AVTO JIHOZLAR']]) { const [x, z, r, y] = USTAXONA[k].lot; L.push({ k: 'yb:' + k, x, z, y, r, yoz: n, tur: 'bin' }); }
+  for (const m of MOYKALAR) if (m.lot) { const [x, z, r, y] = m.lot; L.push({ k: 'yb:myer', x, z, y, r }, { k: 'bin:moyka', x, z, y: y + .012, r, yoz: 'AVTOMOYKA' }); }
+  for (const [m, x, z, w, d] of [['asfalt', -800, -11, 40, 10.4], ['asfalt', -850, -11, 14, 10.4], ['asfalt', 730, -180, 8.4, 40], ['asfalt', 300, 730, 40, 8.4], ['asfalt', 342, 729.6, 14, 7.4]]) L.push({ k: `maydon:${m}:${w}:${d}:e4e4e0`, x, z, y: .004, r: 0 });
+  L.push({ k: 'yb:zar', x: 148.6, z: 146.5, y: .15, r: 1 }); for (const x of [-108, -68.4, -54.6, -28]) fon(x, 113, 0); for (const x of [-65, -58]) { T.push([x, 113, 0, .85], [x, 88, 0, 1]); L.push({ k: 'kch:skam', x, z: 109, r: 2 }); } T.push([-61.5, 98, 1, .95]); L.push({ k: 'kch:gul', x: -61.5, z: 104, r: 0 }); fon(-824, -11, 0); fon(-836, -11, 0); fon(-776, -11, 0); fon(730, -204, 1); fon(730, -156, 1); fon(276, 730, 0); fon(324, 730, 0); fon(358, 730, 0); return [L, T];
+}
 /** Butun shahar: { G: [{ id, L }], T: daraxtlar } */
 export function shahar() {
-  BEKAT.length = JOM.length = 0; const G = [], T = []; for (const k of KVARTAL) { const q = kvartal(k); G.push({ id: q.id, L: q.L }); T.push(...q.T); } HOVLILAR.forEach((_, n) => hovDaraxt(n, T));
+  BEKAT.length = JOM.length = 0; const G = [], T = []; for (const k of KVARTAL) { const q = kvartal(k), b = k.t === 'k' && k.x === -60, f = p => !b || !bosh15(p.x ?? p[0], p.z ?? p[1]); G.push({ id: q.id, L: q.L.filter(f) }); T.push(...q.T.filter(f)); }
+  const [Q15, T15] = joy15(); G.push({ id: 'joy15', L: Q15.filter(p => p.x > -CHET - 40) }); T.push(...T15); HOVLILAR.forEach((_, n) => hovDaraxt(n, T));
   const Y = []; for (const l of LINES) for (let i = 0; i < SON; i++) { const m = LINES[i] + QADAM / 2; Y.push({ k: 'yol:108', x: m, z: l, y: 0, r: 0 }, { k: 'yol:108', x: l, z: m, y: 0, r: 1 }); } for (const x of LINES) for (const z of LINES) Y.push({ k: 'chor', x, z, y: 0 }); for (const x of LINES) Y.push({ k: 'yer:ko', x, z: 60, y: 0 }); for (const s of [-1, 1]) Y.push({ k: 'damba', x: s * (CHET + 6.8), z: 60, y: 0, r: s > 0 ? 0 : 2 });
   for (const x of LINES) for (const z of LINES) if (abs(x) < CHET && abs(z) < CHET) for (const [a, b, r] of [[1, 1, 0], [1, -1, 1], [-1, -1, 2], [-1, 1, 3]]) Y.push({ k: 'kch:svet', x: x + a * 6.7, z: z + b * 6.7, r, uz: .8, sv: r % 2 }); G.push({ id: 'yol', L: Y });
   G.push({ id: 'npc', L: NPC.filter(n => n.t !== 'qurilish').map(n => ({ k: 'npc:' + n.t, x: n.x, z: n.z - n.f * 8.2, r: n.f > 0 ? 0 : 2, yoz: n.t === 'choyxona' && n.x === 41.6 ? 'MILLIY TAOMLAR' : NPCNOM[n.t], tur: 'npc', c: tus(n.x, n.z, .05) })) });
   // shahar tashqarisi: daraxtlar halqasi
-  for (let i = 0; i < 420; i++) { const s = i % 4, t = -760 + (i / 4 | 0) * 14.6 + hz(i, 1) * 8, r = CHET + 14 + hz(i, 2) * 46, [x, z] = [[t, -r], [r, t], [t, r], [-r, t]][s]; if (abs(z) < 16 && x < 0 || abs(z - 60) < 14) continue; T.push([x, z, hz(i, 3) < .5 ? 1 : 0, .9 + hz(i, 4) * .6, -.06]); }
+  for (let i = 0; i < 420; i++) { const s = i % 4, t = -760 + (i / 4 | 0) * 14.6 + hz(i, 1) * 8, r = CHET + 14 + hz(i, 2) * 46, [x, z] = [[t, -r], [r, t], [t, r], [-r, t]][s]; if (abs(z) < 16 && x < 0 || abs(z - 60) < 14 || bosh15(x, z, 1)) continue; T.push([x, z, hz(i, 3) < .5 ? 1 : 0, .9 + hz(i, 4) * .6, -.06]); }
   return { G, T };
 }
 /** O'yinchi do'koni o'rni: o - null (sotiladi) yoki { n: nomi, d: daraja 1..4, t: turi, m: mol to'laligi 0..3, j: javonlar, p: pol, v: devor } */
@@ -98,9 +108,9 @@ export function xiva() {
   // darvoza oldi: to'xtash joyi, bekat
   L.push({ k: 'kch:bekat', x: XIVA.yol + 14, z: -17, r: 0 }); BEKAT.push({ n: 'Xiva, Ichan Qal’a', x: XIVA.yol + 14, z: -13.4, uzoq: 1 }); for (const s of [-1, 1]) for (const x of [-14, 2, 18, 34]) { T.push([XIVA.yol + x, s * 27, 1, 1.05]); L.push({ k: 'kch:fonar', x: XIVA.yol + x + 8, z: s * 21, r: 0 }); }
   // yo'l: ikki yonida terak qatori va dalalar
-  const x0 = -CHET - 6, x1 = XIVA.yol + 40, N = round((x0 - x1) / 108); for (let i = 0; i < N; i++) { const l = (x0 - x1) / N, x = x0 - (i + .5) * l; L.push({ k: `yol:${l.toFixed(2)}:0`, x, z: 0, y: 0, r: 0 }); for (const s of [-1, 1]) L.push({ k: `ekin:${(i + (s > 0 ? 1 : 0)) % 3}:${(l - 4).toFixed(2)}:84`, x, z: s * 56, y: -.05, r: 0 }); } for (let x = x0 - 12; x > x1; x -= 9.5) for (const s of [-1, 1]) T.push([x, s * 10.4, 1, .85 + hz(x, s) * .35, -.05]);
+  const x0 = -CHET - 6, x1 = XIVA.yol + 40, N = round((x0 - x1) / 108); for (let i = 0; i < N; i++) { const l = (x0 - x1) / N, x = x0 - (i + .5) * l; L.push({ k: `yol:${l.toFixed(2)}:0`, x, z: 0, y: 0, r: 0 }); for (const s of [-1, 1]) { const b = s < 0 && x - l / 2 < -776 && x + l / 2 > -872; L.push({ k: `ekin:${(i + (s > 0 ? 1 : 0)) % 3}:${(l - 4).toFixed(2)}:${b ? 44 : 84}`, x, z: b ? -76 : s * 56, y: -.05, r: 0 }); if (b) L.push({ k: `maydon:tuproq:${l.toFixed(2)}:40:e6d2b0`, x, z: -34, y: -.055, r: 0 }); L.push({ k: 'maydon:tuproq:4.4:84:d8c09a', x: x + l / 2, z: s * 56, y: -.058, r: 0 }); } } for (let x = x0 - 12; x > x1; x -= 9.5) for (const s of [-1, 1]) if (!bosh15(x, s * 10.4)) T.push([x, s * 10.4, 1, .85 + hz(x, s) * .35, -.05]);
   for (let i = 0; i < 9; i++) for (const s of [-1, 1]) if (hz(i, s + 3) < .75) { const x = x0 - 60 - i * 84, z = s * (108 + hz(i, s) * 22); L.push({ k: 'uy:0', x, z, y: -.05, r: s > 0 ? 2 : 0, c: tus(x, z, .1), tur: 'uy' }); T.push([x + 13, z - s * 6, 0, 1, -.05], [x - 12, z, 1, 1.1, -.05]); }
-  return { G: [{ id: 'xiva', L }], T };
+  L.push(...joy15()[0].filter(p => p.x <= -CHET - 40)); return { G: [{ id: 'xiva', L }], T };
 }
 // ---------- Samarqand va Buxoro ----------
 export function safar() {
@@ -112,7 +122,7 @@ export function safar() {
 export const DASHT = (() => { const e = CHET + 6, W = -2700, E = 1500, N = 1500, xr = XIVA.x + XIVA.r + 1, x1 = XIVA.yol + 40; return [[-e, E, -N, -e, -.06, 'dasht'], [-e, E, e, N, -.06, 'dasht'], [e, E, -e, e, -.06, 'dasht'], [W, -e, 98, N, -.06, 'dasht'], [W, -e, -N, -98, -.06, 'dasht'], [x1, -e, 6, 14, -.06, 'tuproq'], [x1, -e, -14, -6, -.06, 'tuproq'], [XIVA.x + XIVA.r + 6, x1, -98, 98, .0, 'gishtpol', 0xe9dcc2], [XIVA.x - XIVA.r - 6, XIVA.x + XIVA.r + 6, -98, 98, .15, 'gishtpol', 0xf0e4cc], [W, XIVA.x - XIVA.r - 6, -98, 98, -.06, 'dasht'], [XIVA.x - XIVA.r - 6, XIVA.x + XIVA.r + 6, 98, XIVA.r + 6, .15, 'gishtpol', 0xf0e4cc], [XIVA.x - XIVA.r - 6, XIVA.x + XIVA.r + 6, -XIVA.r - 6, -98, .15, 'gishtpol', 0xf0e4cc], ...[REGISTON, KALON].flatMap(c => [[c.x - 900, c.x + 900, c.z - 900, c.z - 150, .1, 'maysa', 0xe2e6c8], [c.x - 900, c.x + 900, c.z + 150, c.z + 900, .1, 'maysa', 0xe2e6c8], [c.x - 900, c.x - 150, c.z - 150, c.z + 150, .1, 'maysa', 0xe2e6c8], [c.x + 150, c.x + 900, c.z - 150, c.z + 150, .1, 'maysa', 0xe2e6c8]])]; void xr; })();
 /** Shu nuqtada maysa o'sadimi (kvartal yerlaridagi maysa joylari, yer.js bilan bir xil) */
 export function maysami(x, z) {
-  if (abs(x) > CHET || abs(z) > CHET) return false; const i = floor((x + CHET) / QADAM), j = floor((z + CHET) / QADAM), t = tur(i, j), a = abs(x - (-CHET + 60 + i * QADAM)), b0 = z - (-CHET + 60 + j * QADAM), b = abs(b0);
+  if (bosh15(x, z)) return false;  if (abs(x) > CHET || abs(z) > CHET) return false; const i = floor((x + CHET) / QADAM), j = floor((z + CHET) / QADAM), t = tur(i, j), a = abs(x - (-CHET + 60 + i * QADAM)), b0 = z - (-CHET + 60 + j * QADAM), b = abs(b0);
   switch (t) { case 'k': return b > 13.8 && b < 32.8 && a < 53.5; case 'f': case 'F': return a > 9.4 && a < 39.6 && b < 19.6 || max(a, b) > 47.3 && max(a, b) < 49.8 && !(a > 46 && b > 20.6 && b < 28.4); case 'c': return a > 8.4 && a < 49.6 && b > 44.3 && b < 49.6; case 'p': case 'P': return a > 4.4 && b > 4.4 && a < 49.6 && b < 49.6 && hypot(a, b) > 18 && abs(a - b) > 1.8 && !(t === 'P' && hypot(a - 28, b - 28) < 6.2); }
   return false;
 }

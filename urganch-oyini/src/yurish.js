@@ -24,7 +24,7 @@ export function yur(dt) {
   for (let i = 0; i < n; i++) { const ox = P.x, oz = P.z; P.x += dx; P.z += dz; if (mode.sahna) { mode.sahna.solids.push(P, .35); continue; } const t = tos(); t.push(P, .28, P.y, 1.7, .48); if (t.tepa(P.x, P.z, P.y) && !t.tepa(ox, oz, P.y)) { if (!t.tepa(P.x, oz, P.y)) P.z = oz; else if (!t.tepa(ox, P.z, P.y)) P.x = ox; else { P.x = ox; P.z = oz; } } }
   if (!mode.sahna) { let t = false; if (abs(P.y - car.y) < 1.4) t = kuzovdan(P, car, CARS[S.car].L, CARS[S.car].W) || t; if (P.y < 1) for (const c of traffic) if (c.kor) t = kuzovdan(P, c, 4.4, 1.75) || t; for (const c of G.net.mashinalar()) t = kuzovdan(P, c, 4.4, 1.75) || t; if (t) tos().push(P, .28, P.y, 1.7, .48); cheklov(P); }
   const f = yerda(P.x, P.z, P.y), d = f - P.y; if (!ok && d < -.4) P.vy = 0; else if (d > -.42 || P.vy >= 0 && d > -.6 && P.vy === 0) { P.y += abs(d) < .015 ? d : d * min(1, dt * 22); P.vy = 0; } else { P.vy = max(-18, P.vy - 17 * dt); P.y = max(f, P.y + P.vy * dt); if (P.y === f) P.vy = 0; }
-  const yl = hypot(P.x - x0, P.z - z0); P.qiya = lerp(P.qiya || 0, yl > .004 ? min(1, abs(P.y - y0) / yl) : 0, min(1, dt * 8)); const vv = yl / max(dt, .001); P.ph += min(P.v, vv + .4) * dt * (P.v > 3.6 ? 1.75 : 2.3);
+  const yl = hypot(P.x - x0, P.z - z0); if (!mode.sahna && yl < 1) G.yurdi[1] += yl; P.qiya = lerp(P.qiya || 0, yl > .004 ? min(1, abs(P.y - y0) / yl) : 0, min(1, dt * 8)); const vv = yl / max(dt, .001); P.ph += min(P.v, vv + .4) * dt * (P.v > 3.6 ? 1.75 : 2.3);
   G.people.set(0, P.x, P.y, P.z, P.r, P.ph, P.v < 3.4 ? P.v / 5 : clamp(P.v / 4.4, .7, 1.3), P.pose);
 }
 /** Joystik ozgina surilsa sekin yuradi, oxirigacha surilsa chopadi */

@@ -15,6 +15,8 @@ import { boshqar, qoyvor, rulTur, inp, touch, keys } from './boshqaruv.js';
 import { yur, kamera, kochir, tos, tayyor, turish, yerga } from './yurish.js';
 import { setCar, mashinaQadam, minTush, mashinaKor, vites } from './mashina.js';
 import { avtobus, vitrinaQadam } from './savdo.js';
+import { sahnaQadam } from './ustaxona.js';
+import { zarraQadam } from './zarra.js';
 import { yolQadam, piyodaQadam, xodimQadam, traffic } from './harakat.js';
 import { ishQadam, yuvQadam, ishTugma, ishTop } from './ishlar.js';
 import { dokonYangila, dokonHoli, dokonQadam } from './dokonlar.js';
@@ -59,11 +61,11 @@ function kadr(now) {
 /** Bitta qadam: mantiq, so'ng (rasm bo'lsa) chizish */
 function qadam(dt, now, rasm) {
   R.info.reset(); people.vaqtOt(dt); if (!G.playing) { const a = now * .00004 + 2.6; KO.set(-60 + sin(a) * 82, 30, 128 + cos(a) * 82); cam.position.copy(KO); cam.lookAt(-60, 8, 162); const Q = { x: -60, y: .15, z: 128 }; muhit.yur(dt, Q, cam); yolQadam(dt, { x: -60, z: 128, v: 0 }); piyodaQadam(dt, { x: -60, z: 128, v: 0 }); net.tick(dt); people.hide(0); sunAt(-60, 140); R.render(scene, cam); return; }
-  if (net.on) { const h = net.hours(); S.day = floor(h / 24); S.hour = h % 24; } net.tick(dt); const pause = ochiq() && !net.on; if (!pause) {
+  if (net.on) { const h = net.hours(); S.day = floor(h / 24); S.hour = h % 24; } net.tick(dt); const pause = ochiq() && !net.on; if (G.sc) { yolQadam(dt); piyodaQadam(dt); xodimQadam(dt); sahnaQadam(dt); if (!mode.in) people.hide(0); } else if (!pause) {
     boshqar(dt); if (!mode.trip) { if (!net.on) { S.hour += dt * .035; if (S.hour >= 24) { S.hour -= 24; S.day++; } } ehtiyoj(dt); mashinaQadam(dt); } if (!mode.sahna) { yolQadam(dt); piyodaQadam(dt); xodimQadam(dt); } else sayrQadam(dt);
     if (mode.yol) net.yolovchi(dt); else if (!mode.in && !G.snap && !G.W) yur(dt); ishQadam(dt); dokonQadam(dt); joyQadam(); suv(dt); vitrinaQadam(dt);
   }
-  if (G.snap) { suratQadam(dt); if (!G.snap) kamera(dt); } else if (G.W) yuvQadam(dt); else kamera(dt); muhit.yur(pause ? 0 : dt, P, cam); net.chiz(dt);
+  if (G.sc) ; else if (G.snap) { suratQadam(dt); if (!G.snap) kamera(dt); } else if (G.W) yuvQadam(dt); else kamera(dt); muhit.yur(pause ? 0 : dt, P, cam); net.chiz(dt); if (!pause) zarraQadam(dt, cv.height / (2 * Math.tan(cam.fov * PI / 360)), G.night);
   uT -= dt; if (uT < 0) { uT = .5; if (!mode.trip) { uyQadam(); dokonYangila(); } G.ich = !mode.sahna && !!muhit.olam.ichida(P); } hT -= dt; if (hT < 0) { hT = .12; korsat(); } mT -= dt; if (mT < 0) { mT = .18; kichik(); }
   sunAt(P.x + sin(G.camY) * 16, P.z + cos(G.camY) * 16, P.y > 3 ? P.y : 0); if (rasm) R.render(scene, cam);
   acc += dt; if (acc > 12) { acc = 0; saqla(); }
@@ -81,7 +83,7 @@ function olchov(s, now) {
 let oldingi = '';
 /** Har .12 soniyada: yaqin nuqta tugmasi, mashina tugmasi, ko'rsatkichlar */
 function korsat() {
-  G.night = daylight(mode.sahna && net.on ? clamp(S.hour, 10, 16) : S.hour); muhit.tun(G.night); hudTez(); if (G.J) hud(); const l = !mode.sahna && !mode.in && !G.J && muhit.olam.liftim(), b = l && l.men && l.ga < 0 ? liftNuqta(l) : yaqini(); G.cur = b; const a = $('act'); a.hidden = !b || !!G.snap || !!G.W || !!P.otir || !!G.joy; if (b && oldingi !== b.label) a.textContent = oldingi = b.label;
+  G.night = daylight(mode.sahna && net.on ? clamp(S.hour, 10, 16) : S.hour); muhit.tun(G.night); hudTez(); if (G.J) hud(); const l = !mode.sahna && !mode.in && !G.J && muhit.olam.liftim(), b = l && l.men && l.ga < 0 ? liftNuqta(l) : yaqini(); G.cur = b; const a = $('act'); a.hidden = !b || !!G.sc || !!G.snap || !!G.W || !!P.otir || !!G.joy; if (b && oldingi !== b.label) a.textContent = oldingi = b.label;
   if (P.otir) { a.hidden = false; if (oldingi !== 'Turish') a.textContent = oldingi = 'Turish'; G.cur = { fn: turish }; }
   const cb = $('carbtn'), T0 = mode.trip || G.W || G.joy || P.otir, yk = !T0 && !mode.in && !mode.yol && dist(P, car) < 4.6 && abs(P.y - car.y) < 1.5, qosh = !T0 && !mode.in && !yk && !mode.yol && net.yaqinMashina(); cb.hidden = !(mode.in || mode.yol || yk || qosh); $('hud').classList.toggle('sekin', abs(car.v) < 4 || !!mode.yol); const t = mode.in || mode.yol ? 'Tushish' : yk ? 'Mashinaga' : 'Birga yurish'; if (cb.textContent !== t) cb.textContent = t;
   const hol = $('holat'), yoqH = mode.in || !!mode.yol || !!G.snap || !!G.W || !!G.joy || P.pose === 1 || mode.fall; if (hol.hidden !== yoqH) hol.hidden = yoqH; const ho = P.otir ? P.otir.yot ? 2 : 1 : 0; if (hol.ho !== ho) { hol.ho = ho; $('otir').classList.toggle('on', ho === 1); $('yot').classList.toggle('on', ho === 2); }

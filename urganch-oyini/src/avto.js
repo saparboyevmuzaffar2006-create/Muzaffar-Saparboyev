@@ -57,23 +57,26 @@ const UN = A => ({ uS: { value: new T.Vector3(A.L, A.H, A.W) }, uZ: { value: new
         vec2 us=ic(vec2(u,t),vec4(0.,0.,1.,.33203)),uy=ic(vec2(u,.5+x),vec4(0.,.33203,1.,.29297)),uz=ic(vec2(o.z>0.?.5+x:.5-x,t),vec4(o.z>0.?0.:.5,.625,.5,.375));
         vec3 c=texture2D(rasm,us).rgb*w.x+texture2D(rasm,uy).rgb*w.y+texture2D(rasm,uz).rgb*w.z; nq=texture2D(niqob,us).rgb*w.x+texture2D(niqob,uy).rgb*w.y+texture2D(niqob,uz).rgb*w.z;`;
 export function avtoMat(id, color, ochiq = false) { // ochiq: oynasi teshik, ichi ko'rinadi
-  const A = lib[ID[id]], m = new T.MeshStandardMaterial({ color, vertexColors: true, roughness: .2, metalness: .1, envMapIntensity: 1, side: ochiq ? T.DoubleSide : T.FrontSide }) ; m.userData.u = { tormoz: { value: 0 }, tun, ...UN(A), rasm: { value: A.map }, niqob: { value: A.mask } };
+  const A = lib[ID[id]], m = new T.MeshStandardMaterial({ color, vertexColors: true, roughness: .2, metalness: .1, envMapIntensity: 1, side: ochiq ? T.DoubleSide : T.FrontSide }) ; m.userData.u = { tormoz: { value: 0 }, kir: { value: 0 }, zar: { value: 0 }, tun, ...UN(A), rasm: { value: A.map }, niqob: { value: A.mask } };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, m.userData.u);
-    s.vertexShader = 'attribute vec3 q;varying vec3 vQ,vP,vO;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=q;vP=position;vO=normal;');
-    s.fragmentShader = `varying vec3 vQ,vP,vO;uniform sampler2D rasm,niqob;uniform float tormoz,tun;${UD}vec3 nq,ch;float ds;
+    s.vertexShader = 'attribute vec3 q;varying vec3 vQ,vP,vO;uniform float zar;uniform vec3 uS;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=q;vP=position;vO=normal;if(zar>.01&&q.x<.5){float e=smoothstep(uS.x*.27,uS.x*.5,abs(position.z));transformed-=normal*zar*.12*e*(.45+.55*sin(position.x*7.3+position.y*11.)*sin(position.z*9.1+position.x*3.7));}');
+    s.fragmentShader = `varying vec3 vQ,vP,vO;uniform sampler2D rasm,niqob;uniform float tormoz,tun,kir,zar;${UD}vec3 nq,ch;float ds,dq;
 vec2 ic(vec2 t,vec4 r){return r.xy+clamp(t,.004,.996)*r.zw;}
+float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
 ` + s.fragmentShader.replace('#include <color_fragment>', `
-      ch=vec3(0.);ds=0.;nq=vec3(1.,0.,0.);
+      ch=vec3(0.);ds=0.;dq=0.;nq=vec3(1.,0.,0.);
       if(vQ.x<.5){ ${PR}
         vec3 body=diffuse*vColor*min(c/.62,vec3(1.16)); nq.r=smoothstep(.08,.45,nq.r); vec3 k=mix(c,body,nq.r); k=mix(pow(k,vec3(1.18))*.78,k,nq.r); float g=smoothstep(.35,.65,nq.g); ${ochiq ? 'if(g>.5)discard;g=0.;' : 'k=mix(k,vec3(.03,.038,.038)+c*.16,g);'} nq.g=g;
         float d=min(length(vP.zy-vec2(uZ.x,uZ.z)),length(vP.zy-vec2(uZ.y,uZ.z))); d-=.045*(1.-smoothstep(.5,.75,a.x)); float ich=max((1.-smoothstep(uZ.z*1.17-.02,uZ.z*1.17,d))*(1.-step(uB,vP.y)),max(vP.z<uZ.y-.21?smoothstep(-.93,-.99,o.y):smoothstep(-.75,-.92,o.y),(1.-smoothstep(.215,.24,vP.y))*step(abs(vP.z),1.))); k=mix(k,vec3(.008),ich); nq.r*=1.-ich;
         float ol=step(0.,vP.z); ch=c*nq.b*(ol>.5?vec3(.04+tun*2.2):vec3(1.,.4,.35)*(.24+tun*.6+tormoz*2.6)); ch*=1.-ich; ds=ich; ${ochiq ? 'if(!gl_FrontFacing){k=vP.y>uS.y*.86?vec3(.42):vec3(.035,.037,.04);ch=vec3(0.);ds=1.;}' : ''} diffuseColor.rgb=k; }
       else if(vQ.x<1.5){ diffuseColor.rgb=texture2D(rasm,vQ.yz).rgb; nq.r=0.; }
       else if(vQ.x<2.5) diffuseColor.rgb=diffuse*vColor;
-      else { diffuseColor.rgb=vec3(vQ.y); nq=vec3(0.,0.,0.); }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.42,.27,nq.r),.06,nq.g);roughnessFactor=mix(roughnessFactor,1.,ds);if(vQ.x>2.5)roughnessFactor=mix(.75,.12,vQ.z);')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vQ.x>2.5?vQ.z:mix(.05,.22,nq.r)*(1.-nq.g)*(1.-ds);')
+      else { diffuseColor.rgb=vec3(vQ.y); nq=vec3(0.,0.,0.); }
+      if(zar>.01&&vQ.x<.5){ float e=smoothstep(uS.x*.16,uS.x*.48,abs(vP.z)),a1=vn(vec2(vP.z*2.3+vP.x*3.1,vP.y*44.)),a2=vn(vec2(vP.z*3.4+vP.x*2.7,vP.y*5.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.125,.12),max(smoothstep(.93-zar*.32,1.-zar*.18,a1)*.7,smoothstep(.96-zar*.36,1.02-zar*.24,a2)*.55)*e); }
+      if(kir>.01&&vP.y<3.){ float n=(vn(vP.zy*vec2(2.7,3.9)+vP.x*2.1)*.6+vn(vP.zy*vec2(9.,13.)+vP.x*8.3)*.4-.5)*1.5; dq=clamp(kir*(1.2-vP.y/uS.y*.75)+n*kir*.5,0.,1.)*(vQ.x>2.5?.45:.86); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.225,.155)*(.9+n*.25),dq); ch*=1.-dq*.6; }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.42,.27,nq.r),.06,nq.g);roughnessFactor=mix(roughnessFactor,1.,ds);if(vQ.x>2.5)roughnessFactor=mix(.75,.12,vQ.z);roughnessFactor=mix(roughnessFactor,.92,dq);')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vQ.x>2.5?vQ.z:mix(.05,.22,nq.r)*(1.-nq.g)*(1.-ds)*(1.-dq);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=ch;');
   }; m.customProgramCacheKey = () => 'avto' + ochiq; return m;
 }
@@ -96,12 +99,12 @@ function salon(A) { // o'rindiqlar, panel, rul. Rul chapda (+X)
 
 // Guruh darrov qaytadi; fayllari hali kelmagan bo'lsa, mashina kelishi bilan ko'rinadi. children[0] - kuzov.
 export function avtoMesh(id, color, oz = false) {
-  const o = new T.Group, k = ID[id]; o.userData.yur = () => {}; o.userData.tayyor = lib[k] ? Promise.resolve(toldir(o, id, color, oz)) : ol(k).then(() => { if (!o.userData.yoq) toldir(o, id, color, oz); }).catch(() => {}); return o;
+  const o = new T.Group, k = ID[id]; o.userData.yur = () => {}; o.userData.holat = (k, z) => { o.userData.hol0 = [k, z]; }; o.userData.tayyor = lib[k] ? Promise.resolve(toldir(o, id, color, oz)) : ol(k).then(() => { if (!o.userData.yoq) toldir(o, id, color, oz); }).catch(() => {}); return o;
 }
 function toldir(o, id, color, oz) { // g'ildiraklar alohida aylanadi va buriladi
   const g = avtoGeo(id), k = ID[id], A = lib[k], m = avtoMat(id, color, true), om = oynaMat(id), b = new T.Mesh(g.paint, m); b.castShadow = b.receiveShadow = true; o.add(b); o.userData.w = joy(A).map(j => { const h = new T.Group, w = new T.Mesh(g.wheel, m), r = new T.Group; w.rotation.y = j.s < 0 ? PI : 0; r.add(w); h.add(r); h.position.set(j.x, A.wr, j.z); h.userData = { f: j.f }; w.castShadow = true; o.add(h); return h; });
   const ich = new T.Mesh(g.ich, m), oy = new T.Mesh(A.g[0], om); oy.renderOrder = 2; o.add(ich, oy);
   if (oz) m.userData.u.tun = ozTun;
   if (oz) { const qoy = () => { m.userData.u.rasm.value = katta.map; m.userData.u.niqob.value = katta.mask; }; if (katta?.k === k) qoy(); else Promise.all([rasm(k, 1), rasm(k + '_m')]).then(([map, mask]) => { if (o.userData.yoq || katta?.k === k) { map.dispose(); mask.dispose(); if (!o.userData.yoq) qoy(); return; } tozala(); katta = { k, map, mask }; qoy(); }).catch(() => {}); }
-  o.userData.yur = (d, st = 0, t = 0) => { for (const h of o.userData.w) { h.children[0].rotation.x = (h.children[0].rotation.x + d / A.wr) % (2 * PI); if (h.userData.f) h.rotation.y = st; } m.userData.u.tormoz.value += (t - m.userData.u.tormoz.value) * .3; }; return o;
+  o.userData.yur = (d, st = 0, t = 0) => { for (const h of o.userData.w) { h.children[0].rotation.x = (h.children[0].rotation.x + d / A.wr) % (2 * PI); if (h.userData.f) h.rotation.y = st; } m.userData.u.tormoz.value += (t - m.userData.u.tormoz.value) * .3; }; o.userData.holat = (k, z) => { m.userData.u.kir.value = k; m.userData.u.zar.value = z; }; if (o.userData.hol0) o.userData.holat(...o.userData.hol0); return o;
 }

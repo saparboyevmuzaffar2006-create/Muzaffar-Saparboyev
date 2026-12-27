@@ -1,6 +1,6 @@
 // Onlayn qism: kirish (mehmon yoki Google), server bilan aloqa, amallar navbati, shahar egalari, birga yurish.
 // Pul va mulkni server hisoblaydi: telefon amalni darrov ko'rsatadi, navbatga yozadi va serverga yuboradi. Aloqa uzilsa navbat saqlanib qoladi
-import { $, S, G, P, car, mode, once, esc, abs, hypot, min, max, floor, random, wrap, PI, hNow, almashtir, joylashuv, tugma } from './umumiy.js';
+import { $, S, G, P, car, mode, once, esc, abs, hypot, min, max, floor, round, random, wrap, PI, hNow, almashtir, joylashuv, tugma } from './umumiy.js';
 import { N, SERVER, ILOVA, ls, yubor, yuborB, soat, dostmi } from './aloqa.js';
 import { amal, shaharSoati, daraja } from './qoida.js';
 import { open, close, ochiq, toast, bt, row, fmt, short } from './ekran.js';
@@ -31,13 +31,13 @@ const navYoz = () => { const a = once(() => JSON.parse(ls.get(NAV))) || {}; dele
 const kes = d => { const k = d - nav.n + 1; if (k > 0) { nav.l.splice(0, k); nav.n = d + 1; navYoz(); } };
 function jonat() { if (!N.ok) return; while (yub < oxirgi()) { const a = max(yub + 1, nav.n), l = nav.l.slice(a - nav.n, a - nav.n + 200); if (!yubor({ t: 'a', n: a, l })) return; yub = a + l.length - 1; } }
 const qosh = a => { nav.l.push(a); navYoz(); if (navT <= 0) navT = .1; };
-const YEM = new Set(['ye', 'tamaddi', 'vitamin', 'pishir', 'dam', 'uxla', 'yiqil', 'yoq', 'tanla', 'mashina']);
+const YEM = new Set(['ye', 'tamaddi', 'vitamin', 'pishir', 'dam', 'uxla', 'yiqil', 'yoq', 'tanla', 'mashina', 'yoqtur', 'ornat', 'yech', 'tuzat', 'yuvdir', 'zakaz', 'hikoya']);
 /** To'qlik, kuch, yoqilg'i, joylashuv (bular telefonda kamayib boradi) */
-function holat(z) { const q = v => floor(v * 1000) / 1000, a = { t: 'holat', p: [...joylashuv()], f: q(S.food), e: q(S.en), y: q(S.fuel[S.car] ?? 0) }; if (z) a.z = { ...S.soz }; amal(S, a, ctx()); const o = nav.l.at(-1); if (o?.t === 'holat' && oxirgi() > yub && (!o.z || z)) { nav.l[nav.l.length - 1] = a; navYoz(); } else qosh(a); holT = 15; }
+function holat(z) { const q = v => floor(v * 1000) / 1000, a = { t: 'holat', p: [...joylashuv()], f: q(S.food), e: q(S.en), y: q(S.fuel[S.car] ?? 0) }, m = S.mas[S.car], [km, pi] = G.yurdi; if (m) a.m = [q(m.gl), q(m.h), q(m.k)]; if (km > 1 || pi > 1) { a.d = [round(km), round(pi)]; G.yurdi = [0, 0]; } if (z) a.z = { ...S.soz }; amal(S, a, { ...ctx(), lim }); const o = nav.l.at(-1); if (o?.t === 'holat' && oxirgi() > yub && (!o.z || z)) { if (o.d) a.d = [(a.d?.[0] || 0) + o.d[0], (a.d?.[1] || 0) + o.d[1]]; nav.l[nav.l.length - 1] = a; navYoz(); } else qosh(a); holT = 15; }
 /** Serverdan kelgan holat: hali bajarilmagan amallar ustidan qayta qo'llanadi */
 function qolla(m, kirish) {
-  const f = S.food, e = S.en, y = S.fuel?.[S.car], c = S.car; kes(m.d ?? m.q); if (nav.n > m.q + 1 || nav.n + nav.l.length < m.q + 1) nav = { n: m.q + 1, l: [] }; if (kirish || m.x === 'tartib') yub = m.q; yub = max(yub, m.q);
-  almashtir(m.state); nav.l.slice(m.q + 1 - nav.n).forEach(a => amal(S, a, ctx())); if (!kirish) { S.food = min(S.food, f); S.en = min(S.en, e); if (S.car === c && y !== undefined) S.fuel[c] = min(S.fuel[c], y); } navYoz();
+  const f = S.food, e = S.en, y = S.fuel?.[S.car], c = S.car, m0 = S.mas?.[c] && { ...S.mas[c] }; kes(m.d ?? m.q); if (nav.n > m.q + 1 || nav.n + nav.l.length < m.q + 1) nav = { n: m.q + 1, l: [] }; if (kirish || m.x === 'tartib') yub = m.q; yub = max(yub, m.q);
+  almashtir(m.state); nav.l.slice(m.q + 1 - nav.n).forEach(a => amal(S, a, ctx())); if (!kirish) { S.food = min(S.food, f); S.en = min(S.en, e); if (S.car === c && y !== undefined) S.fuel[c] = min(S.fuel[c], y); const o = S.mas[c]; if (S.car === c && m0 && o && o.g === m0.g) { o.gl = min(o.gl, m0.gl); o.h = min(o.h, m0.h); o.k = max(o.k, m0.k); } else if (S.car === c && m0 && !o) S.mas[c] = m0; } navYoz();
 }
 
 // ---------- ulanish ----------

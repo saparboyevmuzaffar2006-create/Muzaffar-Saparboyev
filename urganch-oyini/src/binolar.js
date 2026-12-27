@@ -1,6 +1,7 @@
 // Bino qoliplari: foydalanuvchi rasmlaridagi do'kon, uy va shahar binolari. Kalit: 'dokon:3', 'npc:oziq', ...
 import { Qur, ravoq } from './qur.js';
 import { dokonIchi, POL, DEV } from './jihoz.js';
+import './ichi15.js';
 import { DICH, POLX, DEVX } from './narx.js';
 export { DICH };
 const { PI, max, min, round, abs, floor } = Math;
