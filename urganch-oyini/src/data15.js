@@ -61,11 +61,11 @@ export const HIKOYA = {
     { j: ['mahalla', 'kutubxona'], t: 'Men muhandis bo‘lmoqchiman. Uydagilar esa «qizlarga mos emas» deyishadi.', a: ['Kasb jinsga qaramaydi, davom eting.', 'Avval o‘zingizni sinab ko‘ring.'], r: ['Rahmat, shuni eshitish kerak edi.', 'Aynan, tanlovga yozildim!'] },
     { j: ['kutubxona', 'maktab'], t: 'Bugun maktabda dvigatel loyihamni himoya qilaman. Hisobimda xato bo‘lsa-chi?', a: ['Xato bo‘lsa, tuzatasiz. Muhimi — g‘oya.', 'Menga tushuntirib bering, mashq bo‘ladi.'], r: ['To‘g‘ri, qo‘rqmayman!', 'Demak, yonish kamerasida bosim…'] },
     { j: ['maktab', 'servis'], t: 'Meni avtoservisga ishga olishdi! Sizga bitta dvigatel to‘plami olib qo‘ydim, servisda o‘rnatib beramiz.', a: ['Mana buni sovg‘a desa bo‘ladi!', 'Siz bilan faxrlanaman.'], r: ['Bir soatda tayyor bo‘ladi!', 'Rahmat sizga!'] }] },
-  kenji: { name: 'Kenji', kim: 'm4', ovoz: 'say', d: 3, sovga: 'Yangi mashina rangi: firuza sadaf', L: [
+  kenji: { name: 'Kenji', kim: 'm1', ovoz: 'say', d: 3, sovga: 'Yangi mashina rangi: firuza sadaf', L: [
     { j: ['vokzal', 'xiyobon'], t: 'Men suratkashman. Bu shaharning eng chiroyli tongini qidiryapman.', a: ['Xiyobondagi favvoralardan boshlang.', 'Xivaga ham albatta boring.'], r: ['O‘sha yerdan boshlaymiz!', 'Ertaga albatta.'] },
     { j: ['xiyobon', 'muzey'], t: 'Kecha olgan suratimda sizning mashinangiz ham tushib qolibdi. Juda jonli!', a: ['Demak, mashhur bo‘lar ekanman!', 'Bir nusxasini menga bering.'], r: ['Ko‘rgazmaga qo‘yaman!', 'Albatta, imzo bilan.'] },
     { j: ['mehmonxona', 'teatr'], t: 'Ko‘rgazmam ochilyapti, bosh surat — sizning mashinangiz. Unga maxsus rang tayyorladim.', a: ['Buni kutmagan edim, rahmat!', 'Shahar nomidan rahmat sizga.'], r: ['Haydovchisiz surat bo‘lmasdi.', 'Yana qaytib kelaman!'] }] },
-  olim: { name: 'Olim aka', kim: 'm3', ovoz: 'boz', d: 4, sovga: 'Ulgurji omborda hamma mol 8% arzon', L: [
+  olim: { name: 'Olim aka', kim: 'm2', ovoz: 'boz', d: 4, sovga: 'Ulgurji omborda hamma mol 8% arzon', L: [
     { j: ['bozor', 'savdo'], t: 'Do‘konim yong‘indan keyin yopildi. Bugun bankdan qarz so‘rayman.', a: ['Hisob-kitobni aniq ko‘rsating.', 'Kichikdan qayta boshlasa ham bo‘ladi.'], r: ['Daftarim tayyor, hammasi yozilgan.', 'O‘zim ham shuni o‘ylab yuribman.'] },
     { j: ['savdo', 'bozor'], t: 'Qarzni berishdi! Endi mol topish kerak, ishonchli odam yo‘q.', a: ['Xiva ustalari bilan gaplashing.', 'Yuk tashishda yordam beraman.'], r: ['To‘ppa-to‘g‘ri, ular halol.', 'Sizday odam kam, uka.'] },
     { j: ['mahalla', 'bozor'], t: 'Do‘kon yana ishlayapti! Endi ulgurji narxda sizga ham arzon beraman.', a: ['Sherik bo‘lamiz, aka!', 'Savdongizga baraka!'], r: ['Qo‘l tashlang!', 'Omin!'] }] },

@@ -53,6 +53,7 @@ $('kam').onclick = kameraTur;
 
 /** Har kadrda: kiritishni bitta joyga yig'adi */
 export function boshqar(dt) {
+  if (G.gap) { inp.x = inp.y = inp.rul = 0; ra = sa = 0; return; }
   inp.x = clamp((keys.r ? 1 : 0) - (keys.l ? 1 : 0) + touch.x, -1, 1); inp.y = clamp((keys.u ? 1 : 0) - (keys.d ? 1 : 0) + touch.y, -1, 1); if (!mode.in) { ra = sa = 0; inp.rul = 0; return; }
   const kl = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); if (!S.soz.bur) { const t = clamp(sb.r - sb.l + kl, -1, 1), k = dt * (t ? 3.4 : 7); sa += clamp(t - sa, -k, k); inp.rul = sa; ra = sa * 1.2; }
   else if (S.soz.bur === 2 && giro.bor) { const t = clamp(giro.q / (.72 - .4 * (S.soz.gs ?? .5)) + kl, -1, 1); sa += (sign(t) * abs(t) ** 1.2 - sa) * min(1, dt * 14); inp.rul = sa; ra = giro.q; $('rul').firstElementChild.style.transform = `rotate(${(giro.q * 180 / PI).toFixed(1)}deg)`; }

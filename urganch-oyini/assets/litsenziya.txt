@@ -183,3 +183,4 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ============================================================
 Odam modellari: MakeHuman (CC0). Teksturalar, osmon va ayrim jihozlar: Poly Haven (CC0).
+Musiqa va odamlar ovozi (assets/ovoz): sun'iy intellekt yordamida shu loyiha egasi uchun tayyorlangan.

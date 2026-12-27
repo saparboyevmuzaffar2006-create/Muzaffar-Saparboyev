@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
         if (p.endsWith(".js")) return "text/javascript"; if (p.endsWith(".txt")) return "text/plain";
         if (p.endsWith(".webp")) return "image/webp"; if (p.endsWith(".png")) return "image/png";
         if (p.endsWith(".json")) return "application/json";
-        if (p.endsWith(".woff2")) return "font/woff2";
+        if (p.endsWith(".woff2")) return "font/woff2"; if (p.endsWith(".mp3")) return "audio/mpeg";
         if (p.endsWith(".glb")) return "model/gltf-binary";
         return "application/octet-stream";
     }

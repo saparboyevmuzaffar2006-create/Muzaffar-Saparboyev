@@ -3,7 +3,7 @@ import * as T from 'three';
 import { A } from './assets.js';
 import { cv, scene, cam, R, daylight, sunAt, ekran, size, sun } from './sahna.js';
 import { $, S, G, P, car, mode, saqlangan, qurilmaga, almashtir, joylashuv, hNow, min, max, abs, floor, ceil, round, sin, cos, PI, hypot, clamp, random, dist, once, ochir, tugma } from './umumiy.js';
-import { People } from './people.js';
+import { People, ypxKiyim } from './people.js';
 import { Muhit } from './muhit.js';
 import { hudud } from './dunyo.js';
 import { PLACES, CARS } from './data.js';
@@ -17,7 +17,10 @@ import { setCar, mashinaQadam, minTush, mashinaKor, vites } from './mashina.js';
 import { avtobus, vitrinaQadam } from './savdo.js';
 import { sahnaQadam } from './ustaxona.js';
 import { zarraQadam } from './zarra.js';
-import { yolQadam, piyodaQadam, xodimQadam, traffic } from './harakat.js';
+import { ypxQadam, ypxBekor, buz } from './ypx.js';
+import { gap, gapKamera, gapYop, suhbatlash } from './suhbat.js';
+import { musiqaQadam } from './musiqa.js';
+import { yolQadam, piyodaQadam, xodimQadam, traffic, svetofor } from './harakat.js';
 import { ishQadam, yuvQadam, ishTugma, ishTop } from './ishlar.js';
 import { dokonYangila, dokonHoli, dokonQadam } from './dokonlar.js';
 import { modellar, hovliUyi, qulf, uyYangila, uyQadam, joyQadam, kiyimKor } from './uylar.js';
@@ -30,7 +33,7 @@ import { ovoz } from './ovoz.js';
 import { ls } from './aloqa.js';
 import { KAM } from './fayl.js';
 import { giroOch, titra, giro } from './sezgi.js';
-G.net = net; G.ovoz = ovoz; G.car = car; const people = G.people = new People(scene, A.people); people.cam = cam;
+G.net = net; G.ovoz = ovoz; G.car = car; const people = G.people = new People(scene, A.people); people.cam = cam; people.lib.ypx = ypxKiyim(people.lib.p_kastyum);
 const beam = new T.Mesh(new T.CylinderGeometry(1.1, 1.1, 26, 20, 1, true).translate(0, 13, 0), new T.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: .38, side: T.DoubleSide, depthWrite: false })); beam.visible = false; scene.add(beam);
 /** Do'kon qaysi savdogarniki: sotuvchi kerakmi (o'yinchi do'konida yollangan bo'lsa turadi) */
 G.sotuvchiBor = n => n.p.dok === undefined || !!dokonHoli(n.p.dok) && (n.p.dok === S.shop.no && S.shop.lvl ? S.shop.seller : net.dokonlar.get(n.p.dok)?.s);
@@ -60,12 +63,12 @@ function kadr(now) {
 }
 /** Bitta qadam: mantiq, so'ng (rasm bo'lsa) chizish */
 function qadam(dt, now, rasm) {
-  R.info.reset(); people.vaqtOt(dt); if (!G.playing) { const a = now * .00004 + 2.6; KO.set(-60 + sin(a) * 82, 30, 128 + cos(a) * 82); cam.position.copy(KO); cam.lookAt(-60, 8, 162); const Q = { x: -60, y: .15, z: 128 }; muhit.yur(dt, Q, cam); yolQadam(dt, { x: -60, z: 128, v: 0 }); piyodaQadam(dt, { x: -60, z: 128, v: 0 }); net.tick(dt); people.hide(0); sunAt(-60, 140); R.render(scene, cam); return; }
+  R.info.reset(); people.vaqtOt(dt); if (!G.playing) { const a = now * .00004 + 2.6; KO.set(-60 + sin(a) * 82, 30, 128 + cos(a) * 82); cam.position.copy(KO); cam.lookAt(-60, 8, 162); const Q = { x: -60, y: .15, z: 128 }; muhit.yur(dt, Q, cam); yolQadam(dt, { x: -60, z: 128, v: 0 }); piyodaQadam(dt, { x: -60, z: 128, v: 0 }); net.tick(dt); people.hide(0); sunAt(-60, 140); musiqaQadam(dt); R.render(scene, cam); return; }
   if (net.on) { const h = net.hours(); S.day = floor(h / 24); S.hour = h % 24; } net.tick(dt); const pause = ochiq() && !net.on; if (G.sc) { yolQadam(dt); piyodaQadam(dt); xodimQadam(dt); sahnaQadam(dt); if (!mode.in) people.hide(0); } else if (!pause) {
     boshqar(dt); if (!mode.trip) { if (!net.on) { S.hour += dt * .035; if (S.hour >= 24) { S.hour -= 24; S.day++; } } ehtiyoj(dt); mashinaQadam(dt); } if (!mode.sahna) { yolQadam(dt); piyodaQadam(dt); xodimQadam(dt); } else sayrQadam(dt);
-    if (mode.yol) net.yolovchi(dt); else if (!mode.in && !G.snap && !G.W) yur(dt); ishQadam(dt); dokonQadam(dt); joyQadam(); suv(dt); vitrinaQadam(dt);
+    if (mode.yol) net.yolovchi(dt); else if (!mode.in && !G.snap && !G.W && !G.gap) yur(dt); ypxQadam(dt); ishQadam(dt); dokonQadam(dt); joyQadam(); suv(dt); vitrinaQadam(dt);
   }
-  if (G.sc) ; else if (G.snap) { suratQadam(dt); if (!G.snap) kamera(dt); } else if (G.W) yuvQadam(dt); else kamera(dt); muhit.yur(pause ? 0 : dt, P, cam); net.chiz(dt); if (!pause) zarraQadam(dt, cv.height / (2 * Math.tan(cam.fov * PI / 360)), G.night);
+  if (G.sc) ; else if (G.snap) { suratQadam(dt); if (!G.snap) kamera(dt); } else if (G.W) yuvQadam(dt); else kamera(dt); if (G.gap) gapKamera(dt); musiqaQadam(dt); muhit.yur(pause ? 0 : dt, P, cam); net.chiz(dt); if (!pause) zarraQadam(dt, cv.height / (2 * Math.tan(cam.fov * PI / 360)), G.night);
   uT -= dt; if (uT < 0) { uT = .5; if (!mode.trip) { uyQadam(); dokonYangila(); } G.ich = !mode.sahna && !!muhit.olam.ichida(P); } hT -= dt; if (hT < 0) { hT = .12; korsat(); } mT -= dt; if (mT < 0) { mT = .18; kichik(); }
   sunAt(P.x + sin(G.camY) * 16, P.z + cos(G.camY) * 16, P.y > 3 ? P.y : 0); if (rasm) R.render(scene, cam);
   acc += dt; if (acc > 12) { acc = 0; saqla(); }
@@ -83,7 +86,7 @@ function olchov(s, now) {
 let oldingi = '';
 /** Har .12 soniyada: yaqin nuqta tugmasi, mashina tugmasi, ko'rsatkichlar */
 function korsat() {
-  G.night = daylight(mode.sahna && net.on ? clamp(S.hour, 10, 16) : S.hour); muhit.tun(G.night); hudTez(); if (G.J) hud(); const l = !mode.sahna && !mode.in && !G.J && muhit.olam.liftim(), b = l && l.men && l.ga < 0 ? liftNuqta(l) : yaqini(); G.cur = b; const a = $('act'); a.hidden = !b || !!G.sc || !!G.snap || !!G.W || !!P.otir || !!G.joy; if (b && oldingi !== b.label) a.textContent = oldingi = b.label;
+  G.night = daylight(mode.sahna && net.on ? clamp(S.hour, 10, 16) : S.hour); muhit.tun(G.night); hudTez(); if (G.J) hud(); const l = !mode.sahna && !mode.in && !G.J && muhit.olam.liftim(), b = l && l.men && l.ga < 0 ? liftNuqta(l) : yaqini(); G.cur = b; const a = $('act'); a.hidden = !b || !!G.sc || !!G.gap || !!G.snap || !!G.W || !!P.otir || !!G.joy; if (b && oldingi !== b.label) a.textContent = oldingi = b.label;
   if (P.otir) { a.hidden = false; if (oldingi !== 'Turish') a.textContent = oldingi = 'Turish'; G.cur = { fn: turish }; }
   const cb = $('carbtn'), T0 = mode.trip || G.W || G.joy || P.otir, yk = !T0 && !mode.in && !mode.yol && dist(P, car) < 4.6 && abs(P.y - car.y) < 1.5, qosh = !T0 && !mode.in && !yk && !mode.yol && net.yaqinMashina(); cb.hidden = !(mode.in || mode.yol || yk || qosh); $('hud').classList.toggle('sekin', abs(car.v) < 4 || !!mode.yol); const t = mode.in || mode.yol ? 'Tushish' : yk ? 'Mashinaga' : 'Birga yurish'; if (cb.textContent !== t) cb.textContent = t;
   const hol = $('holat'), yoqH = mode.in || !!mode.yol || !!G.snap || !!G.W || !!G.joy || P.pose === 1 || mode.fall; if (hol.hidden !== yoqH) hol.hidden = yoqH; const ho = P.otir ? P.otir.yot ? 2 : 1 : 0; if (hol.ho !== ho) { hol.ho = ho; $('otir').classList.toggle('on', ho === 1); $('yot').classList.toggle('on', ho === 2); }
@@ -110,10 +113,10 @@ const yuk = $('play'); let yN = 0; people.look(0, S.outfit); people.hide(0);
 async function och() {
   await muhit.yukla(() => { yuk.textContent = `Shahar qurilmoqda ${min(99, round(++yN / Muhit.YUK * 100))}%`; }); { const h = S.hour; S.hour = 17.2; G.night = daylight(17.2); muhit.tun(G.night); S.hour = h; } setCar(); qolla(); rulTur(); uyYangila(); dokonYangila(); G.tayyor = true;
   yuk.disabled = false; yuk.textContent = saqlangan ? 'Oflayn: davom etish' : 'Oflayn o‘ynash'; $('fresh').hidden = !saqlangan; yuk.onclick = () => boshla(!saqlangan); $('fresh').onclick = e => { if (e.target.dataset.s) { ochir(); location.reload(); } else { e.target.dataset.s = 1; e.target.textContent = 'Hammasi o‘chadi. Aniqmi?'; } }; net.boshSahifa();
-  window.kirish = k => net.back(k); window.orqaga = () => { if (!G.playing) return 'chiq'; if (ochiq()) { if ($('ph').textContent === 'Telefon') return 'chiq'; close(); } else if (net.chatYop?.()) return 'ok'; else telefon(); return 'ok'; }; // Android orqaga tugmasi
+  window.kirish = k => net.back(k); window.orqaga = () => { if (!G.playing) return 'chiq'; if (ochiq()) { if ($('ph').textContent === 'Telefon') return 'chiq'; close(); } else if (G.gap) return 'ok'; else if (net.chatYop?.()) return 'ok'; else telefon(); return 'ok'; }; // Android orqaga tugmasi
   // Telefon videoxotirani tortib olsa (ilova uzoq fonda tursa bo'ladi) ekran bo'sh qoladi: saqlab, sahifani yangilaymiz. Onlayn bo'lsa o'yin o'zi davom etadi
   cv.addEventListener('webglcontextlost', () => { if (G.playing) { saqla(); net.save(true); if (net.on) once(() => sessionStorage.setItem('davom', 1)); } const q = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', q); setTimeout(() => location.reload(), 500); }; document.addEventListener('visibilitychange', q); q(); });
   addEventListener('pagehide', () => { if (G.playing) { saqla(); net.save(true); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && G.playing) { saqla(); net.save(true); dvigatel(false); } });
 }
-if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { giro, titra, yerga, turish, yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });
+if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { svet: svetofor, gap, gapYop, suhbatlash, buz, ypxBekor, giro, titra, yerga, turish, yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });
 export const tayyorla = och(); requestAnimationFrame(kadr); void hypot; void clamp; void random; void PI; void once; void hudud;

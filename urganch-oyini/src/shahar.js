@@ -1,6 +1,6 @@
 // Shahar joylashuvi: qaysi bino, daraxt va jihoz qayerda turadi. Faqat ma'lumot: three.js'siz
 import { KVARTAL, HOVLILAR, HOV, UYJOY, SHOPS, dokMarkaz, LINES, CHET, QADAM, SON, XIVA, REGISTON, KALON, hovDan, tur } from './dunyo.js';
-import { SHOXOB, USTAXONA, MOYKALAR, bosh15 } from './joy15.js';
+import { SHOXOB, USTAXONA, MOYKALAR, YPX_POST, bosh15 } from './joy15.js';
 const { PI, abs, floor, max, min, round, sin, cos, hypot } = Math;
 /** Tasodif, lekin har doim bir xil: 0..1 */
 export const hz = (a, b = 0) => { let h = Math.imul(round(a * 10) + 1013, 374761393) + Math.imul(round(b * 10) + 77, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -77,7 +77,7 @@ function joy15() {
   for (const [k, n] of [['servis', 'AVTOSERVIS'], ['ehtiyot', 'AVTO JIHOZLAR']]) { const [x, z, r, y] = USTAXONA[k].lot; L.push({ k: 'yb:' + k, x, z, y, r, yoz: n, tur: 'bin' }); }
   for (const m of MOYKALAR) if (m.lot) { const [x, z, r, y] = m.lot; L.push({ k: 'yb:myer', x, z, y, r }, { k: 'bin:moyka', x, z, y: y + .012, r, yoz: 'AVTOMOYKA' }); }
   for (const [m, x, z, w, d] of [['asfalt', -800, -11, 40, 10.4], ['asfalt', -850, -11, 14, 10.4], ['asfalt', 730, -180, 8.4, 40], ['asfalt', 300, 730, 40, 8.4], ['asfalt', 342, 729.6, 14, 7.4]]) L.push({ k: `maydon:${m}:${w}:${d}:e4e4e0`, x, z, y: .004, r: 0 });
-  L.push({ k: 'yb:zar', x: 148.6, z: 146.5, y: .15, r: 1 }); for (const x of [-108, -68.4, -54.6, -28]) fon(x, 113, 0); for (const x of [-65, -58]) { T.push([x, 113, 0, .85], [x, 88, 0, 1]); L.push({ k: 'kch:skam', x, z: 109, r: 2 }); } T.push([-61.5, 98, 1, .95]); L.push({ k: 'kch:gul', x: -61.5, z: 104, r: 0 }); fon(-824, -11, 0); fon(-836, -11, 0); fon(-776, -11, 0); fon(730, -204, 1); fon(730, -156, 1); fon(276, 730, 0); fon(324, 730, 0); fon(358, 730, 0); return [L, T];
+  { const [x, z, r, y] = YPX_POST.lot; L.push({ k: 'yb:post', x, z, y, r, yoz: 'YPX' }, { k: 'maydon:asfalt:30:13:e4e4e0', x: -746, z: 12.5, y: .004, r: 0 }); } L.push({ k: 'yb:zar', x: 148.6, z: 146.5, y: .15, r: 1 }); for (const x of [-108, -68.4, -54.6, -28]) fon(x, 113, 0); for (const x of [-65, -58]) { T.push([x, 113, 0, .85], [x, 88, 0, 1]); L.push({ k: 'kch:skam', x, z: 109, r: 2 }); } T.push([-61.5, 98, 1, .95]); L.push({ k: 'kch:gul', x: -61.5, z: 104, r: 0 }); fon(-824, -11, 0); fon(-836, -11, 0); fon(-776, -11, 0); fon(730, -204, 1); fon(730, -156, 1); fon(276, 730, 0); fon(324, 730, 0); fon(358, 730, 0); return [L, T];
 }
 /** Butun shahar: { G: [{ id, L }], T: daraxtlar } */
 export function shahar() {

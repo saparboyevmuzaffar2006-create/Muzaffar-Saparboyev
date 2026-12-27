@@ -32,12 +32,12 @@ export class Muhit {
     this.sig = inst(new T.CircleGeometry(.095, 12), new T.MeshBasicMaterial({ toneMapped: false }), 240); this.O = new T.Object3D; this.ax = 0;
   }
   /** Svetofor: ax yo'nalishiga yashil */
-  signal(ax) { this.ax = ax; this.vaqt = 9; }
+  signal(ax, sariq = 0) { this.ax = ax; this.sariq = sariq; this.vaqt = 9; }
   tun(k) { U.tun.value = k; this.pool.material.opacity = k * .75; this.pool.visible = k > .05 && !this.yoq; }
   #yaqin(P) { // har .35 soniyada: yozuvlar, chiroq doiralari, svetoforlar
     const L = this.olam.nuqtalar(P, 75, ['yozuv']); for (const n of L) { n.m = n.d?.t || n.p.yoz; n.d ||= {}; } this.yoz.qoy(L.filter(n => n.m && n.d.w)); const O = this.O; let k = 0; O.rotation.set(0, 0, 0); O.scale.setScalar(1);
     if (this.pool.visible) for (const p of this.fon) { if (k >= 160 || abs(p.x - P.x) > 100 || abs(p.z - P.z) > 100) continue; O.position.set(p.x, (p.y ?? .15) + .03, p.z); O.updateMatrix(); this.pool.setMatrixAt(k++, O.matrix); } this.pool.count = k; this.pool.instanceMatrix.needsUpdate = true;
-    k = 0; const C = this.C ||= [new T.Color(0xff2a1a), new T.Color(0x2bff6a), new T.Color(0x1a1c1c)]; for (const p of this.sv) { if (k > 234 || abs(p.x - P.x) > 85 || abs(p.z - P.z) > 85) continue; const c = [1, 0, -1, 0][p.r], s = [0, 1, 0, -1][p.r], yash = p.sv === this.ax; for (const [x, y, z] of [[0, 3.2, .285], [-3.3, 3.9, .145]]) for (let i = 0; i < 3; i++) { O.position.set(p.x + x * c + z * s, .15 + y + .16 + i * .29, p.z - x * s + z * c); O.rotation.y = p.r * PI / 2; O.updateMatrix(); this.sig.setMatrixAt(k, O.matrix); this.sig.setColorAt(k++, i === 2 && !yash ? C[0] : i === 0 && yash ? C[1] : C[2]); } } this.sig.count = k; this.sig.instanceMatrix.needsUpdate = true; if (this.sig.instanceColor) this.sig.instanceColor.needsUpdate = true;
+    k = 0; const C = this.C ||= [new T.Color(0xff2a1a), new T.Color(0x2bff6a), new T.Color(0x1a1c1c), new T.Color(0xffb020)]; for (const p of this.sv) { if (k > 234 || abs(p.x - P.x) > 85 || abs(p.z - P.z) > 85) continue; const c = [1, 0, -1, 0][p.r], s = [0, 1, 0, -1][p.r], yash = p.sv === this.ax; for (const [x, y, z] of [[0, 3.2, .285], [-3.3, 3.9, .145]]) for (let i = 0; i < 3; i++) { O.position.set(p.x + x * c + z * s, .15 + y + .16 + i * .29, p.z - x * s + z * c); O.rotation.y = p.r * PI / 2; O.updateMatrix(); this.sig.setMatrixAt(k, O.matrix); this.sig.setColorAt(k++, i === 2 && !yash ? C[0] : yash && (this.sariq ? i === 1 : i === 0) ? C[this.sariq ? 3 : 1] : C[2]); } } this.sig.count = k; this.sig.instanceMatrix.needsUpdate = true; if (this.sig.instanceColor) this.sig.instanceColor.needsUpdate = true;
     this.tabiat.butalar = this.olam.nuqtalar(P, 42, ['barg']).slice(0, 380); this.#daraxtTosiq(P);
   }
   /** Yaqindagi daraxt tanalari to'siq bo'ladi */
