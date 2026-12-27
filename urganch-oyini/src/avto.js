@@ -6,6 +6,7 @@ import { rasm as siqRasm } from './siq.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const { PI } = Math, ID = { amu: 'kob', shovot: 'neksiya', qumri: 'matiz', karvon: 'damas', sarbon: 'laseti', jayhun: 'treker', malika: 'malibu', laylak: 'tiko', karvonyuk: 'labo', ipak: 'monza', humo: 'oniks', bahor: 'k5', arslon: 'e34', bars: 'g20', qoplon: 'm5', burgut: 'm4', jayron: 'x5', sulton: 'g70', oqqush: 'cls', shohona: 's' }, lib = {}, cache = {}, kut = {};
 export const tun = { value: 0 }; // tunda chiroqlar yonadi
+export const ozTun = { value: 0 }; // o'yinchining o'z mashinasi: farani o'zi yoqadi
 export const avtoBor = id => !!ID[id];
 const BASE = 'assets/car/', tl = new T.TextureLoader, rasm = (n, s) => (s ? siqRasm(BASE + n + '.webp', { srgb: true }) : tl.loadAsync(fayl(BASE + n + '.webp')).then(t => { yengil(t); t.flipY = false; return t; })).then(t => { t.anisotropy = 8; return t; });
 // Telefon xotirasi uchun: hamma mashinaga kichik rasm (1024), faqat o'yinchining o'z mashinasiga katta rasm (2048) yuklanadi. Fayllar kerak bo'lganda olinadi.
@@ -100,6 +101,7 @@ export function avtoMesh(id, color, oz = false) {
 function toldir(o, id, color, oz) { // g'ildiraklar alohida aylanadi va buriladi
   const g = avtoGeo(id), k = ID[id], A = lib[k], m = avtoMat(id, color, true), om = oynaMat(id), b = new T.Mesh(g.paint, m); b.castShadow = b.receiveShadow = true; o.add(b); o.userData.w = joy(A).map(j => { const h = new T.Group, w = new T.Mesh(g.wheel, m), r = new T.Group; w.rotation.y = j.s < 0 ? PI : 0; r.add(w); h.add(r); h.position.set(j.x, A.wr, j.z); h.userData = { f: j.f }; w.castShadow = true; o.add(h); return h; });
   const ich = new T.Mesh(g.ich, m), oy = new T.Mesh(A.g[0], om); oy.renderOrder = 2; o.add(ich, oy);
+  if (oz) m.userData.u.tun = ozTun;
   if (oz) { const qoy = () => { m.userData.u.rasm.value = katta.map; m.userData.u.niqob.value = katta.mask; }; if (katta?.k === k) qoy(); else Promise.all([rasm(k, 1), rasm(k + '_m')]).then(([map, mask]) => { if (o.userData.yoq || katta?.k === k) { map.dispose(); mask.dispose(); if (!o.userData.yoq) qoy(); return; } tozala(); katta = { k, map, mask }; qoy(); }).catch(() => {}); }
   o.userData.yur = (d, st = 0, t = 0) => { for (const h of o.userData.w) { h.children[0].rotation.x = (h.children[0].rotation.x + d / A.wr) % (2 * PI); if (h.userData.f) h.rotation.y = st; } m.userData.u.tormoz.value += (t - m.userData.u.tormoz.value) * .3; }; return o;
 }

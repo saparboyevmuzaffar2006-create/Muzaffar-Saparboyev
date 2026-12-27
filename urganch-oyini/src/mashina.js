@@ -4,9 +4,10 @@ import { scene } from './sahna.js';
 import { CARS } from './data.js';
 import { cheklov } from './dunyo.js';
 import { S, G, P, car, mode, $, sin, cos, abs, min, max, PI, hypot, clamp, lerp, sign, exp, ceil } from './umumiy.js';
-import { keys, inp } from './boshqaruv.js';
+import { keys, inp, sig, faraKor } from './boshqaruv.js';
 import { carMesh } from './cars.js';
-import { tun } from './avto.js';
+import { tun, ozTun } from './avto.js';
+import { titra } from './sezgi.js';
 import { toast } from './ekran.js';
 import { sound, dvigatel } from './tovush.js';
 import { traffic } from './harakat.js';
@@ -39,21 +40,21 @@ export function mashinaQadam(dt) {
       if (nn) { const vn = vx * nn.x + vz * nn.z; if (vn < 0) { const J = -vn * 1.14; vx += nn.x * J; vz += nn.z * J; const fr = 1 - min(.5, dt * 5); vx *= fr; vz *= fr; car.w += (s * nn.z - k * nn.x) * e * J * .2; zarb = max(zarb, -vn); } }
       car.x += p.x - px; car.z += p.z - pz; }
     car.v = vx * s + vz * k; car.vl = vx * k - vz * s; }
-  if (zarb > 2.2) { sound(90, .22, 'square', min(.2, .05 + zarb * .012), 38); if (zarb > 6) sound(1500, .18, 'sawtooth', .03, 300); G.silkin = min(.5, zarb * .045); } cheklov(car);
+  if (zarb > 2.2) { sound(90, .22, 'square', min(.2, .05 + zarb * .012), 38); if (zarb > 6) sound(1500, .18, 'sawtooth', .03, 300); G.silkin = min(.5, zarb * .045); if (mode.in) titra(zarb > 9 ? 220 : zarb > 5 ? 120 : 50); } cheklov(car);
   const yl = hypot(car.x - ox, car.z - oz); if (mode.in) S.fuel[S.car] = max(0, F - yl * .0022 * (1 + car.gas * .25));
   // balandlik, qiyalik va osma
   const f1 = yerda(car.x + s * c.L * .3, car.z + k * c.L * .3, car.y, .45), f2 = yerda(car.x - s * c.L * .3, car.z - k * c.L * .3, car.y, .45), ty = (f1 + f2) / 2; if (tayyor(car) || ty > car.y) car.y = ty > car.y - .5 ? lerp(car.y, ty, min(1, dt * 12)) : max(ty, car.y - dt * 7); const ax = (car.v - (car.v0 ?? car.v)) / max(dt, .001); car.v0 = car.v; car.pt = lerp(car.pt, clamp(-ax * .0042, -.035, .035) - Math.atan2(f1 - f2, c.L * .6), min(1, dt * 7)); car.rl = lerp(car.rl, clamp(car.w * car.v * .0075, -.07, .07), min(1, dt * 5));
-  carM.position.set(car.x, car.y, car.z); carM.rotation.set(car.pt, car.h, car.rl * .6, 'YXZ'); carM.userData.yur?.((car.x - ox) * s + (car.z - oz) * k, ang, mode.in && (car.brk > .05 || qol) ? 1 : 0); tun.value = G.night;
+  carM.position.set(car.x, car.y, car.z); carM.rotation.set(car.pt, car.h, car.rl * .6, 'YXZ'); carM.userData.yur?.((car.x - ox) * s + (car.z - oz) * k, ang, mode.in && (car.brk > .05 || qol) ? 1 : 0); tun.value = G.night; ozTun.value = car.fara && mode.in ? 1 : 0;
   // tovush va pog'ona
   const u = sv / c.max; let i = 1; while (i < 5 && u > UZAT[i]) i++; if (car.g === 'D') { if (i > (car.vit || 1) || u < UZAT[(car.vit || 1) - 1] - .03) car.vit = i; } else car.vit = 1; const lo = UZAT[car.vit - 1], hi = UZAT[car.vit], ay = car.g === 'N' || car.g === 'P' ? .12 + car.gas * .7 : .16 + .78 * clamp(car.g === 'R' ? sv / 9 : (u - lo * .7) / (hi - lo * .7), 0, 1); car.rpm = lerp(car.rpm || .12, ay, min(1, dt * 7)); chir = lerp(chir, clamp((abs(car.vl) - 1.4) / 5, 0, 1), min(1, dt * 9)); dvigatel(mode.in, car.rpm, car.gas, sv, chir);
   if (mode.in) { P.x = car.x; P.z = car.z; P.y = car.y; P.r = car.h; P.v = 0; }
-  const on = G.night > .3 && mode.in; spot.intensity = on ? 90 * G.night : 0; if (on) { spot.position.set(car.x + s * 1.6, car.y + 1.1, car.z + k * 1.6); spot.target.position.set(car.x + s * 20, car.y, car.z + k * 20); }
+  const on = car.fara && mode.in; spot.intensity = on ? 6 + 130 * G.night : 0; if (mode.in && G.night > .45 && !car.fara) { if (!G.qorongi) { G.qorongi = true; faraKor(); if (sv > 1) toast('Qorong‘i: farani yoqing'); } } else if (G.qorongi) { G.qorongi = false; faraKor(); } if (on) { spot.position.set(car.x + s * 1.6, car.y + 1.1, car.z + k * 1.6); spot.target.position.set(car.x + s * 20, car.y, car.z + k * 20); }
 }
 /** Mashinadan chiqish joyi: chap, o'ng, orqa — qaysi biri bo'sh bo'lsa */
 export function chiqish(x, z, h, W, L) { const s = sin(h), k = cos(h); for (const [a, b] of [[.2, W / 2 + .62], [.2, -W / 2 - .62], [-L / 2 - .7, 0], [L / 2 + .7, 0]]) { const p = { x: x + s * a + k * b, z: z + k * a - s * b }, o = { ...p }; tos().push(p, .3, car.y, 1.7, .48); if (hypot(p.x - o.x, p.z - o.z) < .25) return p; } return { x: x + k * (W / 2 + .7), z: z - s * (W / 2 + .7) }; }
 export function minTush() {
   if (mode.trip) return; if (mode.yol) return G.net.tush(); const c = CARS[S.car];
-  if (mode.in) { if (abs(car.v) > 4) return toast('Avval to‘xtang'); mode.in = false; car.g = 'P'; const p = chiqish(car.x, car.z, car.h, c.W, c.L); P.x = p.x; P.z = p.z; P.y = yerda(P.x, P.z, car.y + .5); P.vy = 0; P.r = car.h; G.camP = .3; }
+  if (mode.in) { if (abs(car.v) > 4) return toast('Avval to‘xtang'); mode.in = false; car.g = 'P'; sig(0); const p = chiqish(car.x, car.z, car.h, c.W, c.L); P.x = p.x; P.z = p.z; P.y = yerda(P.x, P.z, car.y + .5); P.vy = 0; P.r = car.h; G.camP = .3; }
   else if (P.pose === 1) toast('Avval yukni qo‘ying'); else { P.otir = null; mode.in = true; P.v = 0; car.g = 'P'; car.qol = 0; G.camP = .24; G.camY = car.h; G.camFree = 0; G.birinchi = true; G.people.hide(0); sound(110, .3, 'sawtooth', .06, 180); }
 }
 void $; void PI;

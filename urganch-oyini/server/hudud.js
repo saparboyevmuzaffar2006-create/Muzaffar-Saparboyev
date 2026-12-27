@@ -139,7 +139,7 @@ export class Hudud extends DurableObject {
   // ---------- ikkilik xabarlar: 1 ovoz, 2 joylashuv, 3 qoldirilgan mashina ----------
   ikkilik(o, b, now) {
     if (!o.ok || b.byteLength < 4) return; const v = new DataView(b), t = v.getUint8(0);
-    if (t === 2 && b.byteLength === 16) { if (o.hay) return; const p = { x: v.getInt32(2) / 100, z: v.getInt32(6) / 100 }, m = v.getUint8(1) & 15; o.sah = v.getUint8(1) >> 4; cheklov(p); o.x = p.x; o.z = p.z; o.y = Math.max(-3, Math.min(130, v.getInt16(10) / 50)); o.r = v.getUint16(12); o.v = Math.max(-70, Math.min(70, v.getInt16(14) / 100)); o.m = m < 6 && m !== 2 ? m : 0; o.ver++; return; }
+    if (t === 2 && b.byteLength === 16) { if (o.hay) return; const p = { x: v.getInt32(2) / 100, z: v.getInt32(6) / 100 }, m = v.getUint8(1) & 15; o.sah = v.getUint8(1) >> 4; cheklov(p); o.x = p.x; o.z = p.z; o.y = Math.max(-3, Math.min(130, v.getInt16(10) / 50)); o.r = v.getUint16(12); o.v = Math.max(-70, Math.min(70, v.getInt16(14) / 100)); o.m = m < 8 && m !== 2 && m !== 6 ? m : 0; o.ver++; return; }
     if (t === 3 && b.byteLength === 11) { const p = { x: v.getInt32(1) / 100, z: v.getInt32(5) / 100 }; cheklov(p); const h = v.getUint16(9), c = o.cp; if (!c || Math.hypot(c[0] - p.x, c[1] - p.z) > .3 || c[2] !== h) { o.cp = [p.x, p.z, h]; o.lv++; } return; } // qoldirilgan mashina
     if (t !== 1 || b.byteLength > 480 || !o.mic || o.mute > now) return; if (this.sarf.ov > OVOZ_KUN || this.sarf.n > 1.7e6) { if (!o.ovt) { o.ovt = 1; this.er(o, 'Bugungi ovozli chat chegarasi tugadi. Ertaga yana ishlaydi, matnli chat ochiq'); } return; } this.sarf.ov++;
     const u = new Uint8Array(b), d = new Uint8Array(b.byteLength + 2); d[0] = 1; d[1] = o.no >> 8; d[2] = o.no & 255; d.set(u.subarray(1), 3);

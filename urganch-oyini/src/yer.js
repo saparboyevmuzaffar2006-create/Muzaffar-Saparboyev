@@ -56,7 +56,11 @@ QOLIP.damba = q => { q.quti('beton', 1.2, 2.6, 18, 0, -1.6, 0, { c: 0xd3cbb8, f:
 QOLIP.ekin = (q, t, a, b) => { a = +a / 2; b = +b / 2; const c = [0xe8f0c4, 0xf2dc9a, 0xd9c6a6][+t]; tekis(q, +t === 2 ? 'tuproq' : 'maysa', -a, a, -b, b, 0, c); if (q.lod > 1) return; for (let z = -b + 1.5; z < b - 1; z += q.lod ? 6 : 3) tekis(q, 'tuproq', -a, a, z, z + .5, .012, 0xc9a67a); };
 
 /** Mahalla ichki devorlari: hovlilar orasi (bitta qolip, butun kvartal uchun) */
-QOLIP.mdevor = q => { const W = (L, x, z, t) => q.at(x, .15, z, 0, q => QOLIP.ora(q, L, t)); for (const z of [-38.5, -15.5, 15.5, 38.5]) for (let i = 0; i < 5; i++) W(22.7, -49.2 + i * 24.6, z, 'z'); for (const z of [-27, 27]) for (let i = 0; i < 4; i++) W(24.6, -36.9 + i * 24.6, z, 'x'); };
+QOLIP.mdevor = q => {
+  const W = (L, x, z, t) => q.at(x, .15, z, 0, q => QOLIP.ora(q, L, t)); for (const z of [-38.5, -15.5, 15.5, 38.5]) for (let i = 0; i < 5; i++) W(23, -49.2 + i * 24.6, z, 'z'); for (const z of [-27, 27]) for (let i = 0; i < 4; i++) W(24.6, -36.9 + i * 24.6, z, 'x');
+  // har chegarada bitta umumiy ustun: yon devor, orqa devor va ko'cha panjarasi shu ustunda tutashadi, orasida ochiq joy qolmaydi
+  for (const z of [-50, -27, -4, 4, 27, 50]) for (let i = 0; i < 5; i++) q.at(-49.2 + i * 24.6, .15, z, 0, q => { const o = abs(z) === 27; if (o) { q.quti('suvoq', .46, 2.06, .46, 0, 0, 0, { c: 0xf0e2ca, f: 'okcn' }); q.quti('suvoq', .56, .1, .56, 0, 2.06, 0, { c: 0xe2d3b8, f: 'okcnt' }); return; } q.quti('beton', .78, .36, .68, 0, 0, 0, { c: 0xd3cec2 }); q.quti('gisht', .7, 1.8, .6, 0, .36, 0, { sol: 1 }); q.quti('beton', .82, .08, .72, 0, 2.16, 0, { c: 0xa9a7a0, f: 'okcntp' }); if (!q.lod) q.aylan('beton', [[.51, 0], [0, .15]], 0, 2.24, 0, 4, { c: 0xa9a7a0, a0: PI / 4, qirra: 1 }); });
+};
 /** Qovun polizi: bitta egat, 86 m */
 QOLIP.poliz = q => { const n = q.lod > 1 ? 0 : q.lod ? 26 : 50; if (!n) return tekis(q, 'maysa', -43, 43, -.5, .5, .1, 0xc4d48c); for (let i = 0; i < n; i++) { const x = -42 + i * 84 / (n - 1) + q.rnd(-.4, .4), z = q.rnd(-.25, .25); tuxum(q, 'maysa', x, .1, z, .62, .2, .5, q.rnd(3), { c: i % 3 ? 0xc6d88e : 0xb4c878, n: q.lod ? 4 : 7, k: q.lod ? 2 : 3 }); if (i % 2) tuxum(q, 'oq', x + .55, .24, z + .3 * (i % 4 - 2), .2, .125, .13, q.rnd(3), { c: 0xe3c24e, c2: 0xcfac3e, n: q.lod ? 4 : 7, k: q.lod ? 2 : 4 }); } };
 

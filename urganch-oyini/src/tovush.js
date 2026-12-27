@@ -1,6 +1,6 @@
 // Tovushlar: tugma, pul, dvigatel, shina. Hammasi kod bilan yasaladi. Ovozli chat balandligi bunga bog'liq emas
 import { S, once, clamp, lerp, max, min, abs, random } from './umumiy.js';
-let AC = null, bosh, eng;
+let AC = null, bosh, eng, sg0 = null;
 export const kontekst = () => AC;
 const kuch = () => S.soz.mute ? 0 : S.soz.ov ?? .8;
 export const kuchQoy = () => { if (bosh) bosh.gain.value = kuch(); };
@@ -10,6 +10,13 @@ export function tovushOch() {
   const n = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; const s = AC.createBufferSource(), bf = AC.createBiquadFilter(), sg = AC.createGain(); s.buffer = n; s.loop = true; bf.type = 'bandpass'; bf.frequency.value = 900; bf.Q.value = 1.4; sg.gain.value = 0; s.connect(bf).connect(sg).connect(bosh); s.start(); eng = { o1, o2, f, g, bf, sg }; return AC;
 }
 export const sound = (f = 660, d = .12, t = 'sine', v = .12, to) => { if (!AC || S.soz.mute) return; const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime; o.type = t; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + d); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(bosh); o.start(); o.stop(n + d); };
+/** Mashina signali: ikki ohangli, bosib turguncha */
+export function signal(on, kuchi = 1) {
+  if (!AC || S.soz.mute) on = 0; if (!on) { if (sg0) { const { g, o } = sg0, n = AC.currentTime; g.gain.setTargetAtTime(0, n, .025); for (const q of o) q.stop(n + .2); sg0 = null; } return; } if (sg0) return; sg0 = gudok(kuchi);
+}
+/** Boshqa mashinaning qisqa signali: d - davomiyligi */
+export function gudokQisqa(d = .35, v = .4) { if (!AC || S.soz.mute) return; const { g, o } = gudok(v), n = AC.currentTime; g.gain.setTargetAtTime(0, n + d, .03); for (const q of o) q.stop(n + d + .25); }
+const gudok = v => { const g = AC.createGain(), f = AC.createBiquadFilter(), n = AC.currentTime; f.type = 'bandpass'; f.frequency.value = 1150; f.Q.value = .55; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.2 * v, n + .02); f.connect(g).connect(bosh); return { g, o: [[415, 'sawtooth'], [523, 'sawtooth'], [416.500, 'square']].map(([h, t]) => { const o = AC.createOscillator(); o.type = t; o.frequency.setValueAtTime(h * .96, n); o.frequency.linearRampToValueAtTime(h, n + .05); o.connect(f); o.start(); return o; }) }; };
 export const coin = () => { sound(880, .1); setTimeout(() => sound(1320, .18), 80); };
 export const xato = () => sound(160, .2, 'square', .06);
 /** on: dvigatel yoniq, rpm 0..1, gas 0..1, v tezlik (m/s), sir: shina sirpanishi 0..1 */

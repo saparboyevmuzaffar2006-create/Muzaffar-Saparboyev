@@ -17,9 +17,9 @@ export function kuzovdan(p, c, L, W, r = .3) { const dx = p.x - c.x, dz = p.z - 
 export function kochir(x, z, r = P.r, y) { P.x = x; P.z = z; P.r = r; P.v = P.vy = 0; P.otir = null; P.pose = 0; if (!mode.sahna) { cheklov(P); P.y = y ?? .3; tos().push(P, .3, P.y, 1.7, .48); P.y = yerda(P.x, P.z, y ?? 1.2); } else P.y = 0; G.birinchi = true; }
 
 export function yur(dt) {
-  if (P.otir) { const o = P.otir; if (hypot(inp.x, inp.y) > .35) { P.otir = null; P.x = o.ox; P.z = o.oz; P.y = o.oy; } else { P.v = 0; P.x = o.x; P.z = o.z; P.r = o.r; G.people.set(0, o.x, o.y, o.z, o.r, 0, 0, o.yer ? 5 : 4); return; } }
+  if (P.otir) { const o = P.otir; if (hypot(inp.x, inp.y) > .35) { turish(); } else { P.v = 0; P.x = o.x; P.z = o.z; P.r = o.r; G.people.set(0, o.x, o.y, o.z, o.r, 0, 0, o.yot ? 7 : o.yer ? 5 : 4); return; } }
   const ich = !mode.sahna && G.ich, m = min(1, hypot(inp.x, inp.y)); if (m > .1) { const f = [sin(G.camY), cos(G.camY)], a = atan2(f[0] * inp.y - f[1] * inp.x, f[1] * inp.y + f[0] * inp.x); P.r = wrap(P.r + wrap(a - P.r) * min(1, dt * 12)); }
-  const sp = m > .1 ? m * (P.pose === 1 ? 3 : ich ? 3.9 : 5.4) * (S.outfit === 'p_ish' ? 1.12 : 1) * (S.en < 15 || S.food < 12 ? .6 : 1) * (1 - .36 * min(1, (P.qiya || 0) / .5)) : 0; P.v = lerp(P.v, sp, min(1, dt * 10)); if (P.v < .02) P.v = 0;
+  const eng = P.pose === 1 ? 2.3 : ich ? 2.6 : 5.4, sp = m > .1 ? qadamT(m, eng) * (S.outfit === 'p_ish' ? 1.12 : 1) * (S.en < 15 || S.food < 12 ? .6 : 1) * (1 - .36 * min(1, (P.qiya || 0) / .5)) : 0; P.v = lerp(P.v, sp, min(1, dt * (sp > P.v ? 6.5 : 9))); if (P.v < .02) P.v = 0;
   const s = P.v * dt, n = max(1, ceil(s / .14)), dx = sin(P.r) * s / n, dz = cos(P.r) * s / n, ok = tayyor(P), x0 = P.x, z0 = P.z, y0 = P.y;
   for (let i = 0; i < n; i++) { const ox = P.x, oz = P.z; P.x += dx; P.z += dz; if (mode.sahna) { mode.sahna.solids.push(P, .35); continue; } const t = tos(); t.push(P, .28, P.y, 1.7, .48); if (t.tepa(P.x, P.z, P.y) && !t.tepa(ox, oz, P.y)) { if (!t.tepa(P.x, oz, P.y)) P.z = oz; else if (!t.tepa(ox, P.z, P.y)) P.x = ox; else { P.x = ox; P.z = oz; } } }
   if (!mode.sahna) { let t = false; if (abs(P.y - car.y) < 1.4) t = kuzovdan(P, car, CARS[S.car].L, CARS[S.car].W) || t; if (P.y < 1) for (const c of traffic) if (c.kor) t = kuzovdan(P, c, 4.4, 1.75) || t; for (const c of G.net.mashinalar()) t = kuzovdan(P, c, 4.4, 1.75) || t; if (t) tos().push(P, .28, P.y, 1.7, .48); cheklov(P); }
@@ -27,6 +27,15 @@ export function yur(dt) {
   const yl = hypot(P.x - x0, P.z - z0); P.qiya = lerp(P.qiya || 0, yl > .004 ? min(1, abs(P.y - y0) / yl) : 0, min(1, dt * 8)); const vv = yl / max(dt, .001); P.ph += min(P.v, vv + .4) * dt * (P.v > 3.6 ? 1.75 : 2.3);
   G.people.set(0, P.x, P.y, P.z, P.r, P.ph, P.v < 3.4 ? P.v / 5 : clamp(P.v / 4.4, .7, 1.3), P.pose);
 }
+/** Joystik ozgina surilsa sekin yuradi, oxirigacha surilsa chopadi */
+const qadamT = (m, eng) => eng < 3 || inp.sekin ? min(eng, inp.sekin ? 1.5 : 99) * m : m < .62 ? m / .62 * 1.9 : 1.9 + (m - .62) / .38 * (eng - 1.9);
+/** Turgan joyida yerga o'tirish yoki yotish. Yotganda gavda sig'adigan tomon tanlanadi. Joy bo'lmasa false */
+export function yerga(yot) {
+  if (P.otir) turish(); if (P.vy || mode.sahna && !mode.sahna.solids) return false; const y = P.y, T0 = mode.sahna ? null : tos(), bosh = (r, a) => { const s = sin(r) * a, k = cos(r) * a; if (!T0) { const p = { x: P.x + s, z: P.z + k }; return !mode.sahna.solids.push(p, .2); } return T0.nur(P.x, y + .35, P.z, P.x + s, y + .35, P.z + k, .16) > .99 && T0.nur(P.x, y + .9, P.z, P.x + s, y + .9, P.z + k, .1) > .99 && abs(yerda(P.x + s, P.z + k, y, .4) - y) < .12; };
+  if (yot) { let r = null; for (let i = 0; i < 8 && r === null; i++) { const a = P.r + (i % 2 ? 1 : -1) * ceil(i / 2) * PI / 4; if (bosh(a, 1.05) && bosh(a + PI, 1)) r = a; } if (r === null) return false; P.r = wrap(r); } else if (!bosh(P.r, .6)) return false;
+  otirish({ x: P.x, y, z: P.z, r: P.r, yer: 1, yot }); return true;
+}
+export const turish = () => { const o = P.otir; if (!o) return; P.otir = null; P.x = o.ox; P.z = o.oz; P.y = o.oy; };
 /** Skameyka, divan, ko'rpachaga o'tirish. n: { x, y (o'rindiq balandligi), z, r, yer: polda } */
 export const otirish = n => { P.otir = { ...n, ox: P.x, oz: P.z, oy: P.y }; P.v = 0; };
 
@@ -36,7 +45,7 @@ export function kamera(dt) {
   const inC = mode.in || mode.yol, c = CARS[S.car], q = inC && mode.yol ? G.net.haydovchi() || P : car;
   if (inC) { G.camFree -= dt; if (G.camFree < 0 && abs(q.v) > 1) { G.camY = wrap(G.camY + wrap(q.h - G.camY) * min(1, dt * 2.8)); G.camP = lerp(G.camP, .22, min(1, dt * 1.5)); } }
   const kam = mode.in ? S.soz.kam | 0 : 0; if (kam) return ichkamera(dt, kam, c);
-  const ich = G.ich && !inC, D = inC ? c.L * .9 + 3 + abs(q.v) * .05 : ich ? 2.6 : P.otir ? 3 : 4.1, tx = P.x, tz = P.z, ty = P.y + (inC ? 1.3 : P.otir ? 1.05 : 1.48), p = G.camP, pc = max(p, -.16), k = cos(pc); let dx = -sin(G.camY) * k, dz = -cos(G.camY) * k, dy = sin(pc), d = D;
+  const ich = G.ich && !inC, D = inC ? c.L * .9 + 3 + abs(q.v) * .05 : ich ? 2.6 : P.otir ? 3 : 4.1, tx = P.x, tz = P.z, ty = P.y + (inC ? 1.3 : P.otir ? P.otir.yot ? .7 : 1.05 : 1.48), p = G.camP, pc = max(p, -.16), k = cos(pc); let dx = -sin(G.camY) * k, dz = -cos(G.camY) * k, dy = sin(pc), d = D;
   if (mode.sahna) { for (let e = .8; e < D; e += .35) { const a = { x: tx + dx * e, z: tz + dz * e }, o = { ...a }; if (ty + dy * e < 7 && mode.sahna.solids.push(a, .2) && hypot(a.x - o.x, a.z - o.z) > .15) { d = max(1.1, e - .3); break; } } }
   else { const q = [tx + dx * D, ty + dy * D, tz + dz * D]; d = max(.05, D * G.muhit.olam.eshikNur(tx, ty, tz, ...q, tos().nur(tx, ty, tz, ...q, .16)) - .06); }
   G.camD = G.birinchi ? d : lerp(G.camD, d, min(1, dt * (d < G.camD ? 22 : 3.4))); if (!inC) { const h = G.people.s[0]; if (h) h.visible = G.camD > .62; }
