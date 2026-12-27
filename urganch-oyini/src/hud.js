@@ -1,16 +1,16 @@
 // Ekran chetidagi ko'rsatkichlar va maqsad qatori
 import { $, S, G, P, mode, car, floor, round, min, max, dist } from './umumiy.js';
-import { CARS, GOODS, MATS, SHOP, SELLER_PRICE, TRIPS, UYLAR, PLACES, fmt, short } from './data.js';
+import { CARS, GOODS, MATS, SHOP, SHOPT, SELLER_PRICE, TRIPS, UYLAR, PLACES, fmt, short } from './data.js';
 import { daraja, qutilar, uyda } from './qoida.js';
 import { ishYozuvi } from './ishlar.js';
-import { mh, yoqHol } from './qoida15.js';
+import { mh, yoqHol, dokonlari, dokBilan } from './qoida15.js';
 import { yoqAlmash } from './ustaxona.js';
 const HARF = { b: 'B', p: 'P', m: 'M', e: 'E' }; $('yoqT').onclick = () => yoqAlmash();
 const goodsN = () => { let n = 0; for (const k in S.trunk) if (GOODS[k]) n += S.trunk[k]; return n; };
 /** Keyingi qadam: [matn, joy] */
 export function maqsad() {
   const s = S.shop, u = S.uy, q = u.quril, n = Object.keys(S.trips).length; if (!S.stats.jobs) return ['Bozorda hammollik qilib pul ishlang', 'bozor']; if (S.food < 25) return ['Ovqatlanib oling', S.fridge ? 'uy' : 'oshxona']; if (S.en < 18) return ['Uyda uxlab oling', 'uy'];
-  if (!s.lvl) return S.money < SHOP[0].price ? [`Do‘kon uchun ${short(SHOP[0].price)} yig‘ing`, null] : ['Do‘kon sotib oling', 'dokon']; if (goodsN()) return ['Yukxonadagi molni do‘konga olib boring', 'dokon']; if (qutilar(S) < 1) return ['Do‘konda mol tugadi. Ulgurji ombordan oling', 'ulgurji']; if (!s.seller && S.money >= SELLER_PRICE) return ['Sotuvchi yollang: savdo sizsiz ham boradi', 'dokon'];
+  if (!s.lvl) return S.money < SHOP[0].price ? [`Do‘kon uchun ${short(SHOP[0].price)} yig‘ing`, null] : ['Do‘kon sotib oling', 'dokon']; if (goodsN()) return ['Yukxonadagi molni do‘konga olib boring', 'dokon']; const D = dokonlari(S), t = D.find(h => qutilar(dokBilan(S, h)) < 1); if (t) return [D.length > 1 ? `Mol tugadi: ${SHOPT[t.tur].toLowerCase()}. Ulgurji ombordan oling` : 'Do‘konda mol tugadi. Ulgurji ombordan oling', 'ulgurji']; if (D.some(h => !h.seller) && S.money >= SELLER_PRICE) return ['Sotuvchi yollang: savdo sizsiz ham boradi', 'dokon'];
   if (Object.keys(S.trunk).some(k => MATS[k])) return ['Qurilish materialini uyingizga olib boring', 'uy'];
   if (q && !q.until) { const st = UYLAR[q.t].bosq[q.b], y = Object.entries(st.need).filter(([k, n]) => (u.mats[k] || 0) < n); return y.length ? [`${st.name} uchun kerak: ` + y.map(([k, n]) => `${MATS[k].name.toLowerCase()} ${n - (u.mats[k] || 0)}`).join(', '), 'qurilish'] : [`${st.name}: material tayyor. Ustalarni boshlang`, 'uy']; }
   if (!q && u.tur < 2) { const y = UYLAR[u.tur + 1]; if (S.money >= y.ruxsat * 1.5) return [`${y.name} qurish vaqti keldi`, 'uy']; if (!u.tur) return [`Yangi uy uchun ${short(y.ruxsat * 1.5)} so‘m yig‘ing`, null]; } if (!q && !uyda(S, 'karavot')) return ['Uyingizni jihozlang', 'uy'];

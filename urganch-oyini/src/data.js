@@ -142,6 +142,7 @@ export const PLACES = {
   vokzal: { name: 'Temir yo‘l vokzali', x: -180, z: 139 },
   aeroport: { name: 'Urganch aeroporti', x: -180, z: -140 },
   xiva: { name: 'Xiva: Ichan Qal’a', x: -1561, z: -9 },
+  xivabozor: { name: 'Xiva bozori', x: -1558, z: 15.6 },
 };
 export const BUS = 3000, BUS_XIVA = 10000, TOW = 20000;
 export const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');

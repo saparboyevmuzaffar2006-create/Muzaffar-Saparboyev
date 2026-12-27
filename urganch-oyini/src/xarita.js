@@ -4,10 +4,11 @@ import { JOM, BEKAT } from './shahar.js';
 import { PLACES } from './data.js';
 import { $, S, G, P, car, mode, min, max, abs, hypot, PI, clamp, floor, round, once, esc } from './umumiy.js';
 import { open } from './ekran.js';
-import { egasi, meniki, dokonNomi } from './dokonlar.js';
+import { egasi, mening, dokonNomi } from './dokonlar.js';
+import { dokonim } from './qoida15.js';
 import { nishon } from './nuqta.js';
 const RANG = { m: '#ddd0a9', s: '#e6cda2', f: '#cdc8b7', F: '#cdc8b7', c: '#c6cfc6', p: '#a9c47c', P: '#a9c47c', k: '#c3d09a', A: '#b7bdc1', V: '#d3c7b0', B: '#e2c48f', K: '#d3c7b0', Y: '#cfc6b4', T: '#d9cfc0', O: '#cfcac2' };
-const JR = { oshxona: '#b3541e', kiyim: '#6a3f8f', oziq: '#2f8a57', dori: '#2f8a57', qurilish: '#8a4a1c', uy: '#c8402f', bozor: '#d9541e', ulgurji: '#8a4a1c', dala: '#d9541e', kuryer: '#d9541e', moyka: '#d9541e', dokon: '#0b7285', salon: '#6a3f8f', ayoqsh: '#2f8a57', gaz: '#2f8a57', ayoqsh2: '#2f8a57', ayoqsh3: '#2f8a57', ayoqsh4: '#2f8a57', servis: '#1f4e9a', ehtiyot: '#1f4e9a', moyka2: '#d9541e', moyka3: '#d9541e', vokzal: '#0b3a5e', aeroport: '#0b3a5e', xiva: '#0b7285' };
+const JR = { oshxona: '#b3541e', kiyim: '#6a3f8f', oziq: '#2f8a57', dori: '#2f8a57', qurilish: '#8a4a1c', uy: '#c8402f', bozor: '#d9541e', ulgurji: '#8a4a1c', dala: '#d9541e', kuryer: '#d9541e', moyka: '#d9541e', dokon: '#0b7285', salon: '#6a3f8f', ayoqsh: '#2f8a57', gaz: '#2f8a57', ayoqsh2: '#2f8a57', ayoqsh3: '#2f8a57', ayoqsh4: '#2f8a57', servis: '#1f4e9a', ehtiyot: '#1f4e9a', moyka2: '#d9541e', moyka3: '#d9541e', vokzal: '#0b3a5e', aeroport: '#0b3a5e', xiva: '#0b7285', xivabozor: '#d9541e' };
 const BINO = /^(uy|turar|jam|bin|npc|dokon|xiva|sf|qur):/;
 /** Shahar asosi (dunyo birligida). x0..z1 - ko'rinadigan oyna, k - 1 metr necha piksel */
 export function asos(c, x0, x1, z0, z1, k) {
@@ -36,7 +37,7 @@ export function kichik() {
 
 // ---------- katta xarita ----------
 const B = [-2090, 790, -790, 790]; let v = null, sel = null, C, c, raf = 0, iv = 0; const D = () => min(devicePixelRatio || 1, 2), W = () => C.clientWidth, H = () => C.clientHeight, kmin = () => max(W() / 6200, min(W() / 2900, H() / 1600));
-const joylar = () => { const men = meniki(), L = Object.entries(PLACES).map(([k, p]) => ({ k, name: p.name, x: p.x, z: p.z, col: JR[k] })); BEKAT.forEach((b, i) => L.push({ k: '@' + i, name: 'Bekat: ' + b.n, x: b.x, z: b.z, col: '#2f6f9f', kichik: 1 })); JOM.forEach(j => { if (!/vokzal|aeroport|salon/.test(j.t)) L.push({ k: `~${round(j.x)},${round(j.z + j.f * 20)}`, name: j.n[0] + j.n.slice(1).toLowerCase(), x: j.x, z: j.z + j.f * 12, col: '#56604f', kichik: 1 }); }); SHOPS.forEach((s, i) => { if (i === men || abs(s.x - v.x) > W() / 2 / v.k || abs(s.z - v.z) > H() / 2 / v.k || v.k < 1.4) return; const e = egasi(i); L.push({ k: '#' + i, name: e ? dokonNomi(i) : 'Bo‘sh do‘kon', x: s.x, z: s.z, col: e ? '#5b3a86' : '#2f8a57', kichik: 2 }); }); return L; };
+const joylar = () => { const L = Object.entries(PLACES).map(([k, p]) => ({ k, name: p.name, x: p.x, z: p.z, col: JR[k] })); BEKAT.forEach((b, i) => L.push({ k: '@' + i, name: 'Bekat: ' + b.n, x: b.x, z: b.z, col: '#2f6f9f', kichik: 1 })); JOM.forEach(j => { if (!/vokzal|aeroport|salon/.test(j.t)) L.push({ k: `~${round(j.x)},${round(j.z + j.f * 20)}`, name: j.n[0] + j.n.slice(1).toLowerCase(), x: j.x, z: j.z + j.f * 12, col: '#56604f', kichik: 1 }); }); for (const h of mening()) if (SHOPS[h.no].x !== PLACES.dokon.x || SHOPS[h.no].z !== PLACES.dokon.z) L.push({ k: '#' + h.no, name: dokonNomi(h.no), x: SHOPS[h.no].x, z: SHOPS[h.no].z, col: JR.dokon }); SHOPS.forEach((s, i) => { if (dokonim(S, i) || abs(s.x - v.x) > W() / 2 / v.k || abs(s.z - v.z) > H() / 2 / v.k || v.k < 1.4) return; const e = egasi(i); L.push({ k: '#' + i, name: e ? dokonNomi(i) : 'Bo‘sh do‘kon', x: s.x, z: s.z, col: e ? '#5b3a86' : '#2f8a57', kichik: 2 }); }); return L; };
 const fix = () => { v.k = clamp(v.k, kmin(), 7); const a = W() / 2 / v.k, b = H() / 2 / v.k, L = (q, h, p, r) => h * 2 >= r - p ? (p + r) / 2 : clamp(q, p + h, r - h); v.x = L(v.x, a, B[0], B[1]); v.z = L(v.z, b, B[2], B[3]); }, scr = (x, z) => [(x - v.x) * v.k + W() / 2, (z - v.z) * v.k + H() / 2], paint = () => { raf ||= requestAnimationFrame(chiz); };
 function chiz() {
   raf = 0; if (!C?.isConnected) return; const d = D(), w = W(), h = H(); if (C.width !== round(w * d) || C.height !== round(h * d)) { C.width = round(w * d); C.height = round(h * d); } fix(); c.setTransform(d, 0, 0, d, 0, 0); const a = w / 2 / v.k, b = h / 2 / v.k;

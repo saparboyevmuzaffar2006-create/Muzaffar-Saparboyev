@@ -15,7 +15,8 @@ import { sound, coin, xato } from './tovush.js';
 import { hud } from './hud.js';
 import { tos, yerda, otirish, kochir } from './yurish.js';
 import { garaj } from './savdo.js';
-import { egasi, dokH, dokIch, dokdaman, xaridYoli } from './dokonlar.js';
+import { egasi, dokH, dokIch, dokdaman, xaridYoli, mening, faol } from './dokonlar.js';
+import { dokonim } from './qoida15.js';
 
 // ---------- jihoz modellari ----------
 const oddiy = g => { const r = new T.BufferGeometry; for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = g.attributes[k], o = new Float32Array(a.count * n); for (let i = 0; i < a.count; i++) for (let j = 0; j < n; j++) o[i * n + j] = a.getComponent(i, j); r.setAttribute(k, new T.BufferAttribute(o, n)); } if (g.index) r.setIndex(new T.BufferAttribute(new Uint32Array(g.index.array), 1)); return r; };
@@ -47,12 +48,12 @@ const uyTuri = n => { const e = hovEga(n), u = e ? e.u : tayyorHovli(n).uy; retu
 const dunyoda = (n, [k, x, z, r, f]) => { const h = HOVLILAR[n], [X, Z] = hovDan(h, x, z); return { k, x: X, z: Z, y: pol(uyTuri(n), f), a: wrap(r + (h.f < 0 ? PI : 0)), f }; };
 const jG = new Set; let jyash = -1; // jyash: ko'chirilayotgan jihoz vaqtincha ko'rinmaydi
 /** Do'kon poli balandligi va jihozlari: [k, x, z, r] (bino markazidan) */
-const DPOL = .314, dokL = no => { const e = egasi(no); return !e ? [] : e.men ? S.shop.jih : G.net.dokJih(no) || []; }, dokda = (no, [k, x, z, r]) => { const h = dokH(no), [X, Z] = hovDan(h, x, z); return { k, x: X, z: Z, y: DPOL, a: wrap(r + (h.f < 0 ? PI : 0)) }; };
+const DPOL = .314, dokL = no => { const e = egasi(no); return !e ? [] : e.men ? dokonim(S, no).jih : G.net.dokJih(no) || []; }, dokda = (no, [k, x, z, r]) => { const h = dokH(no), [X, Z] = hovDan(h, x, z); return { k, x: X, z: Z, y: DPOL, a: wrap(r + (h.f < 0 ? PI : 0)) }; };
 /** Do'kon shifti baland: chiroq uzunroq tayoqchada osiladi */
 const dokK = (k, d) => { const H = DICH[d].h - .164; return 'uyj:' + k + (k === 'chiroq' ? `:${H.toFixed(2)}:${(H - 2.75).toFixed(2)}` : ''); }, dG = new Set;
-export function dokChiz(no) { const e = egasi(no); if (!e) return; const L = dokL(no).map((j, i) => ({ ...dokda(no, j), i })).filter(j => !e.men || !G.joy?.dok || j.i !== G.joy.i).map(j => ({ k: dokK(j.k, e.d), x: j.x, z: j.z, y: j.y, a: j.a, faqat: 22, dok: no })); G.muhit.olam.qoy('dj' + no, L); dG.add(no); }
+export function dokChiz(no) { const e = egasi(no); if (!e) return; const L = dokL(no).map((j, i) => ({ ...dokda(no, j), i })).filter(j => !e.men || G.joy?.dno !== no || j.i !== G.joy.i).map(j => ({ k: dokK(j.k, e.d), x: j.x, z: j.z, y: j.y, a: j.a, faqat: 22, dok: no })); G.muhit.olam.qoy('dj' + no, L); dG.add(no); }
 /** Yaqindagi do'konlarning jihozi qo'yiladi, uzoqdagisi olinadi */
-function dokJihozlar() { const L = S.shop.lvl && S.shop.jih.length ? [S.shop.no] : []; if (G.net.on) for (const [no, e] of G.net.dokonlar) if (e.q) L.push(no); const yaq = (no, r) => max(abs(SHOPS[no].x - P.x), abs(SHOPS[no].z - P.z)) < r; for (const no of L) if (!dG.has(no) && yaq(no, 45)) dokChiz(no); for (const no of dG) if (!yaq(no, 75) || !L.includes(no)) { G.muhit.olam.olib('dj' + no); dG.delete(no); } }
+function dokJihozlar() { const L = mening().filter(h => h.jih.length).map(h => h.no); if (G.net.on) for (const [no, e] of G.net.dokonlar) if (e.q) L.push(no); const yaq = (no, r) => max(abs(SHOPS[no].x - P.x), abs(SHOPS[no].z - P.z)) < r; for (const no of L) if (!dG.has(no) && yaq(no, 45)) dokChiz(no); for (const no of dG) if (!yaq(no, 75) || !L.includes(no)) { G.muhit.olam.olib('dj' + no); dG.delete(no); } }
 /** Do'kon jihozi o'zgardi: yaqinda bo'lsa qayta qo'yiladi */
 export const dokJihYangila = no => { if (dG.has(no)) dokChiz(no); }; G.dokJihoz = dokJihYangila;
 export function jihozChiz(n) { const L = jihL(n).map((j, i) => ({ ...dunyoda(n, j), i })).filter(j => n !== S.uy.no || j.i !== jyash).map(j => ({ k: 'uyj:' + j.k, x: j.x, z: j.z, y: j.y, a: j.a, faqat: j.f < 0 ? 60 : 15, hov: n })); G.muhit.olam.qoy('j' + n, L); jG.add(n); }
@@ -84,7 +85,7 @@ export function uyNuqtalari() {
   for (const k of e ? e.bog : tayyorHovli(n).bog) { const b = BOGN[k]; if (!b || typeof (e ? e.u : 0) !== 'number' && k !== 'tapchan') continue; const [x, z, a] = BOGJOY[k], [X, Z] = hovDan(h, x, z), j = { x: X, z: Z, y: .15, a: a + (h.f < 0 ? PI : 0) }; if (b[0] === 'otir') dam(j, [0, b[1], 0, k === 'tapchan', 0], men, men); else if (men && b[0] === 'pishir') q(j, 1.8, 'Tandirda pishirish', () => pishir()); else if (men) q({ ...j, z: Z + h.f * 3.6 }, 2, 'Garaj', garaj); }
   return L;
 }
-function uxla() { if (G.net.on && S.en > 75) return toast('Uyqungiz kelmayapti. Kuch kamayganda uxlang'); close(); fade(G.net.on ? 'Yaxshi dam oldingiz' : 'Xayrli tong', () => { P.otir = null; bajar({ t: 'uxla' }); if (S.shop.seller && !G.net.on) G.tunSavdo?.(); }); }
+function uxla() { if (G.net.on && S.en > 75) return toast('Uyqungiz kelmayapti. Kuch kamayganda uxlang'); close(); fade(G.net.on ? 'Yaxshi dam oldingiz' : 'Xayrli tong', () => { P.otir = null; bajar({ t: 'uxla' }); if (!G.net.on) G.tunSavdo?.(); }); }
 const pishir = p => { if (!S.fridge) return toast('Mahsulot yo‘q. Oziq-ovqatdan bozorlik qiling'); const r = bajar({ t: 'pishir' }); if (!r.er) { toast(`Ovqat tayyor: to‘qlik +${r.n}`); if (p) uyPanel(); } };
 export const kiyinish = () => open('Kiyinish', S.clothes.map(k => row(CLOTHES[k].name, CLOTHES[k].note, S.outfit === k ? '<button disabled>Kiygansiz</button>' : bt('kiy', 'Kiyish', k))).join(''));
 export const kiyimKor = () => G.people.look(0, S.outfit);
@@ -117,21 +118,21 @@ Object.assign(tugma, { uyim() { xona = null; uyPanel(); }, uBol(k) { xona = null
 const MY = new T.MeshBasicMaterial({ color: 0x2fbf71, transparent: true, opacity: .55, depthWrite: false }), MQ = new T.MeshBasicMaterial({ color: 0xd8402f, transparent: true, opacity: .55, depthWrite: false });
 /** Joylashtirish maydoni: ro'yxat, o'lchash markazi, o'yinchi shu yerdami, amallari */
 const UYDA = { L: () => S.uy.jih, h: () => HOVLILAR[S.uy.no], shu: r => uydaman(r), chiz: () => jihozChiz(S.uy.no), qoy: 'qoy', sur: 'sur', yig: 'yig', yoq: 'Uyingizga kelganda joylashtirasiz' };
-const DOKDA = { L: () => S.shop.jih, h: () => dokH(S.shop.no), shu: r => dokdaman(r > 12 ? 1 : 0), chiz: () => dokChiz(S.shop.no), qoy: 'dqoy', sur: 'dsur', yig: 'dyig', yoq: 'Do‘koningiz ichida joylashtirasiz' };
+const JD = () => dokonim(S, G.joy?.dno) || faol(), DOKDA = { L: () => JD().jih, h: () => dokH(JD().no), shu: r => dokdaman(r > 12 ? 1 : 0), chiz: () => dokChiz(JD().no), b: () => ({ b: JD().no }), qoy: 'dqoy', sur: 'dsur', yig: 'dyig', yoq: 'Do‘koningiz ichida joylashtirasiz' };
 /** k - jihoz, i - ko'chirilayotgan jihoz raqami (-1 yangisi), dok - do'kon ichida */
 export async function joylash(k, i = -1, dok = false) {
   const M = dok ? DOKDA : UYDA; if (!M.shu(12)) return toast(M.yoq); close(); if (G.joy) joyTugat(); if (P.pose === 1 || G.J) return toast('Avval ishni tugating'); if (mode.in) return toast('Mashinadan tushing'); P.otir = null;
-  const h = M.h(), f = JIHOZ[k], o = G.joy = { k, i, dok, M, r: i >= 0 ? M.L()[i][3] : wrap(P.r + PI - (h.f < 0 ? PI : 0)), g: new T.Group, ok: false, x: 0, z: 0, f: -1, yol: dok ? yolak(h) : null }; o.r = round(o.r / (PI / 12)) * PI / 12; if (i >= 0) { if (!dok) jyash = i; M.chiz(); } const q = await G.muhit.olam.kut(dok ? dokK(k, S.shop.lvl) : 'uyj:' + k, 0); if (G.joy !== o || !q) return; for (const m of Array.isArray(q.g) ? q.g.map(m => m.geo) : Object.values(q.g)) { const M = new T.Mesh(m, MY); M.frustumCulled = false; o.g.add(M); } scene.add(o.g); $('joybar').hidden = false; $('jomb').hidden = i < 0; $('jchap').hidden = $('jong').hidden = !!f.dev; toast(f.dev ? `${f.name}: devorga qarab turing, so‘ng «Qo‘yish»` : `${f.name}: kerakli joyga yuring, so‘ng «Qo‘yish»`); hud();
+  const h = M.h(), f = JIHOZ[k], dk = dok && faol(), o = G.joy = { k, i, dok, dno: dok ? dk.no : -1, dl: dok ? dk.lvl : 0, M, r: i >= 0 ? M.L()[i][3] : wrap(P.r + PI - (h.f < 0 ? PI : 0)), g: new T.Group, ok: false, x: 0, z: 0, f: -1, yol: dok ? yolak(h, dk) : null }; o.r = round(o.r / (PI / 12)) * PI / 12; if (i >= 0) { if (!dok) jyash = i; M.chiz(); } const q = await G.muhit.olam.kut(dok ? dokK(k, dk.lvl) : 'uyj:' + k, 0); if (G.joy !== o || !q) return; for (const m of Array.isArray(q.g) ? q.g.map(m => m.geo) : Object.values(q.g)) { const M = new T.Mesh(m, MY); M.frustumCulled = false; o.g.add(M); } scene.add(o.g); $('joybar').hidden = false; $('jomb').hidden = i < 0; $('jchap').hidden = $('jong').hidden = !!f.dev; toast(f.dev ? `${f.name}: devorga qarab turing, so‘ng «Qo‘yish»` : `${f.name}: kerakli joyga yuring, so‘ng «Qo‘yish»`); hud();
 }
 G.joylash = joylash;
-function joyTugat() { const o = G.joy; if (!o) return; scene.remove(o.g); G.joy = null; jyash = -1; $('joybar').hidden = true; o.M.chiz(); hud(); }
+function joyTugat() { const o = G.joy; if (!o) return; scene.remove(o.g); G.joy = null; jyash = -1; $('joybar').hidden = true; o.dok ? dokChiz(o.dno) : o.M.chiz(); hud(); }
 /** Do'konda xaridor yuradigan yo'l (eshikdan kassagacha) va sotuvchi joyi: [x, z, x2, z2] bo'laklar, bino markazidan */
-function yolak(h) { const D = DICH[S.shop.lvl], y = xaridYoli(), q = hovGa(h, y.x, y.z), n = G.muhit.olam.nuqtalar({ x: h.x, y: 0, z: h.z }, 12, ['sotuvchi']).find(n => n.p.dok === S.shop.no), b = n && hovGa(h, n.x, n.z), L = [[D.ex, D.z + D.d / 2 + .3, ...q]]; if (y.k) L.push([...q, ...hovGa(h, y.k.x, y.k.z)]); if (b) L.push([...b, ...b]); return L; }
+function yolak(h, dk) { const D = DICH[dk.lvl], y = xaridYoli(dk), q = hovGa(h, y.x, y.z), n = G.muhit.olam.nuqtalar({ x: h.x, y: 0, z: h.z }, 12, ['sotuvchi']).find(n => n.p.dok === dk.no), b = n && hovGa(h, n.x, n.z), L = [[D.ex, D.z + D.d / 2 + .3, ...q]]; if (y.k) L.push([...q, ...hovGa(h, y.k.x, y.k.z)]); if (b) L.push([...b, ...b]); return L; }
 /** Burilgan jihoz yo'lakni to'sadimi */
 function tosadi(o, w, d) { const s = sin(o.r), c = cos(o.r); return o.yol.some(([x0, z0, x1, z1]) => { const n = max(1, ceil(hypot(x1 - x0, z1 - z0) / .15)); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n - o.x, z = z0 + (z1 - z0) * i / n - o.z; if (hypot(max(0, abs(x * c - z * s) - w), max(0, abs(x * s + z * c) - d)) < .36) return true; } return false; }); }
 /** Shu joyga sig'adimi: hovli yoki do'kon ichida, bir tekis polda, devor va boshqa jihozga tegmagan */
 function sigadi(o, h, y) {
-  const f = JIHOZ[o.k], [w, d, H] = f.o, s = abs(sin(o.r)), c = abs(cos(o.r)), ex = w * c + d * s, ez = w * s + d * c, D = o.dok && DICH[S.shop.lvl]; if (D ? abs(o.x) + ex > D.w / 2 || abs(o.z - D.z) + ez > D.d / 2 : abs(o.x) + ex > HOV.w / 2 - .15 || abs(o.z) + ez > HOV.d / 2 - .25) return false; const [X, Z] = hovDan(h, o.x, o.z), a = o.r + (h.f < 0 ? PI : 0), S0 = sin(a), C0 = cos(a), nuq = (u, v) => [X + u * C0 + v * S0, Z - u * S0 + v * C0];
+  const f = JIHOZ[o.k], [w, d, H] = f.o, s = abs(sin(o.r)), c = abs(cos(o.r)), ex = w * c + d * s, ez = w * s + d * c, D = o.dok && DICH[o.dl]; if (D ? abs(o.x) + ex > D.w / 2 || abs(o.z - D.z) + ez > D.d / 2 : abs(o.x) + ex > HOV.w / 2 - .15 || abs(o.z) + ez > HOV.d / 2 - .25) return false; const [X, Z] = hovDan(h, o.x, o.z), a = o.r + (h.f < 0 ? PI : 0), S0 = sin(a), C0 = cos(a), nuq = (u, v) => [X + u * C0 + v * S0, Z - u * S0 + v * C0];
   if (f.dev) return o.dv && [-1, 1].every(e => tos().tegadi(...nuq(e * w * .85, -d - .08), .04, .04, a, y + 1.2, y + 2.2)) && !tos().tegadi(X, Z, w - .03, d - .02, a, y + 1, y + H);
   if (!f.shift) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [px, pz] = nuq(u * w * .92, v * d * .92); if (abs(yerda(px, pz, y + .2, .3) - y) > .13) return false; } if (o.yol && !f.yer && !f.shift && tosadi(o, w, d)) { o.yolda = 1; return false; } return !tos().tegadi(X, Z, w - .03, d - .03, a, y + (f.shift ? 2.2 : f.yer ? .95 : .12), y + (f.shift ? 2.9 : f.yer ? 1.7 : max(.4, H - .05)));
 }
@@ -143,6 +144,6 @@ export function joyQadam() {
   [X, Z] = hovDan(h, o.x, o.z); o.g.position.set(X, y + .01, Z); o.g.rotation.y = o.r + ag; o.ok = abs(P.y - y) < .5 && sigadi(o, h, y); for (const m of o.g.children) m.material = o.ok ? MY : MQ; $('jok').classList.toggle('yoq', !o.ok);
 }
 $('jchap').onclick = () => { if (G.joy) { G.joy.r = wrap(G.joy.r + PI / 12); sound(300, .04); } }; $('jong').onclick = () => { if (G.joy) { G.joy.r = wrap(G.joy.r - PI / 12); sound(300, .04); } }; $('jyoq').onclick = () => { joyTugat(); };
-$('jok').onclick = () => { const o = G.joy; if (!o) return; if (!o.ok) { xato(); return toast(o.yolda ? 'Xaridorlar yo‘lini to‘sib qo‘yadi' : JIHOZ[o.k].dev ? 'Bo‘sh devorga yaqinroq turing' : 'Bu yerga sig‘maydi'); } const p = { x: o.x, z: o.z, r: round(o.r * 100) / 100, f: o.f }, r = bajar(o.i < 0 ? { t: o.M.qoy, k: o.k, ...p } : { t: o.M.sur, i: o.i, ...p }); if (!r.er) sound(180, .12, 'triangle', .15); joyTugat(); tos().push(P, .28, P.y, 1.7, .48); };
-$('jomb').onclick = () => { const o = G.joy; if (!o || o.i < 0) return; bajar({ t: o.M.yig, i: o.i }); joyTugat(); };
+$('jok').onclick = () => { const o = G.joy; if (!o) return; if (!o.ok) { xato(); return toast(o.yolda ? 'Xaridorlar yo‘lini to‘sib qo‘yadi' : JIHOZ[o.k].dev ? 'Bo‘sh devorga yaqinroq turing' : 'Bu yerga sig‘maydi'); } const p = { x: o.x, z: o.z, r: round(o.r * 100) / 100, f: o.f }, r = bajar({ ...(o.i < 0 ? { t: o.M.qoy, k: o.k, ...p } : { t: o.M.sur, i: o.i, ...p }), ...o.M.b?.() }); if (!r.er) sound(180, .12, 'triangle', .15); joyTugat(); tos().push(P, .28, P.y, 1.7, .48); };
+$('jomb').onclick = () => { const o = G.joy; if (!o || o.i < 0) return; bajar({ t: o.M.yig, i: o.i, ...o.M.b?.() }); joyTugat(); };
 void car; void CARS; void uyda; void esc;

@@ -5,12 +5,17 @@ import { rid } from './kalit.js';
 import { SHOPS } from '../src/data.js';
 import { HOVLILAR } from '../src/dunyo.js';
 import { yangi, kochir, boylik, daraja, uyKor, dokKor, yoqligida, boshJoy } from '../src/qoida.js';
+import { dokonlari, dokonim, dokBilan } from '../src/qoida15.js';
 const MIN = 6e4, DAY = 864e5, SUHBAT = 50, ZAXIRA = 6;
 /** Yangi hovlilar tartibi: boshlang'ich mahalladan uzoqlashib boradi, yangi kelganlar bir-biriga qo'shni bo'ladi */
 const TARTIB = HOVLILAR.map((h, i) => [Math.hypot(h.x + 176, h.z + 8), i]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
 export const kodi = c => String(c ?? '').toUpperCase().replace(/[^\p{L}\p{N}]/gu, '').slice(0, 20);
 /** Hammaga ko'rinadigan qism: hovli (jihozsiz) va do'kon */
-export const uyQisqa = s => { const { no, jih, ...k } = uyKor(s); void no; void jih; return k; }, dokQisqa = s => { const d = dokKor(s); if (!d) return null; const { no, ...k } = d; void no; return k; };
+export const uyQisqa = s => { const { no, jih, ...k } = uyKor(s); void no; void jih; return k; }, dokQisqa = s => { const L = dokonlari(s).map(h => { const { no, ...k } = dokKor(dokBilan(s, h)); return [no, k]; }); return L.length ? L : null; };
+/** Saqlangan ko'rinishdan bitta do'kon. 1.4 da bitta do'kon to'g'ridan-to'g'ri yozilgan */
+const dokK = (t, no) => { const k = JSON.parse(t || 'null'); return Array.isArray(k) ? k.find(d => d[0] === no)?.[1] || null : k; };
+/** Hafta raqami: dushanba 00:00 da almashadi (Toshkent vaqti) */
+const hafta = ms => Math.floor(((ms + 18e6) / DAY + 3) / 7);
 /** Saqlangan matndan o'yin holati (eski ko'rinishdagisi ham). Matn buzilgan bo'lsa null */
 const oqi = (t, no = 30) => { try { const o = JSON.parse(t); return o && Number.isFinite(o.money) && Array.isArray(o.cars) ? kochir(o, no) : null; } catch { return null; } };
 const OY = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'], sana = t => { const d = new Date(t + 18e6); return `${d.getUTCDate()}-${OY[d.getUTCMonth()]}`; }; // Toshkent vaqti
@@ -19,27 +24,34 @@ const boshlang = s => !s.stats.jobs && !s.stats.earned && !s.shop.lvl && s.cars.
 const SINOV = ['3fn7CzvO', 'DtwtgWwT', 'CeQsUDw1', 'EjbUuTHk', 'UpIFgkzr', '7k6dBXBO', 'eIMUwtKC', 'GVuVxxcp', 'Fmbn7kre', 'gWOy78SM', '7nAI4FG7', '2uihGUX4'];
 const JADVAL = ['CREATE TABLE IF NOT EXISTS acc(uid TEXT PRIMARY KEY,pid TEXT UNIQUE,name TEXT,nkey TEXT UNIQUE,state TEXT,rev INTEGER DEFAULT 0,quota REAL DEFAULT 500000,saved INTEGER,strikes INTEGER DEFAULT 0,struck INTEGER DEFAULT 0,mute INTEGER DEFAULT 0,ban INTEGER DEFAULT 0,sid TEXT,zone TEXT,made INTEGER,seen INTEGER)', 'CREATE TABLE IF NOT EXISTS photo(uid TEXT,k TEXT,d TEXT,PRIMARY KEY(uid,k))', 'CREATE TABLE IF NOT EXISTS rep(id INTEGER PRIMARY KEY AUTOINCREMENT,at INTEGER,by TEXT,pid TEXT,name TEXT,text TEXT,why TEXT,UNIQUE(by,pid,text))', 'CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT)', 'CREATE TABLE IF NOT EXISTS dok(no INTEGER PRIMARY KEY,uid TEXT UNIQUE,at INTEGER)', 'CREATE TABLE IF NOT EXISTS promo(code TEXT PRIMARY KEY,sum INTEGER,max INTEGER,used INTEGER DEFAULT 0,at INTEGER)', 'CREATE TABLE IF NOT EXISTS promou(code TEXT,uid TEXT,at INTEGER,PRIMARY KEY(code,uid))',
   // 1.4
-  'CREATE TABLE IF NOT EXISTS hov(no INTEGER PRIMARY KEY,uid TEXT UNIQUE,at INTEGER)', 'CREATE TABLE IF NOT EXISTS ulan(uid TEXT PRIMARY KEY,gid TEXT,at INTEGER)', 'CREATE INDEX IF NOT EXISTS ulang ON ulan(gid)', 'CREATE TABLE IF NOT EXISTS dost(a TEXT,b TEXT,ok INTEGER DEFAULT 0,at INTEGER,PRIMARY KEY(a,b))', 'CREATE INDEX IF NOT EXISTS dostb ON dost(b)', 'CREATE TABLE IF NOT EXISTS xab(id INTEGER PRIMARY KEY AUTOINCREMENT,a TEXT,b TEXT,x TEXT,at INTEGER,oq INTEGER DEFAULT 0)', 'CREATE INDEX IF NOT EXISTS xaba ON xab(a)', 'CREATE INDEX IF NOT EXISTS xabb ON xab(b)', 'CREATE TABLE IF NOT EXISTS zax(uid TEXT,at INTEGER,state TEXT,PRIMARY KEY(uid,at))'];
+  'CREATE TABLE IF NOT EXISTS hov(no INTEGER PRIMARY KEY,uid TEXT UNIQUE,at INTEGER)', 'CREATE TABLE IF NOT EXISTS ulan(uid TEXT PRIMARY KEY,gid TEXT,at INTEGER)', 'CREATE INDEX IF NOT EXISTS ulang ON ulan(gid)', 'CREATE TABLE IF NOT EXISTS dost(a TEXT,b TEXT,ok INTEGER DEFAULT 0,at INTEGER,PRIMARY KEY(a,b))', 'CREATE INDEX IF NOT EXISTS dostb ON dost(b)', 'CREATE TABLE IF NOT EXISTS xab(id INTEGER PRIMARY KEY AUTOINCREMENT,a TEXT,b TEXT,x TEXT,at INTEGER,oq INTEGER DEFAULT 0)', 'CREATE INDEX IF NOT EXISTS xaba ON xab(a)', 'CREATE INDEX IF NOT EXISTS xabb ON xab(b)', 'CREATE TABLE IF NOT EXISTS zax(uid TEXT,at INTEGER,state TEXT,PRIMARY KEY(uid,at))',
+  // 1.5: bir kishida bir nechta do'kon (dok jadvali eskisicha turadi)
+  'CREATE TABLE IF NOT EXISTS dok2(no INTEGER PRIMARY KEY,uid TEXT,at INTEGER)', 'CREATE INDEX IF NOT EXISTS dok2u ON dok2(uid)'];
 
 export class Hisob extends DurableObject {
   constructor(c, e) {
     super(c, e); this.q = c.storage.sql; for (const t of JADVAL) this.q.exec(t);
-    const U = new Set(this.q.exec('PRAGMA table_info(acc)').toArray().map(r => r.name)); for (const [k, t] of [['meta', 'TEXT'], ['uyk', 'TEXT'], ['dokk', 'TEXT'], ['zat', 'INTEGER'], ['eslat', 'TEXT']]) if (!U.has(k)) this.q.exec(`ALTER TABLE acc ADD COLUMN ${k} ${t}`);
-    if (!this.one("SELECT v FROM kv WHERE k='v2'")) this.katta(); if (!this.one("SELECT v FROM kv WHERE k='toz1'")) this.sinovToz();
+    const U = new Set(this.q.exec('PRAGMA table_info(acc)').toArray().map(r => r.name)); for (const [k, t] of [['meta', 'TEXT'], ['uyk', 'TEXT'], ['dokk', 'TEXT'], ['zat', 'INTEGER'], ['eslat', 'TEXT'], ['tx', 'REAL'], ['tb', 'REAL'], ['te', 'REAL'], ['th', 'INTEGER'], ['ts', 'REAL'], ['tl', 'REAL'], ['tlh', 'INTEGER'], ['tp', 'INTEGER']]) if (!U.has(k)) this.q.exec(`ALTER TABLE acc ADD COLUMN ${k} ${t}`);
+    if (!this.one("SELECT v FROM kv WHERE k='v15'")) this.v15(); if (!this.one("SELECT v FROM kv WHERE k='v2'")) this.katta(); if (!this.one("SELECT v FROM kv WHERE k='toz1'")) this.sinovToz();
   }
   one(s, ...a) { return this.q.exec(s, ...a).toArray()[0]; }
   owner() { return this.one("SELECT v FROM kv WHERE k='owner'")?.v; }
   hudud(z) { return this.env.HUDUD.get(this.env.HUDUD.idFromName('hudud-s' + z)); }
+  /** 1.5 ga o'tish: do'kon egalari yangi jadvalga nusxalanadi, reyting ustunlari to'ldiriladi. Hisoblarga tegilmaydi */
+  v15() {
+    this.q.exec('INSERT OR IGNORE INTO dok2 SELECT no,uid,at FROM dok'); const h = hafta(Date.now());
+    for (const a of this.q.exec('SELECT uid,state FROM acc WHERE tx IS NULL').toArray()) { const s = a.state && oqi(a.state); if (s) this.q.exec('UPDATE acc SET tx=?,tb=?,te=?,th=?,ts=? WHERE uid=?', s.xp, boylik(s), s.stats.earned, h, s.stats.earned, a.uid); } this.q.exec("INSERT OR REPLACE INTO kv VALUES('v15','1')");
+  }
   /** 1.4 ga o'tish: har bir eski hisob avval zaxiraga (zax) nusxalanadi, keyin katta dunyo ko'rinishiga o'tadi va o'z hovlisini oladi */
   katta() {
     const now = Date.now(); for (const a of this.q.exec('SELECT uid,state FROM acc ORDER BY made').toArray()) {
       if (!a.state) continue; this.q.exec('INSERT OR IGNORE INTO zax VALUES(?,?,?)', a.uid, now, a.state);
-      try { const no = this.hovBer(a.uid), s = kochir(JSON.parse(a.state), no), d = this.dokNo(a.uid); s.uy.no = no; if (s.shop.lvl) s.shop.no = d ?? this.dokBer(a.uid) ?? 0; this.yoz(a.uid, s, '{}'); } catch (er) { console.error('kochir', er?.message); }
+      try { const no = this.hovBer(a.uid), s = kochir(JSON.parse(a.state), no); this.joyla(a.uid, s); this.yoz(a.uid, s, '{}'); } catch (er) { console.error('kochir', er?.message); }
     } this.q.exec("INSERT OR REPLACE INTO kv VALUES('v2','1')");
   }
   /** Jonli serverni tekshirish uchun ochilgan, hech narsa qilmagan sinov hisoblari (aniq ro'yxat): hovlilari bo'shaydi */
   sinovToz() {
-    for (const p of SINOV) { const a = this.one('SELECT uid,state FROM acc WHERE pid=?', p); if (a && boshlang(JSON.parse(a.state))) for (const t of ['hov', 'dok', 'acc']) this.q.exec(`DELETE FROM ${t} WHERE uid=?`, a.uid); }
+    for (const p of SINOV) { const a = this.one('SELECT uid,state FROM acc WHERE pid=?', p); if (a && boshlang(JSON.parse(a.state))) for (const t of ['hov', 'dok', 'dok2', 'acc']) this.q.exec(`DELETE FROM ${t} WHERE uid=?`, a.uid); }
     this.q.exec("INSERT OR REPLACE INTO kv VALUES('toz1','1')");
   }
   yoz(uid, s, meta) { this.q.exec('UPDATE acc SET state=?,meta=?,uyk=?,dokk=?,rev=rev+1 WHERE uid=?', JSON.stringify(s), meta, JSON.stringify(uyQisqa(s)), JSON.stringify(dokQisqa(s)), uid); }
@@ -52,18 +64,22 @@ export class Hisob extends DurableObject {
     if (no === undefined) { const e = this.one("SELECT h.no no FROM hov h JOIN acc a ON a.uid=h.uid WHERE a.sid IS NULL AND a.seen<? AND a.uid LIKE 'm%' AND NOT EXISTS(SELECT 1 FROM ulan u WHERE u.uid=a.uid) AND a.dokk='null' ORDER BY a.seen LIMIT 1", Date.now() - 60 * DAY); if (!e) return 30; no = e.no; this.q.exec('DELETE FROM hov WHERE no=?', no); }
     this.q.exec('INSERT INTO hov VALUES(?,?,?)', no, uid, Date.now()); return no;
   }
-  dokNo(uid) { return this.one('SELECT no FROM dok WHERE uid=?', uid)?.no ?? null; }
-  dokBer(uid) { const b = new Set(this.q.exec('SELECT no FROM dok').toArray().map(r => r.no)), no = SHOPS.findIndex((_, i) => !b.has(i)); if (no < 0) return null; this.q.exec('INSERT INTO dok VALUES(?,?,?)', no, uid, Date.now()); return no; }
+  dokNolar(uid) { return this.q.exec('SELECT no FROM dok2 WHERE uid=? ORDER BY at', uid).toArray().map(r => r.no); }
+  dokYoz(no, uid) { this.q.exec('INSERT INTO dok2 VALUES(?,?,?)', no, uid, Date.now()); return no; }
+  dokBer(uid) { const b = new Set(this.q.exec('SELECT no FROM dok2').toArray().map(r => r.no)), no = SHOPS.findIndex((_, i) => !b.has(i)); return no < 0 ? null : this.dokYoz(no, uid); }
   /** Do'kon joyini band qiladi. Pulni Hudud yechadi; yecholmasa dokQayt chaqiriladi */
-  dokBand(uid, sid, no) { if (this.one('SELECT sid FROM acc WHERE uid=?', uid)?.sid !== sid) return 'Qayta urinib ko‘ring'; if (!Number.isInteger(no) || !SHOPS[no]) return 'Bunday do‘kon yo‘q'; if (this.dokNo(uid) !== null) return 'Sizda do‘kon bor'; if (this.one('SELECT no FROM dok WHERE no=?', no)) return 'Bu do‘konni boshqa odam olib bo‘ldi'; this.q.exec('INSERT INTO dok VALUES(?,?,?)', no, uid, Date.now()); return null; }
-  dokQayt(uid, no) { this.q.exec('DELETE FROM dok WHERE uid=? AND no=?', uid, no); }
+  dokBand(uid, sid, no) { if (this.one('SELECT sid FROM acc WHERE uid=?', uid)?.sid !== sid) return 'Qayta urinib ko‘ring'; if (!Number.isInteger(no) || !SHOPS[no]) return 'Bunday do‘kon yo‘q'; if (this.one('SELECT no FROM dok2 WHERE no=?', no)) return 'Bu do‘konni boshqa odam olib bo‘ldi'; this.dokYoz(no, uid); return null; }
+  dokQayt(uid, no) { this.q.exec('DELETE FROM dok2 WHERE uid=? AND no=?', uid, no); }
   /** Butun shaharning egalari: [raqam, ism, pid, ko'rinish] */
-  hammasi() { const o = r => [r.no, r.n, r.p, JSON.parse(r.k || 'null')]; return { dok: this.q.exec('SELECT d.no no,a.pid p,a.name n,a.dokk k FROM dok d JOIN acc a ON a.uid=d.uid').toArray().map(o), hov: this.q.exec('SELECT h.no no,a.pid p,a.name n,a.uyk k FROM hov h JOIN acc a ON a.uid=h.uid WHERE a.name IS NOT NULL').toArray().map(o) }; }
+  hammasi() { const o = r => [r.no, r.n, r.p, JSON.parse(r.k || 'null')]; return { dok: this.q.exec('SELECT d.no no,a.pid p,a.name n,a.dokk k FROM dok2 d JOIN acc a ON a.uid=d.uid WHERE a.name IS NOT NULL').toArray().map(r => [r.no, r.n, r.p, dokK(r.k, r.no)]).filter(r => r[3]), hov: this.q.exec('SELECT h.no no,a.pid p,a.name n,a.uyk k FROM hov h JOIN acc a ON a.uid=h.uid WHERE a.name IS NOT NULL').toArray().map(o) }; }
   /** Hovli jihozlari (egasi hozir o'yinda bo'lmasa) */
   jihoz(no) { const a = this.one('SELECT a.state s FROM hov h JOIN acc a ON a.uid=h.uid WHERE h.no=?', no); const s = a && oqi(a.s); return s ? uyKor(s).jih : []; }
-  dokJih(no) { const a = this.one('SELECT a.state s FROM dok d JOIN acc a ON a.uid=d.uid WHERE d.no=?', no); return a && oqi(a.s)?.shop.jih || []; }
+  dokJih(no) { const a = this.one('SELECT a.state s FROM dok2 d JOIN acc a ON a.uid=d.uid WHERE d.no=?', no), s = a && oqi(a.s); return s && dokonim(s, no)?.jih || []; }
   /** Hovli va do'kon raqami jadvaldagisi bilan bir xil bo'lsin; joyi bo'lmasa beriladi */
-  joyla(uid, s) { const eski = s.uy.no, no = this.hovNo(uid) ?? this.hovBer(uid); s.uy.no = no; if (eski !== no) s.pos = boshJoy(no); const d = this.dokNo(uid); if (s.shop.lvl) s.shop.no = d ?? this.dokBer(uid) ?? 0; else if (d !== null) this.dokQayt(uid, d); return s; }
+  joyla(uid, s) {
+    const eski = s.uy.no, no = this.hovNo(uid) ?? this.hovBer(uid); s.uy.no = no; if (eski !== no) s.pos = boshJoy(no);
+    const bor = new Set(this.dokNolar(uid)), yoq = dokonlari(s).filter(h => !bor.delete(h.no)); for (const h of yoq) { const [q] = bor; if (q !== undefined) { bor.delete(q); h.no = q; } else if (this.one('SELECT no FROM dok2 WHERE no=?', h.no) || !SHOPS[h.no]) h.no = this.dokBer(uid) ?? h.no; else this.dokYoz(h.no, uid); } for (const q of bor) this.dokQayt(uid, q); return s;
+  }
 
   // ---------- zaxira: har hisobning birinchi nusxasi va oxirgi kunlardagi 6 tasi turadi ----------
   /** Hozir saqlanib turgan holatdan nusxa oladi: kuniga bir marta (hozir = true bo'lsa darrov) */
@@ -76,8 +92,8 @@ export class Hisob extends DurableObject {
   }
   /** Hisobni shu nusxaga qaytaradi. Hozirgi holati ham zaxiraga tushadi. Bloklangan odamlar ro'yxati va sozlamalar hozirgisicha qoladi. Natija: boshqalarga ko'rinadigan qism */
   tikla(uid, at) {
-    const a = this.one('SELECT pid,name,state,meta FROM acc WHERE uid=?', uid), z = this.one('SELECT state FROM zax WHERE uid=? AND at=?', uid, Number(at) || 0), s = z && oqi(z.state, this.hovNo(uid) ?? 30); if (!s) return null; const h = oqi(a.state), d = this.dokNo(uid); if (h) Object.assign(s, { hid: h.hid, jim: h.jim, soz: h.soz });
-    this.zaxira(uid, Date.now(), true); this.joyla(uid, s); this.yoz(uid, s, a.meta || '{}'); this.q.exec('UPDATE acc SET sid=NULL,zone=NULL,eslat=? WHERE uid=?', `Shahar asoschisi hisobingizni ${sana(at)} kunidagi holatga qaytardi.`, uid); return { hov: [s.uy.no, a.name, a.pid, uyQisqa(s)], dok: s.shop.lvl ? [s.shop.no, a.name, a.pid, dokQisqa(s)] : null, dokx: d !== null && !s.shop.lvl ? d : null };
+    const a = this.one('SELECT pid,name,state,meta FROM acc WHERE uid=?', uid), z = this.one('SELECT state FROM zax WHERE uid=? AND at=?', uid, Number(at) || 0), s = z && oqi(z.state, this.hovNo(uid) ?? 30); if (!s) return null; const h = oqi(a.state), d = this.dokNolar(uid); if (h) Object.assign(s, { hid: h.hid, jim: h.jim, soz: h.soz });
+    this.zaxira(uid, Date.now(), true); this.joyla(uid, s); this.yoz(uid, s, a.meta || '{}'); this.q.exec('UPDATE acc SET sid=NULL,zone=NULL,eslat=? WHERE uid=?', `Shahar asoschisi hisobingizni ${sana(at)} kunidagi holatga qaytardi.`, uid); return { hov: [s.uy.no, a.name, a.pid, uyQisqa(s)], dok: (dokQisqa(s) || []).map(([no, k]) => [no, a.name, a.pid, k]), dokx: d.filter(no => !dokonim(s, no)) };
   }
   /** Kirishda: holat buzilgan bo'lsa eng yangi butun zaxiradan tiklanadi. Buzilgan matn ham zaxirada qoladi */
   holati(uid, a, now) {
@@ -91,12 +107,29 @@ export class Hisob extends DurableObject {
     const now = Date.now(); let a = this.one('SELECT * FROM acc WHERE uid=?', uid);
     if (!a) { const no = this.hovBer(uid), s = yangi(no); this.q.exec('INSERT INTO acc(uid,pid,state,saved,made,meta,zat) VALUES(?,?,?,?,?,?,?)', uid, rid(6), JSON.stringify(s), now, now, '{}', now); this.yoz(uid, s, '{}'); a = this.one('SELECT * FROM acc WHERE uid=?', uid); }
     if (a.ban) return { ban: true }; if (a.sid && a.zone && a.zone !== zone) await this.hudud(a.zone).kick(uid, a.sid, 4001).catch(() => { });
-    const { s, eslat } = this.holati(uid, a, now); this.joyla(uid, s); const yoq = a.seen ? yoqligida(s, (now - a.seen) / 1000) : null; this.yoz(uid, s, a.meta || '{}'); this.q.exec('UPDATE acc SET sid=?,zone=?,seen=?,eslat=NULL WHERE uid=?', sid, zone, now, uid);
+    const { s, eslat: es } = this.holati(uid, a, now), sv = this.sovrin(uid, a, now); let eslat = es; if (sv) { s.money += sv.n; eslat = [es, sv.x].filter(Boolean).join(' '); } this.joyla(uid, s); const yoq = a.seen ? yoqligida(s, (now - a.seen) / 1000) : null; this.yoz(uid, s, a.meta || '{}'); this.q.exec('UPDATE acc SET sid=?,zone=?,seen=?,eslat=NULL WHERE uid=?', sid, zone, now, uid);
     return { pid: a.pid, name: a.name, state: JSON.stringify(s), meta: a.meta || '{}', mute: a.mute, own: this.owner() === uid, google: !!this.one('SELECT gid FROM ulan WHERE uid=?', uid), yoq, eslat, photos: Object.fromEntries(this.q.exec('SELECT k,d FROM photo WHERE uid=?', uid).toArray().map(r => [r.k, r.d])) };
   }
   chiqish(uid, sid) { this.q.exec('UPDATE acc SET sid=NULL,zone=NULL,seen=? WHERE uid=? AND sid=?', Date.now(), uid, sid); }
   /** Holatni Hudud hisoblab yuboradi (o'yinchining o'zi emas), shuning uchun bu yerda faqat seans tekshiriladi */
-  saqla(uid, sid, state, meta, uyk, dokk) { const now = Date.now(); if (this.one('SELECT sid FROM acc WHERE uid=?', uid)?.sid !== sid) return false; this.zaxira(uid, now); this.q.exec('UPDATE acc SET state=?,meta=?,uyk=?,dokk=?,rev=rev+1,saved=?,seen=? WHERE uid=?', state, meta, uyk, dokk, now, now, uid); return true; }
+  saqla(uid, sid, state, meta, uyk, dokk, T) {
+    const now = Date.now(), a = this.one('SELECT sid,te,th,ts,tl,tlh FROM acc WHERE uid=?', uid); if (a?.sid !== sid) return false; this.zaxira(uid, now); const [x, b, e] = T, h = hafta(now), yan = a.th !== h, ts = yan ? a.te ?? e : a.ts ?? e, [tl, tlh] = yan && a.th ? [Math.max(0, (a.te ?? 0) - (a.ts ?? 0)), a.th] : [a.tl, a.tlh];
+    this.q.exec('UPDATE acc SET state=?,meta=?,uyk=?,dokk=?,rev=rev+1,saved=?,seen=?,tx=?,tb=?,te=?,th=?,ts=?,tl=?,tlh=? WHERE uid=?', state, meta, uyk, dokk, now, now, x, b, e, h, ts, tl ?? null, tlh ?? null, uid); return true;
+  }
+
+  // ---------- reyting: daraja (d), boylik (b), shu haftadagi daromad (h). Ustunlar saqlash bilan birga yoziladi ----------
+  topQ(r, k, h) { return { p: r.pid, n: r.name, d: Math.floor(Math.sqrt((r.tx || 0) / 40)) + 1, v: Math.round(k === 'd' ? r.tx || 0 : k === 'b' ? r.tb || 0 : r.th === h ? Math.max(0, r.te - r.ts) : 0) }; }
+  dostUid(uid) { return this.q.exec('SELECT CASE WHEN a=? THEN b ELSE a END u FROM dost WHERE ok=1 AND (a=? OR b=?)', uid, uid, uid).toArray().map(r => r.u); }
+  /** Birinchi 50 kishi va o'zining o'rni. f: faqat do'stlar orasida */
+  reyting(uid, k, f) {
+    const h = hafta(Date.now()), Q = 'SELECT uid,pid,name,tx,tb,te,th,ts FROM acc WHERE name IS NOT NULL AND ban=0 AND tx IS NOT NULL', R = f ? [uid, ...this.dostUid(uid)].map(u => this.one(Q + ' AND uid=?', u)).filter(Boolean) : this.q.exec(Q).toArray();
+    const L = R.map(r => ({ u: r.uid, ...this.topQ(r, k, h) })).filter(r => r.v > 0 || r.u === uid || f).sort((a, b) => b.v - a.v), i = L.findIndex(r => r.u === uid); return { L: L.slice(0, 50).map(({ u, ...r }) => (void u, r)), men: i < 0 ? null : { o: i + 1, v: L[i].v }, jami: L.length, tugash: ((h + 1) * 7 - 3) * DAY - 18e6 };
+  }
+  /** O'tgan haftada do'stlari orasida eng ko'p ishlagan bo'lsa sovrin (haftada bir marta) */
+  sovrin(uid, a, now) {
+    const h = hafta(now) - 1; if (a.tp === h) return null; const q = r => !r ? 0 : r.th === h ? Math.max(0, r.te - r.ts) : r.tlh === h ? r.tl : 0, men = q(a); if (!(men > 0)) return null; const D = this.dostUid(uid).map(u => q(this.one('SELECT te,th,ts,tl,tlh FROM acc WHERE uid=?', u))).filter(v => v > 0); this.q.exec('UPDATE acc SET tp=? WHERE uid=?', h, uid); if (!D.length || D.some(v => v > men)) return null;
+    const n = Math.min(5e5, 1e5 + D.length * 5e4); return { n, x: `O‘tgan haftalik bellashuvda ${D.length} do‘stingiz orasida 1-o‘rinni oldingiz! Sovrin: ${n.toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ')} so‘m.` };
+  }
   setName(uid, name) { const er = nameError(name); if (er) return er; const k = name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), o = this.one('SELECT uid FROM acc WHERE nkey=?', k); if (o && o.uid !== uid) return 'Bu ism band'; const a = this.one('SELECT name FROM acc WHERE uid=?', uid); if (a?.name) return 'Ism tanlangan'; this.q.exec('UPDATE acc SET name=?,nkey=? WHERE uid=?', name, k, uid); return null; }
   photo(uid, k, d) { this.q.exec('INSERT OR REPLACE INTO photo VALUES(?,?,?)', uid, k, d); }
 

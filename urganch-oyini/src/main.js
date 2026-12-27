@@ -6,7 +6,7 @@ import { $, S, G, P, car, mode, saqlangan, qurilmaga, almashtir, joylashuv, hNow
 import { People, ypxKiyim } from './people.js';
 import { Muhit } from './muhit.js';
 import { hudud } from './dunyo.js';
-import { PLACES, CARS } from './data.js';
+import { PLACES, CARS, SHOPS } from './data.js';
 import { xaridor, yoqligida } from './qoida.js';
 import { toast, fade, open, close, ochiq, bajar, saqla } from './ekran.js';
 import { hud, hudTez, maqsad, maqsadOch } from './hud.js';
@@ -22,6 +22,7 @@ import { gap, gapKamera, gapYop, suhbatlash } from './suhbat.js';
 import { musiqaQadam } from './musiqa.js';
 import { yolQadam, piyodaQadam, xodimQadam, traffic, svetofor } from './harakat.js';
 import { ishQadam, yuvQadam, ishTugma, ishTop } from './ishlar.js';
+import { dokonim, dokonlari, dokBilan } from './qoida15.js';
 import { dokonYangila, dokonHoli, dokonQadam } from './dokonlar.js';
 import { modellar, hovliUyi, qulf, uyYangila, uyQadam, joyQadam, kiyimKor } from './uylar.js';
 import { safarga, safarTugat, suratQadam, sayrQadam } from './safar.js';
@@ -36,8 +37,8 @@ import { giroOch, titra, giro } from './sezgi.js';
 G.net = net; G.ovoz = ovoz; G.car = car; const people = G.people = new People(scene, A.people); people.cam = cam; people.lib.ypx = ypxKiyim(people.lib.p_kastyum);
 const beam = new T.Mesh(new T.CylinderGeometry(1.1, 1.1, 26, 20, 1, true).translate(0, 13, 0), new T.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: .38, side: T.DoubleSide, depthWrite: false })); beam.visible = false; scene.add(beam);
 /** Do'kon qaysi savdogarniki: sotuvchi kerakmi (o'yinchi do'konida yollangan bo'lsa turadi) */
-G.sotuvchiBor = n => n.p.dok === undefined || !!dokonHoli(n.p.dok) && (n.p.dok === S.shop.no && S.shop.lvl ? S.shop.seller : net.dokonlar.get(n.p.dok)?.s);
-G.tunSavdo = () => { for (let i = 0; i < 30; i++) { const a = xaridor(S); if (a) bajar(a, true); } };
+G.sotuvchiBor = n => n.p.dok === undefined || !!dokonHoli(n.p.dok) && (dokonim(S, n.p.dok) ? dokonim(S, n.p.dok).seller : net.dokonlar.get(n.p.dok)?.s);
+G.tunSavdo = () => { for (const h of dokonlari(S)) if (h.seller) for (let i = 0; i < 30; i++) { const a = xaridor(dokBilan(S, h)); if (a) bajar({ ...a, b: h.no }, true); } };
 const muhit = G.muhit = new Muhit(scene, R, { oldin: modellar, qulf, hovliUyi, dokonHoli, lift: () => { }, odamlar: () => { const L = [[P.x, P.y, P.z]]; if (mode.in) { L[0] = [car.x, car.y, car.z, 1]; if (abs(car.v) < 9) { const s = car.v < -.2 ? -3.2 : 3.2; L.push([car.x + sin(car.h) * s, car.y, car.z + cos(car.h) * s, 1]); } else L[0][3] = 0; } net.odamlar(L); return L; } });
 
 // ---------- ehtiyojlar ----------
@@ -118,5 +119,5 @@ async function och() {
   cv.addEventListener('webglcontextlost', () => { if (G.playing) { saqla(); net.save(true); if (net.on) once(() => sessionStorage.setItem('davom', 1)); } const q = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', q); setTimeout(() => location.reload(), 500); }; document.addEventListener('visibilitychange', q); q(); });
   addEventListener('pagehide', () => { if (G.playing) { saqla(); net.save(true); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && G.playing) { saqla(); net.save(true); dvigatel(false); } });
 }
-if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { svet: svetofor, gap, gapYop, suhbatlash, buz, ypxBekor, giro, titra, yerga, turish, yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });
+if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { SHOPS, svet: svetofor, gap, gapYop, suhbatlash, buz, ypxBekor, giro, titra, yerga, turish, yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });
 export const tayyorla = och(); requestAnimationFrame(kadr); void hypot; void clamp; void random; void PI; void once; void hudud;

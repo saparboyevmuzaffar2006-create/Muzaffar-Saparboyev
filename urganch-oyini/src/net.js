@@ -3,6 +3,7 @@
 import { $, S, G, P, car, mode, once, esc, abs, hypot, min, max, floor, round, random, wrap, PI, hNow, almashtir, joylashuv, tugma } from './umumiy.js';
 import { N, SERVER, ILOVA, ls, yubor, yuborB, soat, dostmi } from './aloqa.js';
 import { amal, shaharSoati, daraja } from './qoida.js';
+import { dokonim } from './qoida15.js';
 import { open, close, ochiq, toast, bt, row, fmt, short } from './ekran.js';
 import { hud } from './hud.js';
 import { CARS, UYLAR } from './data.js';
@@ -43,7 +44,7 @@ function qolla(m, kirish) {
 // ---------- ulanish ----------
 let urin = 0, retry = 0, toxta = false, birinchi = null, pingT = 0, pingV = 0, yoqP = null, kirgan = false;
 function ulan(m) {
-  clearTimeout(retry); if (m) birinchi = m; toxta = false; const e = N.ws; N.ws = null; if (e) e.close(); const s = N.ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/ws?z=1&v=2'); s.binaryType = 'arraybuffer'; const sek = setTimeout(() => s.readyState === 0 && s.close(), 9000);
+  clearTimeout(retry); if (m) birinchi = m; toxta = false; const e = N.ws; N.ws = null; if (e) e.close(); const s = N.ws = new WebSocket(SERVER.replace(/^http/, 'ws') + '/ws?z=1&v=2&r=15'); s.binaryType = 'arraybuffer'; const sek = setTimeout(() => s.readyState === 0 && s.close(), 9000);
   s.onopen = () => { clearTimeout(sek); if (s === N.ws) yubor({ ...(birinchi || { t: 'hi', token: ls.get(TOK) }), cid }); }; s.onmessage = e => { if (s !== N.ws) return; if (typeof e.data === 'string') on(JSON.parse(e.data)); else { const t = new Uint8Array(e.data)[0]; if (t === 2) joylar(e.data); else if (t === 1) ovozKeldi(e.data); } }; s.onclose = e => { clearTimeout(sek); if (s === N.ws) uzildi(e.code); };
 }
 function uzildi(code) {
@@ -84,10 +85,10 @@ const QABUL = {
   a(m) { if (m.d !== undefined) kes(m.d); if (m.p !== undefined && m.n === oxirgi() && yub === m.n && m.p !== S.money && soT <= 0) { soT = 8; yubor({ t: 'so' }); } },
   st(m) {
     const p = S.money; qolla(m, false); G.hisobKeldi(false); if (m.x === 'tartib') jonat(); else if (m.x) { toast(m.x); if (ochiq() && !/^(Chat|Do‘stlar)/.test($('ph').textContent)) close(); }
-    if (m.why === 'dokon') { toast('Do‘kon sizniki! Ichida biroz mol bor'); sound(500, .1); dokonYangila(); dokonPanel(); } else if (m.why === 'promo') open('Promokod', `<p>Hisobingizga <b>${fmt(m.sum)} so‘m</b> qo‘shildi.</p>`); else if (m.why === 'pul') toast(`Hisobingizga ${short(S.money - p)} so‘m qo‘shildi`); hud();
+    if (m.why === 'dokon') { toast('Do‘kon sizniki! Ichida biroz mol bor'); sound(500, .1); dokonYangila(); dokonPanel(m.no); } else if (m.why === 'promo') open('Promokod', `<p>Hisobingizga <b>${fmt(m.sum)} so‘m</b> qo‘shildi.</p>`); else if (m.why === 'pul') toast(`Hisobingizga ${short(S.money - p)} so‘m qo‘shildi`); hud();
   },
   w(m) { m.b?.forEach(no => { ovoz.uz(no); ketdi(no); }); m.i?.forEach(keldi); },
-  hv(m) { egalar([], m.d); }, dk(m) { egalar(m.d, []); }, dkx(m) { if (N.dokonlar.delete(m.no)) { dK.delete(m.no); if (m.no !== S.shop.no || !S.shop.lvl) G.muhit.dokonQoy(m.no, dokonHoli(m.no)); } },
+  hv(m) { egalar([], m.d); }, dk(m) { egalar(m.d, []); }, dkx(m) { if (N.dokonlar.delete(m.no)) { dK.delete(m.no); if (!dokonim(S, m.no)) G.muhit.dokonQoy(m.no, dokonHoli(m.no)); } },
   jih(m) { jih.set(m.no, { j: m.j, yoq: m.yoq }); jihYangila(m.no); }, jihx(m) { if (jih.delete(m.no)) jihYangila(m.no); }, dj(m) { dj.set(m.no, { q: N.dokonlar.get(m.no)?.q, j: m.j }); dokJihYangila(m.no); },
   c: chatKeldi, xabl: m => suhbatlarKeldi(m.L), xab: suhbatKeldi, dost(m) { const e = new Set(N.dost.filter(d => d.ok).map(d => d.p)); N.dost = m.L; dostYangi(); for (const d of N.dost) if (d.ok !== e.has(d.p)) yangila(d.p); }, sorov(m) { toast(`${m.n} do‘st bo‘lmoqchi. Telefon, Do‘stlar bo‘limida javob bering`); sound(620, .12, 'sine', .08, 880); },
   taklif(m) { N.taklif.set(m.no, { p: m.p, n: m.n, t: Date.now() + 72e5 }); jih.delete(m.no); jihYangila(m.no); toast(`${m.n} sizni uyiga taklif qildi`); sound(620, .12, 'sine', .08, 880); dostYangi(); }, royxat: m => royxatKeldi(m.L),
@@ -101,8 +102,8 @@ const QABUL = {
 function egalar(dok, hov, hammasi) {
   const D = N.dokonlar, H = N.hovlilar, d = new Set, h = new Set; if (hammasi) { const a = new Set(dok.map(r => r[0])), b = new Set(hov.map(r => r[0])); for (const no of D.keys()) if (!a.has(no)) { D.delete(no); d.add(no); } for (const no of H.keys()) if (!b.has(no)) { H.delete(no); h.add(no); } }
   const teng = (a, b) => a && JSON.stringify(a) === JSON.stringify(b), bitta = (M, T, no, p) => { for (const [k, e] of M) if (e.pid === p && k !== no) { M.delete(k); T.add(k); } };
-  for (const [no, n, pid, k] of dok) { const e = { n, pid, ...k }; if (!teng(D.get(no), e)) { D.set(no, e); d.add(no); } bitta(D, d, no, pid); } for (const [no, n, pid, k] of hov) { const e = { n, pid, ...k }; if (!teng(H.get(no), e)) { if (H.get(no)?.kir !== e.kir) jih.delete(no); H.set(no, e); h.add(no); } bitta(H, h, no, pid); }
-  for (const no of d) if (no !== S.shop.no || !S.shop.lvl) { const h = dokonHoli(no), k = JSON.stringify(h); if (dK.get(no) !== k) { dK.set(no, k); G.muhit.dokonQoy(no, h); } dokJihYangila(no); } for (const no of h) if (no !== S.uy.no) hovliYangila(no);
+  for (const [no, n, pid, k] of dok) { const e = { n, pid, ...k }; if (!teng(D.get(no), e)) { D.set(no, e); d.add(no); } } for (const [no, n, pid, k] of hov) { const e = { n, pid, ...k }; if (!teng(H.get(no), e)) { if (H.get(no)?.kir !== e.kir) jih.delete(no); H.set(no, e); h.add(no); } bitta(H, h, no, pid); }
+  for (const no of d) if (!dokonim(S, no)) { const h = dokonHoli(no), k = JSON.stringify(h); if (dK.get(no) !== k) { dK.set(no, k); G.muhit.dokonQoy(no, h); } dokJihYangila(no); } for (const no of h) if (no !== S.uy.no) hovliYangila(no);
 }
 /** Do'stlik o'zgarsa, uning hovlisiga ruxsat ham o'zgarishi mumkin */
 const yangila = p => { for (const [no, e] of N.hovlilar) if (e.pid === p) { jih.delete(no); jihYangila(no); } };
