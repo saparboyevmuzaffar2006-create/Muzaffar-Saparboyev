@@ -6,7 +6,7 @@ import { cheklov } from './dunyo.js';
 import { S, G, P, car, mode, $, sin, cos, abs, min, max, PI, hypot, clamp, lerp, sign, exp, ceil } from './umumiy.js';
 import { keys, inp, sig, faraKor } from './boshqaruv.js';
 import { carMesh } from './cars.js';
-import { tun, ozTun } from './avto.js';
+import { tun, ozTun, orin } from './avto.js';
 import { titra } from './sezgi.js';
 import { toast } from './ekran.js';
 import { sound, dvigatel } from './tovush.js';
@@ -21,6 +21,10 @@ export let carM = null; const spot = new T.SpotLight(0xfff0cf, 0, 60, .55, .6, 1
 export const setCar = () => { if (carM) { scene.remove(carM); carM.userData.yoq = true; } carM = carMesh(S.car, S.colors[S.car], true); scene.add(carM); car.y = carM.position.y = max(0, yerda(car.x, car.z, 1)); S.fuel[S.car] ??= CARS[S.car].tank; holKor(); };
 /** Kir va shikast kuzovda ko'rinadi */
 const holKor = () => { const m = mh(S); holE = `${m.k | 0}|${m.h | 0}`; carM.userData.holat?.(m.k / 100, clamp((88 - m.h) / 70, 0, 1)); };
+/** Odamni m mashinaning i-o'rindig'iga o'tqazadi. q - mashina holati {x, y, z, h}. O'rindiq yo'q yoki oynasi qoraytirilgan bo'lsa false */
+export function orinQoy(slot, kim, m, q, i) { const o = m?.visible && orin(m, i); if (!o) return false; const s = sin(q.h), k = cos(q.h); G.people.look(slot, kim); G.people.set(slot, q.x + s * o[2] + k * o[0], q.y + o[1], q.z + k * o[2] - s * o[0], q.h, 0, 0, i ? 12 : 11, o[3]); return true; }
+/** O'yinchining o'zi rulda ko'rinadi (salon ichidan qaraganda emas) */
+export function haydovchi() { if (!mode.in) return; const h = G.people.s[0]; if (h) h.rulda = car.st || 0; if (S.soz.kam === 2 || !orinQoy(0, S.outfit, carM, car, 0)) G.people.hide(0); }
 /** Mashinani shu joyga qo'yadi (evakuator, servis, moyka) */
 export function mashinaQoy(x, y, z, h) { Object.assign(car, { x, y, z, h, v: 0, vl: 0, w: 0, gas: 0, st: 0, pt: 0, rl: 0, g: 'P', v0: 0 }); carM.position.set(x, y, z); carM.rotation.set(0, h, 0); if (mode.in) { P.x = x; P.y = y; P.z = z; P.r = h; } }
 export const mashinaKor = k => { if (carM) carM.visible = k; };
@@ -70,7 +74,7 @@ export function mashinaQadam(dt) {
 export function chiqish(x, z, h, W, L) { const s = sin(h), k = cos(h); for (const [a, b] of [[.2, W / 2 + .62], [.2, -W / 2 - .62], [-L / 2 - .7, 0], [L / 2 + .7, 0]]) { const p = { x: x + s * a + k * b, z: z + k * a - s * b }, o = { ...p }; tos().push(p, .3, car.y, 1.7, .48); if (hypot(p.x - o.x, p.z - o.z) < .25) return p; } return { x: x + k * (W / 2 + .7), z: z - s * (W / 2 + .7) }; }
 export function minTush() {
   if (mode.trip) return; if (mode.yol) return G.net.tush(); const c = CARS[S.car];
-  if (mode.in) { if (abs(car.v) > 4) return toast('Avval to‘xtang'); mode.in = false; car.g = 'P'; sig(0); const p = chiqish(car.x, car.z, car.h, c.W, c.L); P.x = p.x; P.z = p.z; P.y = yerda(P.x, P.z, car.y + .5); P.vy = 0; P.r = car.h; G.camP = .3; }
+  if (mode.in) { if (abs(car.v) > 4) return toast('Avval to‘xtang'); if (G.yolovchi) return toast('Mashinada yo‘lovchi bor'); mode.in = false; car.g = 'P'; sig(0); const p = chiqish(car.x, car.z, car.h, c.W, c.L); P.x = p.x; P.z = p.z; P.y = yerda(P.x, P.z, car.y + .5); P.vy = 0; P.r = car.h; G.camP = .3; }
   else if (P.pose === 1) toast('Avval yukni qo‘ying'); else { P.otir = null; mode.in = true; P.v = 0; car.g = 'P'; car.qol = 0; G.camP = .24; G.camY = car.h; G.camFree = 0; G.birinchi = true; G.people.hide(0); sound(110, .3, 'sawtooth', .06, 180); }
 }
 void $; void PI;

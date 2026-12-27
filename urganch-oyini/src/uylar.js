@@ -9,7 +9,7 @@ import { tayyorHovli, BOGJOY } from './shahar.js';
 import { JIHOZ, UYT, POLX, DEVX, DICH, xonasi } from './narx.js';
 import { UYLAR, DARVOZA, BOG, MATS, PLACES, CARS, CLOTHES, SHOPS } from './data.js';
 import { uyKor, uyOldi, odatiy, uyda, hovlida } from './qoida.js';
-import { $, S, G, P, car, mode, sin, cos, abs, max, PI, hypot, round, ceil, dist, esc, hNow, wrap, tugma } from './umumiy.js';
+import { $, S, G, P, car, mode, sin, cos, abs, max, PI, hypot, round, ceil, dist, esc, hNow, wrap, tugma, ishda } from './umumiy.js';
 import { open, close, bt, row, namuna, bajar, xarid, toast, fade, fmt, short } from './ekran.js';
 import { sound, coin, xato } from './tovush.js';
 import { hud } from './hud.js';
@@ -121,7 +121,7 @@ const UYDA = { L: () => S.uy.jih, h: () => HOVLILAR[S.uy.no], shu: r => uydaman(
 const JD = () => dokonim(S, G.joy?.dno) || faol(), DOKDA = { L: () => JD().jih, h: () => dokH(JD().no), shu: r => dokdaman(r > 12 ? 1 : 0), chiz: () => dokChiz(JD().no), b: () => ({ b: JD().no }), qoy: 'dqoy', sur: 'dsur', yig: 'dyig', yoq: 'Do‘koningiz ichida joylashtirasiz' };
 /** k - jihoz, i - ko'chirilayotgan jihoz raqami (-1 yangisi), dok - do'kon ichida */
 export async function joylash(k, i = -1, dok = false) {
-  const M = dok ? DOKDA : UYDA; if (!M.shu(12)) return toast(M.yoq); close(); if (G.joy) joyTugat(); if (P.pose === 1 || G.J) return toast('Avval ishni tugating'); if (mode.in) return toast('Mashinadan tushing'); P.otir = null;
+  const M = dok ? DOKDA : UYDA; if (!M.shu(12)) return toast(M.yoq); close(); if (G.joy) joyTugat(); if (P.pose === 1 || ishda()) return toast('Avval ishni tugating'); if (mode.in) return toast('Mashinadan tushing'); P.otir = null;
   const h = M.h(), f = JIHOZ[k], dk = dok && faol(), o = G.joy = { k, i, dok, dno: dok ? dk.no : -1, dl: dok ? dk.lvl : 0, M, r: i >= 0 ? M.L()[i][3] : wrap(P.r + PI - (h.f < 0 ? PI : 0)), g: new T.Group, ok: false, x: 0, z: 0, f: -1, yol: dok ? yolak(h, dk) : null }; o.r = round(o.r / (PI / 12)) * PI / 12; if (i >= 0) { if (!dok) jyash = i; M.chiz(); } const q = await G.muhit.olam.kut(dok ? dokK(k, dk.lvl) : 'uyj:' + k, 0); if (G.joy !== o || !q) return; for (const m of Array.isArray(q.g) ? q.g.map(m => m.geo) : Object.values(q.g)) { const M = new T.Mesh(m, MY); M.frustumCulled = false; o.g.add(M); } scene.add(o.g); $('joybar').hidden = false; $('jomb').hidden = i < 0; $('jchap').hidden = $('jong').hidden = !!f.dev; toast(f.dev ? `${f.name}: devorga qarab turing, so‘ng «Qo‘yish»` : `${f.name}: kerakli joyga yuring, so‘ng «Qo‘yish»`); hud();
 }
 G.joylash = joylash;

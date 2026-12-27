@@ -2,8 +2,8 @@
 import * as T from 'three';
 import { A } from './assets.js';
 import { cv, scene, cam, R, daylight, sunAt, ekran, size, sun } from './sahna.js';
-import { $, S, G, P, car, mode, saqlangan, qurilmaga, almashtir, joylashuv, hNow, min, max, abs, floor, ceil, round, sin, cos, PI, hypot, clamp, random, dist, once, ochir, tugma } from './umumiy.js';
-import { People, ypxKiyim } from './people.js';
+import { $, S, G, P, car, mode, saqlangan, qurilmaga, almashtir, joylashuv, hNow, min, max, abs, floor, ceil, round, sin, cos, PI, hypot, clamp, random, dist, once, ochir, tugma, ishda } from './umumiy.js';
+import { People, ypxKiyim, kelinKiyim } from './people.js';
 import { Muhit } from './muhit.js';
 import { hudud } from './dunyo.js';
 import { PLACES, CARS, SHOPS } from './data.js';
@@ -13,11 +13,13 @@ import { hud, hudTez, maqsad, maqsadOch } from './hud.js';
 import { tovushOch, dvigatel } from './tovush.js';
 import { boshqar, qoyvor, rulTur, inp, touch, keys } from './boshqaruv.js';
 import { yur, kamera, kochir, tos, tayyor, turish, yerga } from './yurish.js';
-import { setCar, mashinaQadam, minTush, mashinaKor, vites } from './mashina.js';
+import { setCar, mashinaQadam, minTush, mashinaKor, vites, haydovchi, carM } from './mashina.js';
 import { avtobus, vitrinaQadam } from './savdo.js';
 import { sahnaQadam } from './ustaxona.js';
 import { zarraQadam } from './zarra.js';
 import { ypxQadam, ypxBekor, buz } from './ypx.js';
+import { vazifaQadam } from './vazifa.js';
+import { taksiQadam, taksiTugat, taksiSinov } from './buyurtma.js';
 import { gap, gapKamera, gapYop, suhbatlash } from './suhbat.js';
 import { musiqaQadam } from './musiqa.js';
 import { yolQadam, piyodaQadam, xodimQadam, traffic, svetofor } from './harakat.js';
@@ -34,7 +36,7 @@ import { ovoz } from './ovoz.js';
 import { ls } from './aloqa.js';
 import { KAM } from './fayl.js';
 import { giroOch, titra, giro } from './sezgi.js';
-G.net = net; G.ovoz = ovoz; G.car = car; const people = G.people = new People(scene, A.people); people.cam = cam; people.lib.ypx = ypxKiyim(people.lib.p_kastyum);
+G.net = net; G.ovoz = ovoz; G.car = car; const people = G.people = new People(scene, A.people); people.cam = cam; people.lib.ypx = ypxKiyim(people.lib.p_kastyum); people.lib.kelin = kelinKiyim(people.lib.w1);
 const beam = new T.Mesh(new T.CylinderGeometry(1.1, 1.1, 26, 20, 1, true).translate(0, 13, 0), new T.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: .38, side: T.DoubleSide, depthWrite: false })); beam.visible = false; scene.add(beam);
 /** Do'kon qaysi savdogarniki: sotuvchi kerakmi (o'yinchi do'konida yollangan bo'lsa turadi) */
 G.sotuvchiBor = n => n.p.dok === undefined || !!dokonHoli(n.p.dok) && (dokonim(S, n.p.dok) ? dokonim(S, n.p.dok).seller : net.dokonlar.get(n.p.dok)?.s);
@@ -45,7 +47,7 @@ const muhit = G.muhit = new Muhit(scene, R, { oldin: modellar, qulf, hovliUyi, d
 let ogoh = 0;
 function ehtiyoj(dt) {
   S.food = max(0, S.food - dt * .16); S.en = max(0, S.en - dt * (P.otir ? .02 : .11)); ogoh -= dt; if (ogoh < 0 && (S.food < 20 || S.en < 15)) { ogoh = 90; toast(S.food < 20 ? 'Qorningiz och' : 'Kuchingiz kam'); }
-  if (S.food <= 0 && S.en <= 0 && !mode.fall) { mode.fall = true; G.J = null; P.pose = 0; fade('Holdan toydingiz. Qo‘shnilar uyga olib kelishdi', () => { const r = bajar({ t: 'yiqil' }, true); mode.in = false; car.v = 0; car.g = 'P'; kochir(PLACES.uy.x, PLACES.uy.z); mode.fall = false; toast(r.n ? `Dori va ovqatga ${r.n} so‘m ketdi` : 'Dam oldingiz'); hud(); }); }
+  if (S.food <= 0 && S.en <= 0 && !mode.fall) { mode.fall = true; G.J = null; G.yolovchi = false; P.pose = 0; fade('Holdan toydingiz. Qo‘shnilar uyga olib kelishdi', () => { const r = bajar({ t: 'yiqil' }, true); mode.in = false; car.v = 0; car.g = 'P'; kochir(PLACES.uy.x, PLACES.uy.z); mode.fall = false; toast(r.n ? `Dori va ovqatga ${r.n} so‘m ketdi` : 'Dam oldingiz'); hud(); }); }
 }
 
 /** Kanalga tushib ketgan odam yoki mashina bir ozdan keyin oxirgi quruq joyga qaytadi */
@@ -67,7 +69,7 @@ function qadam(dt, now, rasm) {
   R.info.reset(); people.vaqtOt(dt); if (!G.playing) { const a = now * .00004 + 2.6; KO.set(-60 + sin(a) * 82, 30, 128 + cos(a) * 82); cam.position.copy(KO); cam.lookAt(-60, 8, 162); const Q = { x: -60, y: .15, z: 128 }; muhit.yur(dt, Q, cam); yolQadam(dt, { x: -60, z: 128, v: 0 }); piyodaQadam(dt, { x: -60, z: 128, v: 0 }); net.tick(dt); people.hide(0); sunAt(-60, 140); musiqaQadam(dt); R.render(scene, cam); return; }
   if (net.on) { const h = net.hours(); S.day = floor(h / 24); S.hour = h % 24; } net.tick(dt); const pause = ochiq() && !net.on; if (G.sc) { yolQadam(dt); piyodaQadam(dt); xodimQadam(dt); sahnaQadam(dt); if (!mode.in) people.hide(0); } else if (!pause) {
     boshqar(dt); if (!mode.trip) { if (!net.on) { S.hour += dt * .035; if (S.hour >= 24) { S.hour -= 24; S.day++; } } ehtiyoj(dt); mashinaQadam(dt); } if (!mode.sahna) { yolQadam(dt); piyodaQadam(dt); xodimQadam(dt); } else sayrQadam(dt);
-    if (mode.yol) net.yolovchi(dt); else if (!mode.in && !G.snap && !G.W && !G.gap) yur(dt); ypxQadam(dt); ishQadam(dt); dokonQadam(dt); joyQadam(); suv(dt); vitrinaQadam(dt);
+    if (mode.yol) net.yolovchi(dt); else if (!mode.in && !G.snap && !G.W && !G.gap) yur(dt); ypxQadam(dt); taksiQadam(dt); haydovchi(); vazifaQadam(dt); ishQadam(dt); dokonQadam(dt); joyQadam(); suv(dt); vitrinaQadam(dt);
   }
   if (G.sc) ; else if (G.snap) { suratQadam(dt); if (!G.snap) kamera(dt); } else if (G.W) yuvQadam(dt); else kamera(dt); if (G.gap) gapKamera(dt); musiqaQadam(dt); muhit.yur(pause ? 0 : dt, P, cam); net.chiz(dt); if (!pause) zarraQadam(dt, cv.height / (2 * Math.tan(cam.fov * PI / 360)), G.night);
   uT -= dt; if (uT < 0) { uT = .5; if (!mode.trip) { uyQadam(); dokonYangila(); } G.ich = !mode.sahna && !!muhit.olam.ichida(P); } hT -= dt; if (hT < 0) { hT = .12; korsat(); } mT -= dt; if (mT < 0) { mT = .18; kichik(); }
@@ -87,11 +89,11 @@ function olchov(s, now) {
 let oldingi = '';
 /** Har .12 soniyada: yaqin nuqta tugmasi, mashina tugmasi, ko'rsatkichlar */
 function korsat() {
-  G.night = daylight(mode.sahna && net.on ? clamp(S.hour, 10, 16) : S.hour); muhit.tun(G.night); hudTez(); if (G.J) hud(); const l = !mode.sahna && !mode.in && !G.J && muhit.olam.liftim(), b = l && l.men && l.ga < 0 ? liftNuqta(l) : yaqini(); G.cur = b; const a = $('act'); a.hidden = !b || !!G.sc || !!G.gap || !!G.snap || !!G.W || !!P.otir || !!G.joy; if (b && oldingi !== b.label) a.textContent = oldingi = b.label;
+  G.night = daylight(mode.sahna && net.on ? clamp(S.hour, 10, 16) : S.hour); muhit.tun(G.night); hudTez(); if (G.J) hud(); const l = !mode.sahna && !mode.in && !ishda() && muhit.olam.liftim(), b = l && l.men && l.ga < 0 ? liftNuqta(l) : yaqini(); G.cur = b; const a = $('act'); a.hidden = !b || !!G.sc || !!G.gap || !!G.snap || !!G.W || !!P.otir || !!G.joy; if (b && oldingi !== b.label) a.textContent = oldingi = b.label;
   if (P.otir) { a.hidden = false; if (oldingi !== 'Turish') a.textContent = oldingi = 'Turish'; G.cur = { fn: turish }; }
   const cb = $('carbtn'), T0 = mode.trip || G.W || G.joy || P.otir, yk = !T0 && !mode.in && !mode.yol && dist(P, car) < 4.6 && abs(P.y - car.y) < 1.5, qosh = !T0 && !mode.in && !yk && !mode.yol && net.yaqinMashina(); cb.hidden = !(mode.in || mode.yol || yk || qosh); $('hud').classList.toggle('sekin', abs(car.v) < 4 || !!mode.yol); const t = mode.in || mode.yol ? 'Tushish' : yk ? 'Mashinaga' : 'Birga yurish'; if (cb.textContent !== t) cb.textContent = t;
   const hol = $('holat'), yoqH = mode.in || !!mode.yol || !!G.snap || !!G.W || !!G.joy || P.pose === 1 || mode.fall; if (hol.hidden !== yoqH) hol.hidden = yoqH; const ho = P.otir ? P.otir.yot ? 2 : 1 : 0; if (hol.ho !== ho) { hol.ho = ho; $('otir').classList.toggle('on', ho === 1); $('yot').classList.toggle('on', ho === 2); }
-  if (G.nav && !G.J && dist(G.nav, P) < 8) { G.nav = null; hud(); } const n = nishon(); beam.visible = !!n && !G.snap && !G.joy; if (n) beam.position.set(n.x, 0, n.z);
+  if (G.nav && !(G.J && G.J.t !== 'taksi') && dist(G.nav, P) < 8) { G.nav = null; hud(); } const n = nishon(); beam.visible = !!n && !G.snap && !G.joy; if (n) beam.position.set(n.x, 0, n.z);
 }
 /** Lift ichida: qavat tanlash */
 const liftNuqta = l => ({ label: `Lift: ${l.q + 1}-qavat`, fn: () => open('Lift', `<p>Hozir ${l.q + 1}-qavatdasiz. Qaysi qavatga chiqasiz?</p><div class="btns">${l.Y.map((_, i) => `<button data-a="lift" data-k="${i}" ${i === l.q ? 'disabled' : ''}>${i + 1}</button>`).join('')}</div>`) });
@@ -119,5 +121,5 @@ async function och() {
   cv.addEventListener('webglcontextlost', () => { if (G.playing) { saqla(); net.save(true); if (net.on) once(() => sessionStorage.setItem('davom', 1)); } const q = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', q); setTimeout(() => location.reload(), 500); }; document.addEventListener('visibilitychange', q); q(); });
   addEventListener('pagehide', () => { if (G.playing) { saqla(); net.save(true); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && G.playing) { saqla(); net.save(true); dvigatel(false); } });
 }
-if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { SHOPS, svet: svetofor, gap, gapYop, suhbatlash, buz, ypxBekor, giro, titra, yerga, turish, yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });
+if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { SHOPS, taksi: taksiSinov, taksiTugat, mash: () => carM, svet: svetofor, gap, gapYop, suhbatlash, buz, ypxBekor, giro, titra, yerga, turish, yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });
 export const tayyorla = och(); requestAnimationFrame(kadr); void hypot; void clamp; void random; void PI; void once; void hudud;

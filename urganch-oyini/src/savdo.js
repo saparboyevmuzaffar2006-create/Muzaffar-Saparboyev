@@ -6,7 +6,7 @@ import { LINES, CHET } from './dunyo.js';
 import { BEKAT } from './shahar.js';
 import { yukSoni } from './qoida.js';
 import { yukJoy } from './qoida15.js';
-import { S, G, P, car, mode, abs, round, max, PI, dist, clamp, once, esc, tugma } from './umumiy.js';
+import { S, G, P, car, mode, abs, round, max, PI, dist, clamp, once, esc, tugma, ishda } from './umumiy.js';
 import { open, close, bt, row, bajar, xarid, toast, fade, fmt, short, saqla } from './ekran.js';
 import { hud } from './hud.js';
 import { setCar } from './mashina.js';
@@ -39,7 +39,7 @@ Object.assign(tugma, { garaj, salon, tanla(k) { if (mode.in && abs(car.v) > 1) r
 /** Kalit bo'yicha joy: PLACES, '#n' - n-do'kon, '@n' - n-bekat, '~x,z' - xaritadagi nuqta */
 export const joyi = k => { if (k[0] === '#') { const s = SHOPS[+k.slice(1)]; return s && { x: s.x, z: s.z, name: dokonNomi(+k.slice(1)) }; } if (k[0] === '@') { const b = BEKAT[+k.slice(1)]; return b && { x: b.x, z: b.z, name: b.n, uzoq: b.uzoq }; } if (k[0] === '~') { const [x, z] = k.slice(1).split(',').map(Number); return { x, z, name: 'Belgilangan joy' }; } return PLACES[k]; };
 export function avtobus(k) {
-  const p = joyi(k); if (!p) return; if (mode.trip) return toast('Avval uyga qayting'); if (G.J) return toast('Avval ishni tugating'); if (mode.in && abs(car.v) > 4) return toast('Avval to‘xtang'); if (mode.yol) G.net.tush(); close();
+  const p = joyi(k); if (!p) return; if (mode.trip) return toast('Avval uyga qayting'); if (ishda()) return toast('Avval ishni tugating'); if (mode.in && abs(car.v) > 4) return toast('Avval to‘xtang'); if (mode.yol) G.net.tush(); close();
   fade(`Avtobus: ${p.name}`, () => { if (mode.in) { mode.in = false; car.v = 0; car.g = 'P'; } bajar({ t: 'avtobus', uzoq: p.x < -800 || P.x < -800 }); G.camP = .3; kochir(p.x, p.z, P.r); G.nav = null; hud(); saqla(); });
 }
 export const bekat = () => open('Avtobus bekati', `<p>Shahar ichida ${fmt(BUS)} so‘m, Xivaga ${fmt(BUS_XIVA)} so‘m. Avtobus darrov olib boradi.</p>` + BEKAT.map((b, i) => [b, i, dist(b, P)]).filter(b => b[2] > 40).sort((a, b) => a[2] - b[2]).map(([b, i, d]) => row(b.n, d > 1000 ? `${(d / 1000).toFixed(1).replace('.', ',')} km` : `${round(d / 10) * 10} m`, bt('bus', short(b.uzoq || P.x < -800 ? BUS_XIVA : BUS), '@' + i))).join(''));

@@ -1,4 +1,5 @@
 // Matnli chat (yaqin, do'stlar, shaxsiy, shahar), o'yinchi kartasi, do'stlar, bloklanganlar va shikoyat
+import { sovgalar } from './qoida15.js';
 import { $, S, G, P, esc, round, hypot, tugma } from './umumiy.js';
 import { N, yubor, nomi, dostmi, soat } from './aloqa.js';
 import { open, close, ochiq, toast, bt, row, bajar } from './ekran.js';
@@ -8,7 +9,7 @@ import { sound } from './tovush.js';
 const MAX = 80, T = { y: [], d: [], s: [] }, X = new Map, C = $('chat'), F = $('feed'); let tur = 'y', kim = null, suh = null, yangi = 0, oqT = 0;
 const yash = p => S.hid.includes(p), ok = () => !C.hidden, vaqt = t => { const d = new Date(t), h = new Date(soat()); return (d.toDateString() === h.toDateString() ? '' : `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')} `) + `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 /** O'qilmaganlar soni: chat tugmasida va telefonda */
-export function belgi() { const t = N.dost.filter(d => !d.ok && !d.men).length + [...N.taklif.values()].filter(v => v.t > Date.now()).length, a = yangi + N.xab, b = t + N.xab, q = (e, n) => { e.hidden = !n; e.textContent = n > 99 ? '99+' : n; }; q($('chatn'), a); q($('telb'), b); }
+export function belgi() { const t = N.dost.filter(d => !d.ok && !d.men).length + [...N.taklif.values()].filter(v => v.t > Date.now()).length, a = yangi + N.xab, b = t + N.xab + sovgalar(S), q = (e, n) => { e.hidden = !n; e.textContent = n > 99 ? '99+' : n; }; q($('chatn'), a); q($('telb'), b); }
 
 // ---------- ekrandagi qisqa xabarlar: 2-3 ta, bir necha soniya ----------
 function lenta(m) {

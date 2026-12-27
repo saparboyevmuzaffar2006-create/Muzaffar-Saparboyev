@@ -14,9 +14,10 @@ import { sound } from './tovush.js';
 import { inp } from './boshqaruv.js';
 import { minTush } from './mashina.js';
 import { avtobus } from './savdo.js';
+import { taksiTugat, taksiTugma, taksiYozuvi, taksiHaq } from './buyurtma.js';
 export const charchagan = () => { if (S.food < 6) return toast('Och qoldingiz. Avval ovqatlaning'), true; if (S.en < 6) return toast('Charchadingiz. Uxlang yoki dam oling'), true; return false; };
 export const sarf = n => { S.en = max(0, S.en - n); S.food = max(0, S.food - n * .5); };
-const boshla = J => { if (charchagan()) return false; if (mode.in) { minTush(); if (mode.in) return false; } close(); G.nav = null; G.J = J; hud(); return true; };
+const boshla = J => { if (G.J?.t === 'taksi') { if (G.J.o) { toast('Avval taksi buyurtmasini tugating'); return false; } taksiTugat(); } if (charchagan()) return false; if (mode.in) { minTush(); if (mode.in) return false; } close(); G.nav = null; G.J = J; hud(); return true; };
 export const tugat = t => { if (G.W) yuvTugat(); G.J = null; P.pose = 0; G.nav = null; if (t) toast(t); hud(); };
 
 // ---------- hammollik: yuk mashinasidan rastalarga ----------
@@ -28,7 +29,7 @@ const qovQoy = i => { const m = qov[i]; D.position.set(m.x, .52, m.z); D.rotatio
 for (let i = 0; i < QN; i++) { qov.push({ x: 141 + random() * 38, z: -152 - floor(random() * 7) * 4, t: 0 }); qovQoy(i); }
 const ARAVA = { x: 150, z: -142.2 }, dala = () => boshla({ t: 'dala', have: 0 }) && toast('Sariq qovunlarni tering va aravaga olib boring');
 // ---------- kuryer ----------
-const kuryer = () => { const L = HOVLILAR.map((h, n) => ({ n, x: h.gx, z: h.gz, d: abs(h.gx - P.x) + abs(h.gz - P.z) })).filter(h => h.d > 170 && h.d < 620 && h.n !== S.uy.no), h = L[floor(random() * L.length)], k = charchagan() || !h; if (k) return; close(); G.nav = null; G.J = { t: 'kuryer', x: h.x, z: h.z, m: round(h.d), time: h.d / 9 + 28, uy: h.n + 1, item: ['Issiq lavash', 'Kiyim', 'Dori', 'Gul', 'Telefon'][floor(random() * 5)] }; toast(`${G.J.item}: ${h.n + 1}-hovliga yetkazing`); hud(); };
+const kuryer = () => { if (G.J?.t === 'taksi') { if (G.J.o) return toast('Avval taksi buyurtmasini tugating'); taksiTugat(); } const L = HOVLILAR.map((h, n) => ({ n, x: h.gx, z: h.gz, d: abs(h.gx - P.x) + abs(h.gz - P.z) })).filter(h => h.d > 170 && h.d < 620 && h.n !== S.uy.no), h = L[floor(random() * L.length)], k = charchagan() || !h; if (k) return; close(); G.nav = null; G.J = { t: 'kuryer', x: h.x, z: h.z, m: round(h.d), time: h.d / 9 + 28, uy: h.n + 1, item: ['Issiq lavash', 'Kiyim', 'Dori', 'Gul', 'Telefon'][floor(random() * 5)] }; toast(`${G.J.item}: ${h.n + 1}-hovliga yetkazing`); hud(); };
 
 // ---------- moyka: haqiqiy 3D mashinani barmoq bilan yuvish ----------
 const MX = 90.5, MZ = 134.4, nur = new T.Raycaster, spr = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(new Float32Array(180), 3)), new T.PointsMaterial({ color: 0xffffff, size: .07, transparent: true, opacity: .85 })); spr.visible = spr.frustumCulled = false; scene.add(spr);
@@ -45,10 +46,11 @@ export function ishqala(e) {
 export function yuvQadam(dt) { const W = G.W; W.a += (inp.x * 1.6 + (W.id == null ? .22 : 0)) * dt; const R = cam.aspect < 1 ? 7.6 : 5.3; cam.position.set(MX + sin(W.a) * R, 2.5, MZ + cos(W.a) * R * .92); cam.lookAt(MX, .75, MZ); W.t -= dt; spr.visible = W.t > 0; if (spr.visible) { const a = spr.geometry.attributes.position; for (let i = 0; i < 60; i++) a.setXYZ(i, W.hit.x + (random() - .5) * .7, W.hit.y + (random() - .5) * .6, W.hit.z + (random() - .5) * .7); a.needsUpdate = true; } }
 function yuvTugat() { const W = G.W; if (!W) return; scene.remove(W.m); W.m.userData.yoq = true; W.pm.geometry.dispose(); G.W = null; spr.visible = false; G.birinchi = true; }
 /** Ish tugmasi ("Bekor qilish" / "Keyingi mashina") */
-export const ishTugma = () => { if (G.W?.end) return yuv(); tugat('Ish to‘xtatildi'); };
+export const ishTugma = () => { if (G.J?.t === 'taksi') return taksiTugma(); if (G.W?.end) return yuv(); tugat('Ish to‘xtatildi'); };
 
 // ---------- ko'rsatkich, nuqtalar va qadam ----------
 export function ishYozuvi() {
+  if (G.J.t === 'taksi') return taksiYozuvi();
   const J = G.J, W = G.W, vaqt = `${floor(J.time / 60)}:${String(floor(J.time % 60)).padStart(2, '0')}`;
   return { hammol: () => ['Hammollik', (J.on ? 'Qutini rastaga qo‘ying' : 'Yuk mashinasidan quti oling') + `. Qoldi: ${J.left}`, 'Bekor qilish'], dala: () => ['Qovun dalasi', `Qo‘lingizda ${J.have} / 6 qovun. Aravaga olib boring`, 'Ishni tugatish'], yuv: () => ['Avtomoyka', W?.end ? 'Mashina toza. Keyingisini yuvasizmi?' : `Tozalik: ${W ? round((1 - W.left / W.all) * 100) : 0}%`, W?.end ? 'Keyingi mashina' : 'Tugatish'], kuryer: () => ['Kuryerlik', J.time > 0 ? `${J.item}, ${J.uy}-hovli: ${vaqt} qoldi, haqi ${fmt(HAQ.kuryer(S, J.m))}` : `${J.item}: kechikdingiz, yarim haq`, 'Bekor qilish'] }[J.t]();
 }
@@ -65,6 +67,6 @@ export function ishQadam(dt) {
 // ---------- ish topish ----------
 const taklif = (t, p, k) => open(t, `<p>${p}</p>${bt(k, 'Ishni boshlash')}`);
 export const ISHLAR = { bozor: () => taklif('Bozorda hammollik', `6 ta qutini rastalarga tashing. Har biriga ${fmt(HAQ.quti(S))}, oxirida yana ${fmt(HAQ.qutiOxir(S))} so‘m.`, 'hammol'), dala: () => taklif('Qovun dalasi', `Sariq qovunlarni terib aravaga olib boring. Bir martada 6 ta ko‘tarasiz, har biriga ${fmt(HAQ.qovun(S))} so‘m.`, 'dala'), kuryer: () => taklif('Tezkor kuryer', 'Buyurtmani manzilga yetkazing. Vaqtida borsangiz to‘liq haq, kechiksangiz yarmi beriladi.', 'kuryer'), moyka: yuv };
-export const ishTop = () => open('Ish topish', `<p>Avtobus darrov olib boradi, mashinangiz joyida qoladi (telefondan chaqirasiz).</p>` + [['bozor', 'Hammollik', `Har safar ${fmt(HAQ.quti(S) * 6 + HAQ.qutiOxir(S))} so‘m`], ['kuryer', 'Kuryerlik', 'Buyurtmaga 120–270 ming so‘m, mashina kerak'], ['moyka', 'Mashina yuvish', `Bitta mashina ${fmt(HAQ.yuvish(S))} so‘m`], ['dala', 'Qovun terish', `Bitta qovun ${fmt(HAQ.qovun(S))} so‘m`]].map(([k, n, t]) => row(n, t, `<div class="btns">${bt('bus', 'Avtobus', k)}${bt('go', 'Yo‘l', k, 0, 1, 'alt')}</div>`)).join(''));
+export const ishTop = () => open('Ish topish', `<p>Avtobus darrov olib boradi, mashinangiz joyida qoladi (telefondan chaqirasiz).</p>` + row('Taksi', taksiHaq(), `<div class="btns">${bt('taksi', 'Ochish')}</div>`) + [['bozor', 'Hammollik', `Har safar ${fmt(HAQ.quti(S) * 6 + HAQ.qutiOxir(S))} so‘m`], ['kuryer', 'Kuryerlik', 'Buyurtmaga 120–270 ming so‘m, mashina kerak'], ['moyka', 'Mashina yuvish', `Bitta mashina ${fmt(HAQ.yuvish(S))} so‘m`], ['dala', 'Qovun terish', `Bitta qovun ${fmt(HAQ.qovun(S))} so‘m`]].map(([k, n, t]) => row(n, t, `<div class="btns">${bt('bus', 'Avtobus', k)}${bt('go', 'Yo‘l', k, 0, 1, 'alt')}</div>`)).join(''));
 Object.assign(tugma, { hammol, dala, kuryer, yuv, ishlar: ishTop, bus: k => avtobus(k) });
 void PLACES; void dist; void min; void car; void cos;

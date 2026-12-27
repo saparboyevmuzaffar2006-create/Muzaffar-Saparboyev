@@ -6,7 +6,7 @@ import { XIVA, REGISTON, KALON } from './dunyo.js';
 import { A, safarYuk } from './assets.js';
 import { buildTrip } from './trips.js';
 import { sahnaMat } from './eski.js';
-import { $, S, G, P, car, mode, sin, cos, abs, min, max, PI, atan2, random, dist, once, tugma } from './umumiy.js';
+import { $, S, G, P, car, mode, sin, cos, abs, min, max, PI, atan2, random, dist, once, tugma, ishda } from './umumiy.js';
 import { open, close, bajar, xarid, toast, fade, kirim } from './ekran.js';
 import { sound } from './tovush.js';
 import { hud } from './hud.js';
@@ -42,6 +42,6 @@ export function suratQadam(dt) {
 }
 export function safarNuqtalari() { const t = mode.trip, l = t.joy.map((j, i) => ({ x: j.x, z: j.z, r: 3, label: 'Suratga tushish', fn: () => surat(i), i })).filter(p => !t.shot.includes(p.i)); l.push({ x: t.esd[0], z: t.esd[1], r: 4.5, label: 'Esdalik olish', yon: 1, fn: esdalik }); return l; }
 const esdalik = () => { const t = mode.trip, e = S.safar?.e || 0, c = TRIPS[t.id].souv * 5; open('Esdaliklar', `<p>5 dona ${fmt(c)} so‘m. Urganchdagi do‘koningizda donasi 150 000 so‘mdan sotiladi.</p><p>Olingan: ${e} / 4 quti</p><button data-a="esdalik" ${e >= 4 ? 'disabled' : ''}>Sotib olish</button>`); };
-Object.assign(tugma, { safarQ: k => { close(); safarga(k, true); }, chipta(k) { if (G.J) return toast('Avval ishni tugating'); if (xarid({ t: 'chipta', k })) safarga(k); }, esdalik() { if (xarid({ t: 'esdalik' })) esdalik(); }, qayt: () => { close(); safarTugat(); } });
+Object.assign(tugma, { safarQ: k => { close(); safarga(k, true); }, chipta(k) { if (ishda()) return toast('Avval ishni tugating'); if (xarid({ t: 'chipta', k })) safarga(k); }, esdalik() { if (xarid({ t: 'esdalik' })) esdalik(); }, qayt: () => { close(); safarTugat(); } });
 /** Kichik sahnadagi odamlar */
 export function sayrQadam(dt) { const s = mode.sahna; if (!s) return; mode.trip.folk.forEach((f, i) => { f.w -= dt; if (f.w < -5) { f.w = random() * 4; f.a = random() * 6.3; } const mv = f.w < 0; if (mv) { f.x += sin(f.a) * 1.3 * dt; f.z += cos(f.a) * 1.3 * dt; f.ph += dt * 5.4; if (abs(f.x) > 30 || f.z > 48 || f.z < -14) f.a = atan2(-f.x, 15 - f.z); s.solids.push(f, .4); } G.people.set(i + 1, f.x, 0, f.z, f.a, f.ph, mv ? .65 : 0, !mv && i % 4 === 0 ? 2 : 0); if (G.snap && dist(f, P) < 9) G.people.hide(i + 1); }); }

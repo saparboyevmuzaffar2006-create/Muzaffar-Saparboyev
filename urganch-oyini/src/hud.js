@@ -24,7 +24,7 @@ export function hud() {
   if (mode.trip) { c = mode.trip.name; t = mode.trip.shot.length < 3 ? `Suratga tushing: ${mode.trip.shot.length} / 3` : 'Rasmlar tayyor. Esdalik oling yoki uyga qayting'; btn = 'Uyga qaytish'; }
   else if (G.J) [c, t, btn] = ishYozuvi();
   else { const g = maqsad(); t = g[0]; if (g[1] && G.nav !== PLACES[g[1]]) btn = 'Yo‘l'; else if (!g[1]) btn = 'Ish topish'; }
-  const ish = !!(G.J || mode.trip); $('task').classList.toggle('ish', ish); if (ish) { mqK = 'ish'; clearTimeout(mqT); $('task').classList.remove('mini'); } else if (mqK !== t && G.playing) { mqK = t; maqsadOch(true); } $('tcap').textContent = c; $('ttext').textContent = t; tb.hidden = !btn; tb.textContent = btn; $('task').hidden = !!G.joy;
+  const ish = !!(G.J || mode.trip); $('task').classList.toggle('ish', ish); $('toast').classList.toggle('yon', ish); if (ish) { mqK = 'ish'; clearTimeout(mqT); $('task').classList.remove('mini'); } else if (mqK !== t && G.playing) { mqK = t; maqsadOch(true); } $('tcap').textContent = c; $('ttext').textContent = t; tb.hidden = !btn; tb.textContent = btn; $('task').hidden = !!G.joy;
 }
 /** Tez o'zgaradigan ko'rsatkichlar: soat, tezlik, vites */
 export function hudTez() {

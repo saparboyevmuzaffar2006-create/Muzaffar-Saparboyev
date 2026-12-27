@@ -87,6 +87,15 @@ function oynaMat(id) { // faqat oyna joylari qoladi: shaffof, qiya qaralganda os
   m.customProgramCacheKey = () => 'oyna' + !!A.mir; return m;
 }
 const quti = (r, a, e = .45, k = 14) => { const g = new T.SphereGeometry(1, k + 6, k), p = g.attributes.position, f = v => Math.sign(v) * Math.pow(Math.abs(v), e); for (let i = 0; i < p.count; i++) p.setXYZ(i, f(p.getX(i)), f(p.getY(i)), f(p.getZ(i))); g.scale(...r); g.computeVertexNormals(); return g.translate(...a); };
+/** O'rindiqlar (mashina o'lchovida): haydovchi, oldingi o'ng, orqa o'ng, orqa chap. [x, o'tirish balandligi, z, odam o'lchovi] */
+function orinlar(A) { const sx = A.mir ? (A.W - .12) / 1.615 : 1, sy = A.mir ? A.H / 1.514 : 1, M = A.mir ? A.mir[2] + .66 : A.wz[0], bir = A.one, sz = !A.mir || bir ? 1 : Math.min(1, (M + A.L / 2 - .5) / 3.05), z0 = M - (bir ? 1.12 : 1.42), q = (x, z) => [x * sx, .5 * sy, A.mir ? M + (z - M) * sz : z, 1]; return [q(.37, z0 - .06), q(-.37, z0 - .06), ...(bir ? [] : [q(-.36, z0 - .98), q(.36, z0 - .98)])]; }
+const nurY = new T.Raycaster, nV = new T.Vector3, PAST = new T.Vector3(0, -1, 0);
+/** Kuzov ustining balandligi, mashina o'lchovida (tepadan pastga nur). Kuzov hali kelmagan bo'lsa null */
+export function kuzovUsti(m, x, z) { const b = m.children[0]; if (!b?.geometry) return null; m.updateMatrixWorld(true); nurY.set(nV.set(x, 3, z).applyMatrix4(m.matrixWorld), PAST); const h = nurY.intersectObject(b, false)[0]; return h ? m.worldToLocal(h.point.clone()).y : null; }
+/** O'rindiqda o'tirgan odamning joyi [x, y, z, o'lchov]: boshi tomga tegmaydi. 0 haydovchi, 1 oldingi o'ng, 2 orqa o'ng, 3 orqa chap */
+export function orin(m, i) {
+  const u = m?.userData; if (!u?.orin) return null; u.orinT ||= u.orin.map(([x, y, z]) => { const R = [.06, -.04, -.14].map(d => kuzovUsti(m, x * .82, z + d)).filter(v => v > 1.05), r = R.length ? Math.min(...R) : u.orinH; if (R.length) u.orinH = r; const t = (r || 1.35) - .05, q = Math.max(.4, Math.min(y, t - .9)); return [x, q, z, Math.max(.78, Math.min(1, (t - q) / .9))]; }); return u.orinT[i] || null;
+}
 function salon(A) { // o'rindiqlar, panel, rul. Rul chapda (+X)
   const L = [], sx = A.mir ? (A.W - .12) / 1.615 : 1, sy = A.mir ? A.H / 1.514 : 1, M = A.mir ? A.mir[2] + .66 : A.wz[0], bir = A.one, sz = !A.mir || bir ? 1 : Math.min(1, (M + A.L / 2 - .5) / 3.05), ad = (g, c, m = 0) => L.push(fin(A.mir ? g.translate(0, 0, -M).scale(sx, sy, sz).translate(0, 0, M) : g, 3, c, m)), z0 = M - (bir ? 1.12 : 1.42);
   const orin = (x, z, w) => { ad(quti([w, .09, .27], [x, .44, z + .05]), .075); ad(quti([w, .33, .075], [0, 0, 0]).rotateX(-.24).translate(x, .77, z - .27), .075); };
@@ -103,7 +112,7 @@ export function avtoMesh(id, color, oz = false) {
 }
 function toldir(o, id, color, oz) { // g'ildiraklar alohida aylanadi va buriladi
   const g = avtoGeo(id), k = ID[id], A = lib[k], m = avtoMat(id, color, true), om = oynaMat(id), b = new T.Mesh(g.paint, m); b.castShadow = b.receiveShadow = true; o.add(b); o.userData.w = joy(A).map(j => { const h = new T.Group, w = new T.Mesh(g.wheel, m), r = new T.Group; w.rotation.y = j.s < 0 ? PI : 0; r.add(w); h.add(r); h.position.set(j.x, A.wr, j.z); h.userData = { f: j.f }; w.castShadow = true; o.add(h); return h; });
-  const ich = new T.Mesh(g.ich, m), oy = new T.Mesh(A.g[0], om); oy.renderOrder = 2; o.add(ich, oy);
+  const ich = new T.Mesh(g.ich, m), oy = new T.Mesh(A.g[0], om); oy.renderOrder = 2; o.add(ich, oy); o.userData.orin = orinlar(A); o.userData.tepa = A.H || A.g[0].boundingBox?.max.y;
   if (oz) m.userData.u.tun = ozTun;
   if (oz) { const qoy = () => { m.userData.u.rasm.value = katta.map; m.userData.u.niqob.value = katta.mask; }; if (katta?.k === k) qoy(); else Promise.all([rasm(k, 1), rasm(k + '_m')]).then(([map, mask]) => { if (o.userData.yoq || katta?.k === k) { map.dispose(); mask.dispose(); if (!o.userData.yoq) qoy(); return; } tozala(); katta = { k, map, mask }; qoy(); }).catch(() => {}); }
   o.userData.yur = (d, st = 0, t = 0) => { for (const h of o.userData.w) { h.children[0].rotation.x = (h.children[0].rotation.x + d / A.wr) % (2 * PI); if (h.userData.f) h.rotation.y = st; } m.userData.u.tormoz.value += (t - m.userData.u.tormoz.value) * .3; }; o.userData.holat = (k, z) => { m.userData.u.kir.value = k; m.userData.u.zar.value = z; }; if (o.userData.hol0) o.userData.holat(...o.userData.hol0); return o;

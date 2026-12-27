@@ -29,6 +29,13 @@ export const ZAKAZ = {
   mort: { name: 'Mo‘rt yuk', note: 'Sopol idishlar: har bir zarba va keskin tormoz haqdan ayiradi', pay: 2, vaqt: 1.8, ehtiyot: 2.6, d: 3, maxs: 1 },
   toy: { name: 'To‘y karvoni', note: 'Bezatilgan mashinada kelin-kuyovni to‘yxonaga olib boring. Mashina toza bo‘lsin, 50 dan oshmang: karvon ortda qolib ketadi', pay: 2.8, vaqt: 1.9, ehtiyot: 2, d: 4, maxs: 1 },
 };
+/** Yo'lovchi turlari: pay - haq, vaqt - sabri, ehtiyot - zarbaga sezgirligi, ovoz - gap yozuvlari, gu - "voy" va "rahmat" ovozi */
+export const YOLOVCHI = {
+  rush: { pay: 1.25, vaqt: .85, ehtiyot: .7, gu: 'M' }, buvi: { pay: 1, vaqt: 1.6, ehtiyot: 1.8, gu: 'B' }, tal: { pay: .9, vaqt: 1.2, ehtiyot: .6, gu: 'F' }, say: { pay: 1.2, vaqt: 1.4, ehtiyot: 1.1, gu: 'M' }, boz: { pay: 1.1, vaqt: 1.3, ehtiyot: 1.3, gu: 'M' },
+};
+/** Taksi toifasi: [mashina narxi shundan boshlab, nomi, haq koeffitsiyenti] */
+export const TOIFA = [[0, 'Ekonom', 1], [12e6, 'Komfort', 1.12], [28e6, 'Biznes', 1.3]];
+export const SAVDO = 1.12; // ko'chada savdolashib kelishilgan ustama
 export const YULDUZ = [0, .4, .65, .85, 1, 1.15];
 
 /** Kunlik vazifalar: [hisoblagich, nechta, matn, mukofot, do'kon kerakmi] */

@@ -4,8 +4,9 @@ import { scene, cam } from './sahna.js';
 import { carMesh, carGeo } from './cars.js';
 import { avtoBor, avtoMat, loadAvto } from './avto.js';
 import { CARS, CLOTHES } from './data.js';
-import { $, S, G, P, mode, sin, cos, abs, min, max, hypot, exp, wrap, clamp, PI } from './umumiy.js';
+import { $, S, G, P, car, mode, sin, cos, abs, min, max, hypot, exp, wrap, clamp, PI } from './umumiy.js';
 import { yerda, tos } from './yurish.js';
+import { carM, orinQoy } from './mashina.js';
 const ASOS = 100, JOY = 28, MIK = '<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>', V = new T.Vector3;
 /** Uzoq safar sahnalari raqami (0 - shahar va uning atrofi): bir joyga borganlar o'sha yerda ham bir-birini ko'radi */
 export const SAHNA = { toshkent: 1, istanbul: 2, dubay: 3, parij: 4 }, sahnam = () => mode.sahna ? SAHNA[mode.trip?.id] || 9 : 0;
@@ -43,13 +44,20 @@ export function odamYur(dt) {
     if (o.kor && !mode.sahna) { if (o.m === 1) mash.push(o); else if (o.cp && hypot(o.cp.x - P.x, o.cp.z - P.z) < 190) mash.push(o.cp); }
   }
 }
+/** Kimningdir mashinasida ketayotgan o'yinchi: o'sha mashinaning bo'sh o'rindig'iga o'tiradi. o bo'lmasa - o'zim */
+let orinB = new Map; const JO = [1, 3, 2]; function yolda(o) {
+  let m = null, q = null, id = 0; const x = o ? o.x : P.x, z = o ? o.z : P.z; if (o && mode.in && hypot(car.x - x, car.z - z) < 3) { m = carM; q = car; } else for (const b of odamlar.values()) if (b.m === 1 && b.kor && hypot(b.x - x, b.z - z) < 3 && b.cm?.userData.y?.visible) { m = b.cm.userData.y; q = { x: b.x, y: b.y, z: b.z, h: b.r }; id = b.no; break; } if (!m) return false;
+  const L = orinB.get(id) || orinB.set(id, new Set(m === carM ? (G.yolovchi ? G.J.o.Y.map(y => y[1] + 1) : []) : [])).get(id), i = JO.find(i => !L.has(i)); if (!i) return false; L.add(i); return orinQoy(o ? o.slot : 0, o ? o.out : S.outfit, m, q, i);
+}
 /** Har kadrda kameradan keyin: gavda, mashina va ism */
 export function odamChiz(dt) {
-  if (!odamlar.size) return; cam.updateMatrixWorld(); const W = innerWidth, H = innerHeight, Y = []; let n = 0;
+  if (!odamlar.size) return; orinB = new Map; if (mode.yol) yolda(null); cam.updateMatrixWorld(); const W = innerWidth, H = innerHeight, Y = []; let n = 0;
   for (const o of odamlar.values()) {
     if (o.x === null) continue; const d = hypot(o.x - P.x, o.z - P.z), hay = o.m === 1, c = o.cp; let mk = false;
     if (o.kor && !mode.sahna && (hay ? d < 230 : c && hypot(c.x - P.x, c.z - P.z) < 190)) { if (!o.cm) scene.add(o.cm = new T.Group); mashLod(o.cm, o, hay ? d : hypot(c.x - P.x, c.z - P.z)); mk = true; if (hay) { o.cm.position.set(o.x, o.y, o.z); o.cm.rotation.y = o.r; if (abs(o.yo) < 4 && o.cm.userData.y?.visible) o.cm.userData.y.userData.yur?.(o.yo, clamp(o.sp > 1 ? o.w * 2.4 / o.sp : 0, -.5, .5), 0); } else { if (c.y === null || (o.tos -= dt) < 0) { o.tos = 1; c.y = yerda(c.x, c.z, 1.2); } o.cm.position.set(c.x, c.y, c.z); o.cm.rotation.y = c.h; } } if (o.cm) o.cm.visible = mk;
-    if (o.slot >= 0) { if (o.kor && !hay && o.m !== 6 && d < 130) { const s = o.sp, ot = o.m === 4 || o.m === 5 || o.m === 7; if (!ot) o.ph += min(s, 6.5) * dt * (s > 3.6 ? 1.75 : 2.3); G.people.set(o.slot, o.x, o.y, o.z, o.r, o.ph, ot || s < .12 ? 0 : s < 3.4 ? s / 5 : clamp(s / 4.4, .7, 1.3), o.m === 3 ? 1 : ot ? o.m : 0); } else G.people.hide(o.slot); }
+    // rulda yoki yo'lovchi o'rindig'ida: yaqindagi mashina oynasidan ko'rinadi
+    const sal = o.slot >= 0 && o.kor && d < 34 && !mode.sahna && (hay ? mk && o.cm.userData.y?.visible && orinQoy(o.slot, o.out, o.cm.userData.y, { x: o.x, y: o.y, z: o.z, h: o.r }, 0) : o.m === 6 && yolda(o));
+    if (sal) ; else if (o.slot >= 0) { if (o.kor && !hay && o.m !== 6 && d < 130) { const s = o.sp, ot = o.m === 4 || o.m === 5 || o.m === 7; if (!ot) o.ph += min(s, 6.5) * dt * (s > 3.6 ? 1.75 : 2.3); G.people.set(o.slot, o.x, o.y, o.z, o.r, o.ph, ot || s < .12 ? 0 : s < 3.4 ? s / 5 : clamp(s / 4.4, .7, 1.3), o.m === 3 ? 1 : ot ? o.m : 0); } else G.people.hide(o.slot); }
     // ism: yaqinda, devor ortida emas
     const e = o.el; let ko = o.kor && d < (hay ? 60 : 38); if (ko) { const h = o.y + (hay || o.m === 6 ? CARS[o.car].H + .4 : o.m === 5 ? 1.25 : o.m === 7 ? .7 : o.m === 4 ? 1.1 : 2.02); if ((o.dv = (o.dv ?? 0) - dt) < 0) { o.dv = .25 + n * .013; o.dev = !mode.sahna && tos().nur(cam.position.x, cam.position.y, cam.position.z, o.x, h - .3, o.z, .02) < .97; } V.set(o.x, h, o.z).project(cam); ko = !o.dev && V.z < 1 && abs(V.x) < 1.02 && abs(V.y) < 1.02;
       if (ko) { const x = (V.x + 1) * W / 2; let y = (1 - V.y) * H / 2; for (const q of Y) if (abs(q[0] - x) < 70 && abs(q[1] - y) < 17) y = q[1] - 18; Y.push([x, y]); e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; e.style.opacity = clamp(1.5 - d / 30, .4, 1).toFixed(2); } } if (e.hidden === ko) e.hidden = !ko; n++;

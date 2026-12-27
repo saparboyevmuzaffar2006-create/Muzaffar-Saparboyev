@@ -27,6 +27,8 @@ export const P = { x: S.pos[0], z: S.pos[1], y: S.pos[5] ?? .15, r: 0, v: 0, vy:
 export const car = { x: S.pos[2], z: S.pos[3], h: S.pos[4], y: 0, v: 0, vl: 0, w: 0, st: 0, gas: 0, brk: 0, g: 'P', qol: 0, pt: 0, rl: 0 };
 /** playing: o'yin boshlangan; J: ish; W: moyka; nav: tanlangan manzil; joy: jihoz qo'yish; night: tun ulushi */
 export const G = { yurdi: [0, 0], sc: null, havo: null, playing: false, J: null, W: null, snap: null, joy: null, nav: null, night: 0, birinchi: true, silkin: 0, camY: 0, camP: .3, camFree: 0, camD: 4, muhit: null, net: null, people: null, cur: null };
+/** Hozir boshqa ish bilan band: taksida yo'lovchi kutib turgan paytda servis, savdo va hokazo mumkin */
+export const ishda = () => !!G.J && !(G.J.t === 'taksi' && !G.J.o);
 export const hNow = () => S.day * 24 + S.hour;
 export const joylashuv = () => { if (!mode.trip) S.pos = [round(P.x * 100) / 100, round(P.z * 100) / 100, round(car.x * 100) / 100, round(car.z * 100) / 100, round(wrap(car.h) * 100) / 100, round(P.y * 100) / 100]; return S.pos; };
 /** Panel tugmalari: har modul o'z amallarini shu lug'atga qo'shadi. tugma(k, n, ds) */

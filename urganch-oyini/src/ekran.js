@@ -1,4 +1,5 @@
 // Ekrandagi xabarlar, oynalar va amalni bajarish (telefonda ham, serverda ham bir xil qoida bilan)
+import { unvon } from './data15.js';
 import * as T from 'three';
 import { cam } from './sahna.js';
 import { $, S, G, P, abs, hNow, qurilmaga, joylashuv, round, tugma } from './umumiy.js';
@@ -30,7 +31,7 @@ export const saqla = () => { if (G.net.on) return; const [a, b] = G.yurdi; if (a
 export function bajar(a, jim) {
   const l = daraja(S), r = G.net.on ? G.net.amal(a) : amal(S, a, { soat: hNow(), online: false });
   if (r.er) { if (!jim) { toast(r.er); xato(); } return r; }
-  if (daraja(S) > l) { toast(`${daraja(S)}-daraja! Endi ish haqi ${round((ustama(S) - 1) * 100)}% ko‘p`); sound(523, .4, 'triangle', .15, 1046); } hud(); saqla(); return r;
+  if (daraja(S) > l) { { const d = daraja(S), u = unvon(d); toast(u[0] > l ? `${d}-daraja! Unvoningiz: ${u[1]}. Ochildi: ${u[2]}` : `${d}-daraja! Endi ish haqi ${round((ustama(S) - 1) * 100)}% ko‘p`); } sound(523, .4, 'triangle', .15, 1046); } hud(); saqla(); return r;
 }
 /** Xarid: muvaffaqiyatli bo'lsa true */
 export const xarid = a => { const r = bajar(a); if (!r.er) sound(500, .1); return !r.er; };

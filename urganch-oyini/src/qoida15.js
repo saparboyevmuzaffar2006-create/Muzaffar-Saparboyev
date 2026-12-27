@@ -1,7 +1,7 @@
 // 1.5 qoidalari: gaz va jihozlar, ta'mirlash, jarimalar, buyurtma va hikoyalar, kunlik vazifalar, bozor savdosi, bir nechta do'kon.
 // qoida.js shu faylni qo'shib oladi: bu yerda ham hamma amal telefonda va serverda bir xil ishlaydi
-import { CARS, GOODS, SHOP, SHOPT, FUEL_PRICE } from './data.js';
-import { YQ, ELEKTR, QISM, YUVISH_NARX, EVAK_NARX, QONUN, ZAKAZ, YULDUZ, VAZIFA, YUTUQ, RANG15, XIZMAT, YETKAZ_USTAMA, INKAS_HAQ, HIKOYA } from './data15.js';
+import { CARS, GOODS, SHOP, SHOPT, FUEL_PRICE, orindiq } from './data.js';
+import { YQ, ELEKTR, QISM, YUVISH_NARX, EVAK_NARX, QONUN, ZAKAZ, YULDUZ, VAZIFA, YUTUQ, RANG15, XIZMAT, YETKAZ_USTAMA, INKAS_HAQ, HIKOYA, YOLOVCHI, TOIFA, SAVDO } from './data15.js';
 const { floor, min, max, round, abs } = Math, bor = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const son = (v, a, b, d = a) => typeof v === 'number' && Number.isFinite(v) ? max(a, min(b, v)) : d, butun = (v, a, b, d) => floor(son(v, a, b, d)), yax = v => round(v * 100) / 100;
 /** Tasodif, lekin hammada bir xil: 0..1 */
@@ -57,6 +57,10 @@ export const sanoq = (s, k, n = 1) => { s.hs[k] = round(((s.hs[k] || 0) + n) * 1
 export const yutuqSon = (s, k) => k === 'biz' ? dokonlari(s).length : k === 'hik' ? Object.values(s.hik).reduce((a, b) => a + b, 0) : s.hs[k] || 0;
 /** Ko'rilmagan sovg'alar soni (telefondagi belgi uchun) */
 export const sovgalar = s => s.vz.i.filter((q, i) => VAZIFA[q] && !s.vz.o[i] && vazQism(s, i) >= VAZIFA[q][1]).length + YUTUQ.filter(y => !s.yut.includes(y[0]) && yutuqSon(s, y[1]) >= y[2]).length;
+/** Mashinaning taksi toifasi: yo'lovchi sig'masa null */
+export const toifa = k => orindiq(k) < 4 ? null : TOIFA.filter(t => CARS[k].price >= t[0]).at(-1);
+/** Buyurtma haqi. o: k - turi, m - masofa, y - baho, p - yo'lovchi turi, kech, u - ko'chada savdolashilgan */
+export const zakazHaq = (s, o, ust) => o.k === 'poyezd' && o.kech ? 0 : round((70 + o.m * .32) * ZAKAZ[o.k].pay * (o.k === 'yol' && bor(YOLOVCHI, o.p) ? YOLOVCHI[o.p].pay : 1) * (o.k === 'mort' ? 1 : toifa(s.car)?.[2] ?? 1) * YULDUZ[o.y] * (o.kech ? .6 : 1) * (o.u && o.k === 'yol' ? SAVDO : 1) * ust / 5) * 5000;
 /** O'rtacha baho */
 export const reyting = s => s.hs.ybn ? s.hs.ybs / s.hs.ybn : 0;
 export const rangOchiq = (s, c, daraja) => { const r = RANG15[c]; return !!r && (r[2] ? (s.hik[r[2]] || 0) >= 3 : daraja(s) >= r[1]); };
@@ -87,10 +91,10 @@ export const AMAL15 = ({ pul, topdi, lim, TEZ, hisobla, jurnal, ustama, daraja, 
   /** i: qaysi jarima, -1 hammasi */
   jartol(s, a, c) { if (!s.jar.length) return 'Jarimangiz yo‘q'; const L = a.i === -1 ? s.jar : [s.jar[a.i]]; if (!L[0]) return 'Jarima topilmadi'; const n = L.reduce((n, j) => n + jarSum(j, c.soat), 0); return pul(s, n, () => { s.jar = s.jar.filter(j => !L.includes(j)); sanoq(s, 'jart', L.length); return { n }; }); },
   // ---------- buyurtma va hikoya ----------
-  /** k - turi, m - masofa, y - yulduz 1..5, kech - ulgurmadi, j - qayerga */
+  /** k - turi, m - masofa, y - yulduz 1..5, kech - ulgurmadi, j - qayerga, p - yo'lovchi turi, u - savdolashilgan. ch - choychaqa: faqat 5 yulduzda, har kimga ham emas */
   zakaz(s, a, c) {
-    const z = bor(ZAKAZ, a.k) && ZAKAZ[a.k], m = butun(a.m, 0, 3000), y = butun(a.y, 1, 5); if (!z) return 'Bunday buyurtma yo‘q'; if (daraja(s) < z.d) return `Bu buyurtma ${z.d}-darajadan ochiladi`; if (!lim(c, 'kuryer', 4 + m / 24, 1)) return TEZ;
-    s.stats.jobs++; sanoq(s, z.maxs ? 'maxs' : 'yol'); sanoq(s, 'ybs', y); sanoq(s, 'ybn'); if (y === 5) sanoq(s, 'yb'); if (a.j === 'bozor' && a.k === 'yol') sanoq(s, 'bozor'); if (a.k === 'poyezd' && a.kech) return { n: 0 }; const n = round((70 + m * .32) * z.pay * YULDUZ[y] * (a.kech ? .6 : 1) * ustama(s) / 5) * 5000; return { n: topdi(s, n) };
+    const z = bor(ZAKAZ, a.k) && ZAKAZ[a.k], m = butun(a.m, 0, 3000), y = butun(a.y, 1, 5); if (!z) return 'Bunday buyurtma yo‘q'; if (daraja(s) < z.d) return `Bu buyurtma ${z.d}-darajadan ochiladi`; if (a.k !== 'mort' && !toifa(s.car)) return 'Bu mashinaga yo‘lovchi sig‘maydi'; if (!lim(c, 'kuryer', 4 + m / 24, 1)) return TEZ;
+    const kech = !!a.kech, i = s.hs.ybn || 0, n = zakazHaq(s, { k: a.k, m, y, kech, p: a.p, u: a.u }, ustama(s)), ch = y === 5 && !kech && hz(i * 17 + 3, m) < .45 ? round(n * (.05 + .1 * hz(i, m + 7)) / 1000) * 1000 : 0; s.stats.jobs++; sanoq(s, z.maxs ? 'maxs' : 'yol'); sanoq(s, 'ybs', y); sanoq(s, 'ybn'); if (y === 5) sanoq(s, 'yb'); if (a.j === 'bozor' && a.k === 'yol') sanoq(s, 'bozor'); if (!n) return { n: 0, ch: 0 }; return { n: topdi(s, n + ch) - ch, ch };
   },
   hikoya(s, a, c) { const h = bor(HIKOYA, a.k) && HIKOYA[a.k], q = h && (s.hik[a.k] || 0); if (!h || q >= h.L.length) return 'Bu hikoya tugagan'; if (daraja(s) < h.d) return `Bu mijoz ${h.d}-darajadan qo‘ng‘iroq qiladi`; const m = butun(a.m, 0, 3000); if (!lim(c, 'kuryer', 4 + m / 24, 1)) return TEZ; s.hik[a.k] = q + 1; s.stats.jobs++; sanoq(s, 'ybs', butun(a.y, 1, 5)); sanoq(s, 'ybn'); const n = topdi(s, round((90 + m * .32) * ustama(s) / 5) * 5000); if (q + 1 < h.L.length) return { n }; if (a.k === 'dilnoza') hisobla(s.qism, 'dv', 1); s.xp += 60; return { n, sovga: h.sovga }; },
   suhbat(s, a, c) { if (!lim(c, 'suh', 1, 8)) return TEZ; sanoq(s, 'suh'); s.xp += .5; },

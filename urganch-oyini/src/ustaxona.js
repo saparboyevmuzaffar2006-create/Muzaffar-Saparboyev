@@ -4,7 +4,7 @@ import { YQ, QISM, YUVISH_NARX, EVAK_NARX } from './data15.js';
 import { mh, elektr, ballon, yukJoy, yoqHol, tuzatNarx } from './qoida15.js';
 import { yukSoni } from './qoida.js';
 import { SHOXOB, USTAXONA, MOYKALAR, yaqinShox } from './joy15.js';
-import { S, G, P, car, mode, $, dist, round, floor, random, sin, cos, PI, lerp, clamp, hypot, tugma } from './umumiy.js';
+import { S, G, P, car, mode, $, dist, round, floor, random, sin, cos, PI, lerp, clamp, hypot, tugma, ishda } from './umumiy.js';
 import { cam } from './sahna.js';
 import { open, close, bt, row, toast, bajar, xarid, float } from './ekran.js';
 import { sound } from './tovush.js';
@@ -72,6 +72,6 @@ Object.assign(tugma, {
   ornat(k) { if (Math.abs(car.v) > 1) return toast('Avval to‘xtang'); if (xarid({ t: 'ornat', k })) ustaIsh(`${QISM[k].name} o‘rnatildi`, () => { }); }, yech(k) { if (xarid({ t: 'yech', k })) ustaIsh(`${QISM[k].name} yechib olindi`, () => { }); },
   tuzat() { if (Math.abs(car.v) > 1) return toast('Avval to‘xtang'); const r = bajar({ t: 'tuzat' }); if (!r.er) ustaIsh(r.h > 99 ? 'Mashinangiz yangidek' : `Pulingizga yetgancha tuzatildi: ${round(r.h)}%`, () => mashinaKir()); },
   yuvdir() { if (Math.abs(car.v) > 1) return toast('Avval to‘xtang'); const k = mh(S).k; if (xarid({ t: 'yuvdir' })) yuvSahna(k); },
-  evak() { if (mode.trip || mode.yol || G.sc) return toast('Hozir kerak emas'); if (G.J) return toast('Avval ishni tugating'); if (!xarid({ t: 'evak' })) return; close(); mashinaQoy(SO[0], .17, SO[1], 0); if (mode.in) { P.x = car.x; P.z = car.z; G.birinchi = true; } toast('Evakuator mashinani servis oldiga olib bordi'); if (!mode.in) G.nav = PLACES.servis; hud(); },
+  evak() { if (mode.trip || mode.yol || G.sc) return toast('Hozir kerak emas'); if (ishda()) return toast('Avval ishni tugating'); if (!xarid({ t: 'evak' })) return; close(); mashinaQoy(SO[0], .17, SO[1], 0); if (mode.in) { P.x = car.x; P.z = car.z; G.birinchi = true; } toast('Evakuator mashinani servis oldiga olib bordi'); if (!mode.in) G.nav = PLACES.servis; hud(); },
 });
 void sin; void hypot; void floor;

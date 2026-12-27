@@ -1,4 +1,5 @@
 // O'zaro ta'sir nuqtalari: yaqin turganda ekranda bitta tugma chiqadi
+import { taksiNishon } from './buyurtma.js';
 import { PLACES, SHOPS, CARS } from './data.js';
 import { S, G, P, car, mode, abs, hypot, dist, sin, cos } from './umumiy.js';
 import { toast, ochiq } from './ekran.js';
@@ -23,7 +24,7 @@ const YOQL = [...SHOXOB.map(s => ({ ...poi(s.k, s.r, 'Yoqilg‘i quyish', () => 
 /** Eshik oldi va ochiq joylar: mashinada ham, piyoda ham */
 const DOIM = [poi('uy', 4.5, 'Uyim', () => uyPanel()), { ...poi('bozor', 8, '', () => bozorda() ? bozorPanel('bozor') : ISHLAR.bozor()), x: PLACES.bozor.x, z: PLACES.bozor.z, get label() { return bozorda() ? 'Molni sotish' : 'Bozorda hammollik'; } }, { x: PLACES.xivabozor.x, z: PLACES.xivabozor.z, r: 5, label: 'Xiva bozori: mol sotish', fn: () => bozorPanel('xiva') }, poi('dala', 8, 'Qovun terish', () => ISHLAR.dala()), poi('kuryer', 6, 'Kuryerlik', () => ISHLAR.kuryer()), ...MOYKALAR.map(m => ({ x: m.x, z: m.z, r: 6.5, label: 'Moyka', fn: () => moyka(m) })), poi('ulgurji', 7, 'Ulgurji ombor', () => ulgurji()), poi('qurilish', 5, 'Qurilish mollari', () => qurilishMol()), ...YOQL];
 export function nuqtalar() {
-  if (G.joy || G.sc || G.gap) return []; if (mode.trip) return [...safarNuqtalari(), ...G.net.nuqtalar()]; if (G.J) return G.J.t === 'kuryer' ? [...ishNuqtalari(), ...YOQL.filter(p => abs(p.x - P.x) < 12 && abs(p.z - P.z) < 12)] : ishNuqtalari(); const L = DOIM.filter(p => abs(p.x - P.x) < 12 && abs(p.z - P.z) < 12); if (P.otir) return []; const yuk = molYuk();
+  if (G.joy || G.sc || G.gap) return []; if (mode.trip) return [...safarNuqtalari(), ...G.net.nuqtalar()]; if (G.J?.t === 'taksi' && G.J.o) return [...YOQL.filter(p => abs(p.x - P.x) < 12 && abs(p.z - P.z) < 12)]; if (G.J && G.J.t !== 'taksi') return G.J.t === 'kuryer' ? [...ishNuqtalari(), ...YOQL.filter(p => abs(p.x - P.x) < 12 && abs(p.z - P.z) < 12)] : ishNuqtalari(); const L = DOIM.filter(p => abs(p.x - P.x) < 12 && abs(p.z - P.z) < 12); if (P.otir) return []; const yuk = molYuk();
   if (yuk) for (const h of mening()) if (mashinaYaqin(h)) { const q = CARS[S.car].L / 2 + .5; L.push({ x: car.x - sin(car.h) * q, z: car.z - cos(car.h) * q, r: mode.in ? 9 : 2.6, ust: mode.in ? 3 : 0, label: 'Yukni tushirish', fn: () => yukOyna(h.no) }); }
   // do'konlar: eshik oldida
   for (let i = 0; i < SHOPS.length; i++) { const s = SHOPS[i]; if (abs(s.x - P.x) > 6 || abs(s.z - P.z) > 9) continue; const e = egasi(i); L.push({ x: s.x, z: s.z + s.f * .6, r: 3.4, label: e?.men ? yuk && mashinaYaqin(dokonim(S, i)) ? 'Yukni tushirish' : dokNomi(dokonim(S, i)) : e ? dokonNomi(i) : 'Do‘kon sotiladi', fn: () => e?.men && yuk && mashinaYaqin(dokonim(S, i)) ? yukOyna(i) : dokonPanel(i) }); }
@@ -40,5 +41,5 @@ export function nuqtalar() {
 export function yaqini() { let b = null, bd = 1e9; for (const p of nuqtalar()) { const d = dist(p, P); if (d < p.r && d - (p.ust || 0) < bd) { b = p; bd = d - (p.ust || 0); } } return b; }
 export const bos = () => { if (!G.cur || ochiq() || G.snap) return; if (mode.in && abs(car.v) > 5) return toast('Sekinlang'); G.cur.fn(); };
 /** Yo'l ko'rsatiladigan joy: ish yoki tanlangan manzil */
-export function nishon() { if (mode.trip || G.J) { const l = nuqtalar().filter(p => !p.yon && !p.yoq); if (G.J?.t === 'kuryer') return G.J; if (G.J?.t === 'dala' && G.J.have === 6) return l[0]; return l.reduce((a, b) => !a || dist(b, P) < dist(a, P) ? b : a, null); } return G.nav; }
+export function nishon() { if (G.J?.t === 'taksi') return taksiNishon(); if (mode.trip || G.J) { const l = nuqtalar().filter(p => !p.yon && !p.yoq); if (G.J?.t === 'kuryer') return G.J; if (G.J?.t === 'dala' && G.J.have === 6) return l[0]; return l.reduce((a, b) => !a || dist(b, P) < dist(a, P) ? b : a, null); } return G.nav; }
 void sin; void cos;
