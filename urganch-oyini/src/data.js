@@ -47,6 +47,19 @@ export const GOODS = {
   choy: { name: 'Choy va shirinlik', cost: 4000, sell: 8500, box: 25, tur: 'choyxona' },
   somsa: { name: 'Somsa', cost: 5000, sell: 10000, box: 20, tur: 'choyxona' },
   esdalik: { name: 'Sayohat esdaligi', cost: 0, sell: 150000, box: 5, bir: 1 },
+  // 1.5: yangi biznes turlari mollari (tartib o'zgarmasin: javon yozuvi tartib raqamiga bog'liq)
+  patir: { name: 'Patir', cost: 6000, sell: 11500, box: 20, tur: 'nonvoyxona' },
+  tort: { name: 'Tort', cost: 45000, sell: 80000, box: 4, tur: 'nonvoyxona', bir: 1 },
+  gul: { name: 'Guldasta', cost: 28000, sell: 52000, box: 8, tur: 'gulxona', bir: 1 },
+  kochat: { name: 'Tuvakdagi gul', cost: 35000, sell: 60000, box: 6, tur: 'gulxona', bir: 1 },
+  kitob: { name: 'Kitob', cost: 28000, sell: 47000, box: 12, tur: 'kitob', bir: 1 },
+  daftar: { name: 'Daftar va ruchka', cost: 4000, sell: 7500, box: 40, tur: 'kitob' },
+  sopol: { name: 'Sopol idish', cost: 40000, sell: 70000, box: 6, tur: 'hunar', bir: 1 },
+  gilam: { name: 'Qo‘l gilami', cost: 450000, sell: 680000, box: 1, tur: 'hunar', bir: 1, tal: .3 },
+  moy: { name: 'Motor moyi', cost: 55000, sell: 90000, box: 8, tur: 'avto', bir: 1 },
+  shina: { name: 'Shina', cost: 280000, sell: 415000, box: 2, tur: 'avto', bir: 1, tal: .45 },
+  stul: { name: 'Stul', cost: 120000, sell: 188000, box: 3, tur: 'mebel', bir: 1, tal: .65 },
+  kreslo: { name: 'Yumshoq kreslo', cost: 650000, sell: 940000, box: 1, tur: 'mebel', bir: 1, tal: .24 },
 };
 /** Do'kon darajalari (rasm: "Shop levels"): cap - necha quti sig'adi, rate - xaridor necha soniyada keladi */
 export const SHOP = [
@@ -56,7 +69,7 @@ export const SHOP = [
   { name: 'Xorazm peshtoqli do‘kon', price: 20e6, cap: 110, rate: 1.9 },
 ];
 /** Do'kon turlari (rasm: 6 xil ichki ko'rinish) */
-export const SHOPT = { oziq: 'Oziq-ovqat', kiyim: 'Kiyim', telefon: 'Telefon', dori: 'Dorixona', qurilish: 'Qurilish mollari', choyxona: 'Choyxona' };
+export const SHOPT = { oziq: 'Oziq-ovqat', kiyim: 'Kiyim', telefon: 'Telefon', dori: 'Dorixona', qurilish: 'Qurilish mollari', choyxona: 'Choyxona', nonvoyxona: 'Nonvoyxona', gulxona: 'Gulxona', kitob: 'Kitob do‘koni', hunar: 'Hunarmandlar do‘koni', avto: 'Avto mollar', mebel: 'Mebel do‘koni' };
 export const SHOPT_PRICE = 400000;
 export const SELLER_PRICE = 600000;
 /** Sotiladigan do'konlar dunyo rejasida: tartib raqami serverda saqlanadi */

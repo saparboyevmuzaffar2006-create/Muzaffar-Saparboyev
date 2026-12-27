@@ -28,13 +28,19 @@ export const DEVX = [{ name: 'Odatdagi devor', price: 0 }, { name: 'Oq suvoq', p
 /** Do'kon ichining o'lchami darajasi bo'yicha: w x d ichki pol, h shift, z markaz surilishi, e eshik tomoni, ex eshik o'rni */
 export const DICH = { 1: { w: 6.9, d: 8.1, h: 3.9, z: 0, e: 1, ex: 1.65 }, 2: { w: 7.3, d: 8.5, h: 4, z: 0, e: 1, ex: 1.65 }, 3: { w: 7.9, d: 8.9, h: 4.1, z: 0, e: 0, ex: 0 }, 4: { w: 8.2, d: 8.5, h: 4.5, z: -.7, e: 0, ex: 0 } };
 /** Javonlar: do'kon turi -> [nomi, turishi mumkin bo'lgan mollar (yozilmasa hammasi)]. Egasi har biriga qaysi mol turishini tanlaydi */
-const KIY = ['kiyim', 'atlas'], VIT = ['telefon', 'aksessuar', 'dori', 'vitamin', 'esdalik'], CHOY = ['choy', 'esdalik', 'non', 'somsa'];
+const KIY = ['kiyim', 'atlas'], VIT = ['telefon', 'aksessuar', 'dori', 'vitamin', 'esdalik'], CHOY = ['choy', 'esdalik', 'non', 'somsa'], NON = ['patir', 'non', 'somsa', 'tort'];
 export const JAVON = {
   oziq: [['Yon devor javoni'], ['Orqa javon'], ['Muzlatkich', ['suv', 'meva']], ['O‘rta javon, chap yuzi'], ['O‘rta javon, o‘ng yuzi']],
   kiyim: [['Devor osmasi, to‘rda', KIY], ['Devor osmasi, eshik yonida', KIY], ['O‘rtadagi stol'], ['Tik osma', KIY]],
   telefon: [['Yon devor javonlari'], ['Orqa javon'], ['Oynali peshtaxta', VIT]],
   dori: [['Kassa qarshisidagi javonlar'], ['Kassa tomondagi javonlar'], ['Orqa javonlar'], ['Oynali peshtaxta', VIT]],
   qurilish: [['Katta stellaj', ['emal', 'asbob']], ['Orqa javonlar'], ['Past tokchalar']],
+  nonvoyxona: [['Yon devor javoni', NON], ['Orqa javon', NON], ['Oynali peshtaxta', ['tort', 'somsa', 'patir']]],
+  gulxona: [['Pog‘onali tokcha', ['gul', 'kochat']], ['Orqa tokcha', ['gul', 'kochat']], ['O‘rtadagi chelaklar', ['gul']]],
+  kitob: [['Yon devor javonlari', ['kitob', 'daftar']], ['Orqa javon', ['kitob', 'daftar']], ['O‘rtadagi stol', ['kitob', 'daftar', 'esdalik']]],
+  hunar: [['Yon devor tokchalari', ['sopol', 'esdalik']], ['Orqa devor', ['gilam', 'atlas']], ['O‘rtadagi stol', ['sopol', 'esdalik']]],
+  avto: [['Shina stellaji', ['shina']], ['Orqa javon', ['moy', 'emal', 'asbob']], ['Yon javon', ['moy', 'emal', 'asbob']]],
+  mebel: [['Chap qator', ['stul', 'kreslo']], ['O‘ng qator', ['stul', 'kreslo']], ['Orqa tokcha']],
   choyxona: [['Peshtaxta', ['choy', 'somsa', 'non']], ['Peshtaxta ortidagi tokcha', CHOY], ['To‘rdagi tokcha', CHOY]],
 };
 const { PI } = Math;
