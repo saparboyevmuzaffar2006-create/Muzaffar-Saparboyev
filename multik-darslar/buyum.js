@@ -1,0 +1,2 @@
+import { rasm, NOMLAR } from './rasm.js'; import { word } from './props.js';
+const g = document.getElementById('c').getContext('2d'), Q = +(new URLSearchParams(location.search).get('dan') || 0); window.DUR = 1; window.render = () => { g.fillStyle = '#e9c79a'; g.fillRect(0, 0, 1080, 1920); NOMLAR.slice(Q).forEach((n, i) => { const x = 140 + (i % 4) * 266, y = 150 + Math.floor(i / 4) * 310; rasm(g, n, x, y, 1.05, 1.9); word(g, n, x, y + 148, 24); }); }; window.READY = true;

@@ -1,0 +1,3 @@
+import fs from 'fs'; const { openDemo, closeServer } = await import((process.env.LIB || '/home/user/lemomo-ai/lemo-opuscar') + '/core/render/page.mjs'); const D = process.argv.slice(3), dir = new URL('.', import.meta.url).pathname, B = [];
+const o = await Promise.all(D.map(async d => { const { browser, page } = await openDemo(dir, { w: 1080, h: 1920, q: 'd=' + d }); const u = await page.evaluate(() => { render(-1); const c = document.createElement('canvas'); c.width = 440; c.height = 782; c.getContext('2d').drawImage(document.getElementById('c'), 0, 0, 440, 782); return c.toDataURL('image/jpeg', .9); }); await browser.close(); return u; }));
+o.forEach((u, i) => fs.writeFileSync(`${process.argv[2]}_${D[i]}.jpg`, Buffer.from(u.split(',')[1], 'base64'))); closeServer();
