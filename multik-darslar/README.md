@@ -1,21 +1,9 @@
-# Antenatal parvarish: multik darslar
+# Antenatal parvarish — multfilm darslar
 
-"Ajdodlar izidan" uslubidagi yangi darslar. Eski piksel videolar (`pixel-videos/`) o‘rniga.
-Vertikal 1080×1920, 24 kadr/s. Hamma rasm, harakat va musiqa kod bilan yaratiladi.
+`./yig.sh 1.4` darsni boshidan yig‘adi → `tayyor/dars_1_4.mp4` va `_muqova.jpg`. `./hammasi.sh 1.2 1.3` bir nechtasini navbat bilan.
 
-- **Personajlar:** doktor (`akmal`), hamshira Nodira (`nigora`), bemor Madina (`madina`).
-- **Atama:** har doim «tashrif», «kontakt» ishlatilmaydi.
-- **Ovoz:** `pixel-videos/voice/` dagi eski yozuvlar. `ovoz/<dars>-<gap raqami>.wav` bo‘lsa, eski gap o‘rniga o‘sha olinadi.
-
-| Fayl | Vazifasi |
-|---|---|
-| `rig.js` | personajlar (yuz, qo‘l, kiyim, lab harakati) |
-| `bg.js` | fonlar: xona, eshik, tashqi, nur |
-| `props.js` | buyumlar: stol, eshik, qulf, qog‘oz, soat, belgilar |
-| `film.js` | kamera, yorug‘lik, sarlavha, subtitr, muqova |
-| `dars/<id>.js` | dars ssenariysi: sahnalar, subtitr, sarlavhalar |
-| `dars/tartib.json` | gaplar tartibi va oralig‘i |
-| `ovoz.py` | ovozni kesadi, lab jadvali va musiqani yasaydi |
-| `varaq.sh`, `yig.sh` | nazorat kadrlari, yakuniy yig‘ish |
-
-Tayyor videolar: `tayyor/`.
+- `dars/tartib.json` gaplar tartibi, yangi matn (`text`) va gapiruvchi (`who`); `dars/<id>.js` sarlavha va sahnalar; `dars/<id>.json` ni `ovoz.py` yasaydi.
+- `ovoz/<id>-NN.wav` bo‘lsa, eski ovozdagi shu gap o‘rniga ishlatiladi. `kes.py` dialog yozuvini gaplarga kesadi.
+- `sahna.js` tayyor sahnalar, `rasm.js` buyumlar (`?m=buyum` hammasini ko‘rsatadi), `rig.js` odamlar, `bg.js` fonlar, `film.js` dvigatel.
+- Tekshirish: `node varaq.mjs 1.4 varaq.jpg` (sahnalar), `./tekshir.sh 1.4 varaq.jpg` (tayyor fayl), `node muq.mjs old 1.4` (muqova).
+- `kanal/post_1_N.txt` Telegram post matnlari.
