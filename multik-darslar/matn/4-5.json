@@ -1,0 +1,444 @@
+{
+ "4.2": [
+  {
+   "who": "doktor",
+   "text": "To‘rtinchi bob, ikkinchi mavzu. Ona salomatligi va tug‘ruqdan keyingi asoratlarni aniqlash."
+  },
+  {
+   "who": "doktor",
+   "text": "Tug‘ruqdan keyingi olti hafta ona uchun nozik davr. Asoratni erta sezish hayotni saqlaydi."
+  },
+  {
+   "who": "hamshira",
+   "text": "Madina, o‘zingizni qanday his qilyapsiz?"
+  },
+  {
+   "who": "bemor",
+   "text": "Holsizman. Boshim og‘riyapti, kechasi yaxshi uxlamayapman."
+  },
+  {
+   "who": "hamshira",
+   "text": "Aytganingiz yaxshi bo‘ldi. Hozir bosimingizni, haroratingizni va qon ketishini tekshiramiz."
+  },
+  {
+   "who": "doktor",
+   "text": "Har tashrifda nima tekshiriladi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Qon bosimi, puls va harorat."
+  },
+  {
+   "who": "hamshira",
+   "text": "Qon ketishi va bachadon qisqarishi."
+  },
+  {
+   "who": "hamshira",
+   "text": "Ko‘krak, choklar va oyoqlar."
+  },
+  {
+   "who": "hamshira",
+   "text": "Kayfiyat, uyqu va ruhiy holat."
+  },
+  {
+   "who": "doktor",
+   "text": "Xavf belgilari. Bittasi bo‘lsa ham, darhol murojaat qiling!"
+  },
+  {
+   "who": "doktor",
+   "text": "Kuchli qon ketish yoki hushdan ketish."
+  },
+  {
+   "who": "doktor",
+   "text": "Kuchli bosh og‘rig‘i, ko‘z oldi xiralashishi yoki tutqanoq."
+  },
+  {
+   "who": "doktor",
+   "text": "Harorat o‘ttiz sakkiz daraja va undan yuqori, qaltirash, yomon hidli ajralma."
+  },
+  {
+   "who": "doktor",
+   "text": "Bir oyoqning og‘riqli shishishi, nafas qisishi yoki ko‘krak qafasida og‘riq."
+  },
+  {
+   "who": "doktor",
+   "text": "Ko‘krakda qizarish, og‘riqli qattiqlik va isitma."
+  },
+  {
+   "who": "doktor",
+   "text": "Uzoq davom etgan tushkunlik, yig‘loqilik va umidsizlik."
+  },
+  {
+   "who": "doktor",
+   "text": "Kimga alohida e’tibor kerak?"
+  },
+  {
+   "who": "doktor",
+   "text": "Preeklampsiya bo‘lgan ayolga: tutqanoq tug‘ruqdan keyin ham bo‘lishi mumkin. Bosim nazorati davom etadi."
+  },
+  {
+   "who": "doktor",
+   "text": "Tromboz xavfi bor ayolga: shifokor tavsiyasi bilan olti hafta kompression paypoq."
+  },
+  {
+   "who": "doktor",
+   "text": "Kayfiyati tushgan ayolga: Edinburg shkalasida o‘n ball va undan ko‘p bo‘lsa, mutaxassisga yuboriladi."
+  },
+  {
+   "who": "doktor",
+   "text": "Eslab qoling! Tug‘ruq tugadi, kuzatuv tugamadi. Kuchli qon ketish yoki tutqanoqda darhol bir yuz uchga qo‘ng‘iroq qiling."
+  },
+  {
+   "who": "doktor",
+   "text": "Keyingi mavzu: To‘rtinchi bob, uchinchi mavzu: Emizish, chaqaloq parvarishi va oilaga maslahat."
+  }
+ ],
+ "4.3": [
+  {
+   "who": "doktor",
+   "text": "To‘rtinchi bob, uchinchi mavzu. Emizish, chaqaloq parvarishi va oilaga maslahat."
+  },
+  {
+   "who": "bemor",
+   "text": "Sutim yetarlimi, bilmayapman. Suv ham berayinmi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Yo‘q, suv kerak emas. Birinchi olti oy ona sutining o‘zi yetarli."
+  },
+  {
+   "who": "doktor",
+   "text": "Emizish qoidalari."
+  },
+  {
+   "who": "doktor",
+   "text": "Tug‘ruqdan keyin birinchi bir soat ichida emizishni boshlang."
+  },
+  {
+   "who": "doktor",
+   "text": "Birinchi olti oy faqat ona suti. Suv ham, choy ham berilmaydi."
+  },
+  {
+   "who": "doktor",
+   "text": "Chaqaloq xohlaganda, kunduzi ham, kechasi ham emizing."
+  },
+  {
+   "who": "doktor",
+   "text": "Olti oydan qo‘shimcha ovqat boshlanadi. Emizish ikki yosh va undan keyin ham davom etadi."
+  },
+  {
+   "who": "doktor",
+   "text": "Chaqaloq parvarishi."
+  },
+  {
+   "who": "hamshira",
+   "text": "Chaqaloqni onasi bilan bir xonada, issiq tuting."
+  },
+  {
+   "who": "hamshira",
+   "text": "Birinchi cho‘miltirishni kamida yigirma to‘rt soatga kechiktiring."
+  },
+  {
+   "who": "hamshira",
+   "text": "Kindik quruq va toza tursin. Hech narsa surtmang."
+  },
+  {
+   "who": "hamshira",
+   "text": "Chaqaloqni ushlashdan oldin qo‘lingizni sovunlab yuving."
+  },
+  {
+   "who": "hamshira",
+   "text": "Ka vitamini, skrining va emlash haqida shifokordan so‘rang."
+  },
+  {
+   "who": "doktor",
+   "text": "Chaqaloqda xavf belgilari. Darhol murojaat qiling!"
+  },
+  {
+   "who": "doktor",
+   "text": "Emmayapti yoki juda sust."
+  },
+  {
+   "who": "doktor",
+   "text": "Nafasi tez yoki qiynalib nafas olyapti."
+  },
+  {
+   "who": "doktor",
+   "text": "Isitmasi bor, tutqanoq tutdi yoki badani sovuq."
+  },
+  {
+   "who": "doktor",
+   "text": "Birinchi kundayoq sarg‘aydi."
+  },
+  {
+   "who": "doktor",
+   "text": "Oilaga maslahat."
+  },
+  {
+   "who": "doktor",
+   "text": "Onaga dam olish va to‘yib ovqatlanishga yordam bering."
+  },
+  {
+   "who": "doktor",
+   "text": "Keyingi homiladorlikni rejalashtirishni shifokor bilan maslahatlashing."
+  },
+  {
+   "who": "doktor",
+   "text": "Eslab qoling! Ona suti, issiqlik, tozalik va oila yordami chaqaloqni himoya qiladi. To‘rtinchi bob yakunlandi!"
+  },
+  {
+   "who": "doktor",
+   "text": "Keyingi mavzu: Beshinchi bob. Kuratorlik va sifat nazorati."
+  }
+ ],
+ "5.1": [
+  {
+   "who": "doktor",
+   "text": "Beshinchi bob, birinchi mavzu. Kuratorlik monitoringi va tuzatish choralarini ishlab chiqish."
+  },
+  {
+   "who": "doktor",
+   "text": "Monitoring — xizmatni muntazam kuzatish, kamchilikni topish va o‘z vaqtida tuzatish. Maqsad aybdor qidirish emas, yordam berish."
+  },
+  {
+   "who": "doktor",
+   "text": "Kurator nimani tekshiradi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Homiladorlarning to‘qson besh foizi o‘n ikki haftagacha kuzatuvga olinganmi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Sog‘lom ayolda tug‘ruqqacha sakkizta, tug‘ruqdan keyin bitta tashrif bo‘lganmi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Har bir ayolda xavf guruhlari baholanganmi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Gravidogramma to‘ldirilganmi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Qand yuklamasi sinovi yigirma oltinchi haftada o‘tkazilganmi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Shoshilinch dorilar to‘plami tayyormi?"
+  },
+  {
+   "who": "doktor",
+   "text": "Oltita asosiy xavf guruhi."
+  },
+  {
+   "who": "doktor",
+   "text": "Preeklampsiya, qandli diabet va tromboz."
+  },
+  {
+   "who": "doktor",
+   "text": "Homila o‘sishining kechikishi, qon ketishi va erta tug‘ruq."
+  },
+  {
+   "who": "doktor",
+   "text": "Kamchilik topildi. Endi nima qilamiz?"
+  },
+  {
+   "who": "doktor",
+   "text": "Muammoni aniq yozing: nima, qayerda, nechta ayolda."
+  },
+  {
+   "who": "doktor",
+   "text": "Sababini toping: bilim, jihoz, dori yoki vaqt yetishmaydimi?"
+  },
+  {
+   "who": "doktor",
+   "text": "Chorani belgilang: kim, nima qiladi, qachongacha."
+  },
+  {
+   "who": "doktor",
+   "text": "Natijani qayta tekshiring."
+  },
+  {
+   "who": "doktor",
+   "text": "Masalan, qand yuklamasi sinovi o‘tkazilmayapti. Sababi: glyukoza kukuni yo‘q. Chora: buyurtma berish, mas’ul xodim va muddatni belgilash."
+  },
+  {
+   "who": "doktor",
+   "text": "Eslab qoling! Aniq ish, mas’ul xodim va muddat bo‘lmasa, kamchilik takrorlanadi."
+  },
+  {
+   "who": "doktor",
+   "text": "Keyingi mavzu: Beshinchi bob, ikkinchi mavzu: Dori vositalari, jihozlar va resurslarni boshqarish."
+  }
+ ],
+ "5.2": [
+  {
+   "who": "doktor",
+   "text": "Beshinchi bob, ikkinchi mavzu. Dori vositalari, jihozlar va resurslarni boshqarish."
+  },
+  {
+   "who": "doktor",
+   "text": "Dori, jihoz va xodim joyida bo‘lsa, yordam o‘z vaqtida ko‘rsatiladi."
+  },
+  {
+   "who": "doktor",
+   "text": "Ikkita shoshilinch to‘plam."
+  },
+  {
+   "who": "doktor",
+   "text": "Birinchisi: preeklampsiya va eklampsiya uchun."
+  },
+  {
+   "who": "doktor",
+   "text": "Ikkinchisi: tug‘ruqdan keyingi qon ketishi uchun."
+  },
+  {
+   "who": "hamshira",
+   "text": "Ular alohida, yozuvi bilan, hammaga ko‘rinadigan joyda turadi."
+  },
+  {
+   "who": "doktor",
+   "text": "Laboratoriya uchun nima kerak?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Yetmish besh grammlik glyukoza kukuni."
+  },
+  {
+   "who": "hamshira",
+   "text": "Siydikda bakteriyani aniqlash uchun mikroskop."
+  },
+  {
+   "who": "hamshira",
+   "text": "O-I-V, sifilis va gepatit B testlari."
+  },
+  {
+   "who": "doktor",
+   "text": "Boshqarishning besh qadami."
+  },
+  {
+   "who": "doktor",
+   "text": "Hisoblang: oyiga nechta homilador ayol va qancha dori kerak."
+  },
+  {
+   "who": "doktor",
+   "text": "Buyurtmani oldindan bering."
+  },
+  {
+   "who": "doktor",
+   "text": "Muddati yaqin dorini birinchi ishlating."
+  },
+  {
+   "who": "doktor",
+   "text": "Jihozlarni muntazam tekshirib, sanasini yozing."
+  },
+  {
+   "who": "doktor",
+   "text": "Mas’ul xodimni tayinlang."
+  },
+  {
+   "who": "doktor",
+   "text": "Xodimlar ham tayyor bo‘lsin."
+  },
+  {
+   "who": "hamshira",
+   "text": "Har birimiz to‘plam qayerdaligini va undan qanday foydalanishni bilamiz."
+  },
+  {
+   "who": "doktor",
+   "text": "Eslab qoling! To‘plam ishlatildimi, shu kuni to‘ldiring. Bo‘sh quti hayotni saqlamaydi."
+  },
+  {
+   "who": "doktor",
+   "text": "Keyingi mavzu: Beshinchi bob, uchinchi mavzu: Antenatal xizmat sifatini baholash va takomillashtirish."
+  }
+ ],
+ "5.3": [
+  {
+   "who": "doktor",
+   "text": "Beshinchi bob, uchinchi mavzu. Antenatal xizmat sifatini baholash va takomillashtirish."
+  },
+  {
+   "who": "doktor",
+   "text": "Milliy protokolda sifat mezonlari bor. Har biriga faqat ikkita javob: ha yoki yo‘q."
+  },
+  {
+   "who": "doktor",
+   "text": "Har tashrifda."
+  },
+  {
+   "who": "hamshira",
+   "text": "Qon bosimi o‘lchandimi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Homila yurak urishi tekshirildimi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Yigirma haftadan keyin gravidogramma to‘ldirildimi?"
+  },
+  {
+   "who": "doktor",
+   "text": "Birinchi tashrifda."
+  },
+  {
+   "who": "hamshira",
+   "text": "Homiladorlik muddati va tug‘ruq sanasi aniqlandimi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Qon guruhi, rezus-omil va qon tahlili olindimi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "O-I-V, sifilis va gepatit B tekshirildimi? O‘ttizinchi haftada takrorlandimi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Siydikda bakteriya tekshirildimi?"
+  },
+  {
+   "who": "doktor",
+   "text": "Keyingi tashriflarda."
+  },
+  {
+   "who": "hamshira",
+   "text": "Yigirma olti, yigirma sakkizinchi haftada qand yuklamasi sinovi o‘tkazildimi?"
+  },
+  {
+   "who": "hamshira",
+   "text": "Rezusi manfiy ayolga yigirma sakkiz, o‘ttizinchi haftada anti-de yuborildimi?"
+  },
+  {
+   "who": "doktor",
+   "text": "Natijani qanday hisoblaymiz?"
+  },
+  {
+   "who": "doktor",
+   "text": "Masalan, o‘nta kartani oling. To‘qqiztasida javob ha bo‘lsa, natija to‘qson foiz."
+  },
+  {
+   "who": "doktor",
+   "text": "Yaxshilashning to‘rt qadami: rejalashtiring, bajaring, tekshiring, mustahkamlang."
+  },
+  {
+   "who": "bemor",
+   "text": "Meni ismim bilan chaqirishdi, hamma savolimga javob berishdi. Rahmat!"
+  },
+  {
+   "who": "doktor",
+   "text": "Ayolning fikri ham muhim mezon."
+  },
+  {
+   "who": "doktor",
+   "text": "Eslab qoling! Sifat qog‘ozdagi belgi emas. Sifat — sog‘lom ona va sog‘lom chaqaloq."
+  },
+  {
+   "who": "doktor",
+   "text": "Beshinchi bob va kursimiz yakunlandi. Barchangizga sog‘lik tilaymiz!"
+  }
+ ]
+}
