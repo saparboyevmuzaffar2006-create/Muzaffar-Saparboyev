@@ -9,7 +9,7 @@ def dec(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', 
 src = dec(f'{V}/d_{d}.opus'); flt = lambda x, f, t, n=2: sosfilt(butter(n, f, t, fs=SR, output='sos'), x)
 t = T['head']; L = []; clips = []
 for i in T['order']:
-    new = f'{H}/ovoz/{d}-{i:02d}.wav'; text = T.get('text', {}).get(str(i), scr[i]['text'])
+    new = f'{H}/ovoz/{d}-{i:02d}.wav'; text = T.get('text', {}).get(str(i)) or scr[i]['text']
     x = dec(new) if os.path.exists(new) else src[int(lin[i]['start'] * SR):int(lin[i]['end'] * SR)].copy()
     a = np.flatnonzero(np.abs(x) > .012); x = x[max(0, a[0] - 1200):a[-1] + 2400]; x = flt(x, 80, 'high'); x *= .13 / np.sqrt((x[np.abs(x) > .02] ** 2).mean()); f = 480; x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
     if L: t += T.get('gaps', {}).get(str(i), T['gap'])
@@ -17,7 +17,7 @@ for i in T['order']:
     e = lambda y: np.array([np.sqrt((y[max(0, int(k / FPS * SR) - w // 2):int(k / FPS * SR) + w // 2 + 1] ** 2).mean() + 1e-12) if k / FPS * SR < len(y) + w // 2 - 2 else 0 for k in range(n)])
     E, B = e(lo), e(hi); q = np.percentile(E, 92); o = np.clip((E / q - .12) / .88, 0, 1) ** .8; wd = np.clip((B / (E + B + 1e-6) - .3) * 2.4, -.5, 1)
     nv = np.sqrt(np.convolve(x ** 2, np.ones(960) / 960, 'same'))[::240]; z = np.flatnonzero(np.diff(np.concatenate([[0], (nv < .012).astype(int), [0]]))); P = [[round(p * .005, 3), round(r * .005, 3)] for p, r in zip(z[::2], z[1::2]) if (r - p) * .005 >= .07 and p > 10 and r < len(nv) - 12]
-    L.append(dict(i=i, who=WHO[scr[i]['voice_id']], text=text, pauza=P, start=round(t, 3), dur=round(len(x) / SR, 3), env=[round(float(v), 2) for v in o], wide=[round(float(v), 2) for v in wd])); clips.append((t, x)); t += len(x) / SR
+    L.append(dict(i=i, who=T.get('who', {}).get(str(i)) or WHO[scr[i]['voice_id']], text=text, pauza=P, start=round(t, 3), dur=round(len(x) / SR, 3), env=[round(float(v), 2) for v in o], wide=[round(float(v), 2) for v in wd])); clips.append((t, x)); t += len(x) / SR
 D = round(t + T['tail'], 2); json.dump(dict(id=d, dur=D, lines=L), open(f'{H}/dars/{d}.json', 'w'), ensure_ascii=False)
 # musiqa: iliq torli akkordlar + royal, 80 bpm (original)
 N = int((D + 3) * SR); mus = np.zeros((N, 2)); fx = np.zeros((N, 2)); rg = np.random.default_rng(int(float(d) * 10)); hz = lambda m: 440 * 2 ** ((m - 69) / 12)

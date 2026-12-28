@@ -1,0 +1,2 @@
+import { rasm, NOMLAR } from './rasm.js'; import { word } from './props.js';
+const g = document.getElementById('c').getContext('2d'); window.DUR = 1; window.render = () => { g.fillStyle = '#e9c79a'; g.fillRect(0, 0, 1080, 1920); NOMLAR.forEach((n, i) => { const x = 95 + (i % 6) * 178, y = 110 + Math.floor(i / 6) * 215; rasm(g, n, x, y, .72, .6); word(g, n, x, y + 104, 20); }); }; window.READY = true;
