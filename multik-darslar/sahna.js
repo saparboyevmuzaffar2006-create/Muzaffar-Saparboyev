@@ -34,3 +34,8 @@ export const KEYINGI = (m, a1, b1) => [P('d', 'ochiq', { smile: .7 }), { b: 'tas
 export const BOSHI = kinds => [P('d', 'ikki', { enter: 1, smile: .6 }, { flash: 1 }), ...kinds];
 export const w = (s, v) => ({ ...s, w: v });
 export function MQ(t, ps, kind, o = {}) { return { t, fon: o.fon, p: ps, over: a => belgi(a.g, o.x ?? 540, o.y ?? 480, o.r ?? 215, 1, kind, .7, o) }; }
+
+// tug‘ruqdan keyingi Madina: qorinsiz, qo‘lida chaqaloq
+const QOL = [{ side: 1, to: [70, 330], pose: 'tinch' }, { side: -1, to: [-70, 345], pose: 'tinch' }], bolali = (x, y, s) => (a, k, z, t) => rasm(a.g, 'bola2', x, y + Math.sin(t * 1.6) * 5, s, t);
+export const ONA = (o = {}, x = {}) => ({ p: [odam('b', null, { x: 540, y: 900, s: 1.5, gy: .4, smile: .8, ...o, nobelly: 1, arms: QOL })], over: bolali(545, 1255, 2), c: [[540, 960, 1.02], [540, 930, 1.1]], ...x });
+export const ONA2 = (q = 'n', o = {}, x = {}) => ({ b: 'tashqi', blur: true, p: [odam(q, null, { x: 300, y: 1040, s: 1.18, yaw: .3, smile: .8 }), odam('b', null, { x: 770, y: 1050, s: 1.14, yaw: -.25, smile: .8, ...o, nobelly: 1, arms: QOL })], over: bolali(775, 1320, 1.5), c: [[540, 1000, 1.03], [540, 980, 1.12]], ...x });

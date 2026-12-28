@@ -1,0 +1,82 @@
+[
+ {
+  "voice_id": "akmal",
+  "text": "Beshinchi bob, birinchi mavzu. Kuratorlik monitoringi va tuzatish choralarini ishlab chiqish."
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Monitoring — xizmatni muntazam kuzatish, kamchilikni topish va o‘z vaqtida tuzatish. Maqsad aybdor qidirish emas, yordam berish."
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Kurator nimani tekshiradi?"
+ },
+ {
+  "voice_id": "nigora",
+  "text": "Homiladorlarning to‘qson besh foizi o‘n ikki haftagacha kuzatuvga olinganmi?"
+ },
+ {
+  "voice_id": "nigora",
+  "text": "Sog‘lom ayolda tug‘ruqqacha sakkizta, tug‘ruqdan keyin bitta tashrif bo‘lganmi?"
+ },
+ {
+  "voice_id": "nigora",
+  "text": "Har bir ayolda xavf guruhlari baholanganmi?"
+ },
+ {
+  "voice_id": "nigora",
+  "text": "Gravidogramma to‘ldirilganmi?"
+ },
+ {
+  "voice_id": "nigora",
+  "text": "Qand yuklamasi sinovi yigirma oltinchi haftada o‘tkazilganmi?"
+ },
+ {
+  "voice_id": "nigora",
+  "text": "Shoshilinch dorilar to‘plami tayyormi?"
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Oltita asosiy xavf guruhi."
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Preeklampsiya, qandli diabet va tromboz."
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Homila o‘sishining kechikishi, qon ketishi va erta tug‘ruq."
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Kamchilik topildi. Endi nima qilamiz?"
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Muammoni aniq yozing: nima, qayerda, nechta ayolda."
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Sababini toping: bilim, jihoz, dori yoki vaqt yetishmaydimi?"
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Chorani belgilang: kim, nima qiladi, qachongacha."
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Natijani qayta tekshiring."
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Masalan, qand yuklamasi sinovi o‘tkazilmayapti. Sababi: glyukoza kukuni yo‘q. Chora: buyurtma berish, mas’ul xodim va muddatni belgilash."
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Eslab qoling! Aniq ish, mas’ul xodim va muddat bo‘lmasa, kamchilik takrorlanadi."
+ },
+ {
+  "voice_id": "akmal",
+  "text": "Keyingi mavzu: Beshinchi bob, ikkinchi mavzu: Dori vositalari, jihozlar va resurslarni boshqarish."
+ }
+]
