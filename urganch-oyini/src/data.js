@@ -146,4 +146,4 @@ export const PLACES = {
 };
 export const BUS = 3000, BUS_XIVA = 10000, TOW = 20000;
 export const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-export const short = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0).replace('.', ',') + ' mln' : fmt(n / 1e3) + ' ming';
+export const short = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0).replace('.', ',') + ' mln' : n >= 1e3 || n <= -1e3 ? fmt(n / 1e3) + ' ming' : fmt(n);

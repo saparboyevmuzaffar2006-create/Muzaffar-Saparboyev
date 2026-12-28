@@ -118,7 +118,7 @@ export class Hudud extends DurableObject {
     // signal: yaqindagilar eshitadi
     if (t === 'sig') { if (now - (o.sgt || 0) < 500 || o.m !== 1) return; o.sgt = now; for (const x of this.p.values()) if (x !== o && x.ok && x.r15 && birga(x, o) && mas(x, o) < 90 && !x.hid.has(o.pid)) this.send(x, { t: 'sig', no: o.no }); return; }
     // reyting: eng yaxshi 50 kishi, f - do'stlar orasida
-    if (t === 'top') { const k = ['d', 'b', 'h'].includes(m.k) ? m.k : 'h'; if (now - (o.tpt || 0) < 400) return; o.tpt = now; if (o.kir) await this.saqla(o); return this.send(o, { t: 'top', k, f: m.f ? 1 : 0, ...await H.reyting(o.uid, k, !!m.f) }); }
+    if (t === 'top') { const k = ['d', 'b', 'h'].includes(m.k) ? m.k : 'h'; if (now - (o.tpt || 0) < 400) return; o.tpt = now; if (!o.tpb) o.kir = o.tpb = true; if (o.kir) await this.saqla(o); return this.send(o, { t: 'top', k, f: m.f ? 1 : 0, ...await H.reyting(o.uid, k, !!m.f) }); }
     // odamlar
     if (t === 'royxat') return this.send(o, { t: 'royxat', L: [...this.p.values()].filter(x => x.ok && x !== o && !x.hid.has(o.pid)).slice(0, 100).map(x => ({ p: x.pid, n: x.name, l: daraja(x.s), m: birga(x, o) ? Math.round(mas(x, o)) : null })) });
     if (t === 'qayer') { const d = this.odam(m.p); if (!d || !o.dost.some(x => x.ok && x.p === m.p)) return this.er(o, 'Do‘stingiz hozir shaharda emas'); if (d.m === 2 || d.sah) return this.er(o, `${d.name} hozir uzoq safarda`); return this.send(o, { t: 'qayer', n: d.name, x: d.x, z: d.z }); }

@@ -17,7 +17,8 @@ import { hovliYangila, jihYangila, dokJihYangila } from './uylar.js';
 import { suratlar } from './savdo.js';
 import { chiqish } from './mashina.js';
 import { kochir } from './yurish.js';
-import { tovushOch, sound } from './tovush.js';
+import { tovushOch, sound, gudokQisqa } from './tovush.js';
+import { reytingKeldi } from './reyting.js';
 import { RULLAR } from './boshqaruv.js';
 const TOK = 'urganch-token', VER = 'urganch-verifier', MEH = 'urganch-mehmon', NAV = 'urganch-navbat', QUR = 'urganch-qurilma', K_RE = /^[\w.-]{20,900}$/;
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, ''), rnd = n => b64(crypto.getRandomValues(new Uint8Array(n)));
@@ -59,6 +60,7 @@ const mehmon = () => { let id = ls.get(MEH); if (!id) ls.set(MEH, id = rnd(32));
 const yashir = () => { for (const i of ['onl', 'play', 'fresh']) $(i)?.setAttribute('hidden', ''); };
 /** Kirish turini tanlash: bosh sahifada (o'yin ichida bo'lsa oynada) */
 function tanla(html) { const k = $('kirish'); if (k) { yashir(); k.hidden = false; k.innerHTML = html; k.onclick = e => { const b = e.target.closest('[data-a]'); if (b) { k.hidden = true; tugma[b.dataset.a]?.(b.dataset.k); } }; } else open('Hisobingiz', html); }
+G.signalBerdi = () => { if (N.on) yubor({ t: 'sig' }); };
 const kunlar = t => { if (!t) return ''; const d = floor((soat() - t) / 864e5); return d < 1 ? 'bugun kirgan' : `${d} kun oldin kirgan`; };
 let tanlovK = null;
 
@@ -91,7 +93,8 @@ const QABUL = {
   hv(m) { egalar([], m.d); }, dk(m) { egalar(m.d, []); }, dkx(m) { if (N.dokonlar.delete(m.no)) { dK.delete(m.no); if (!dokonim(S, m.no)) G.muhit.dokonQoy(m.no, dokonHoli(m.no)); } },
   jih(m) { jih.set(m.no, { j: m.j, yoq: m.yoq }); jihYangila(m.no); }, jihx(m) { if (jih.delete(m.no)) jihYangila(m.no); }, dj(m) { dj.set(m.no, { q: N.dokonlar.get(m.no)?.q, j: m.j }); dokJihYangila(m.no); },
   c: chatKeldi, xabl: m => suhbatlarKeldi(m.L), xab: suhbatKeldi, dost(m) { const e = new Set(N.dost.filter(d => d.ok).map(d => d.p)); N.dost = m.L; dostYangi(); for (const d of N.dost) if (d.ok !== e.has(d.p)) yangila(d.p); }, sorov(m) { toast(`${m.n} do‘st bo‘lmoqchi. Telefon, Do‘stlar bo‘limida javob bering`); sound(620, .12, 'sine', .08, 880); },
-  taklif(m) { N.taklif.set(m.no, { p: m.p, n: m.n, t: Date.now() + 72e5 }); jih.delete(m.no); jihYangila(m.no); toast(`${m.n} sizni uyiga taklif qildi`); sound(620, .12, 'sine', .08, 880); dostYangi(); }, royxat: m => royxatKeldi(m.L),
+  taklif(m) { N.taklif.set(m.no, { p: m.p, n: m.n, t: Date.now() + 72e5 }); jih.delete(m.no); jihYangila(m.no); toast(`${m.n} sizni uyiga taklif qildi`); sound(620, .12, 'sine', .08, 880); dostYangi(); }, royxat: m => royxatKeldi(m.L), top: reytingKeldi,
+  sig(m) { const o = odamlar.get(m.no); if (o) gudokQisqa(.3, max(.05, .42 * (1 - min(1, hypot(o.x - P.x, o.z - P.z) / 95)) ** 1.4)); },
   qayer(m) { G.nav = { x: m.x, z: m.z, name: m.n }; close(); hud(); toast(`${m.n} tomon yo‘l ko‘rsatildi`); },
   bir(m) { const o = odamlar.get(m.no); if (!o) return yubor({ t: 'tush' }); mode.yol = o.p; yolNo = m.no; P.otir = null; P.v = 0; G.people.hide(0); G.camP = .24; G.camY = o.h; G.camFree = 0; G.birinchi = true; sound(110, .3, 'sawtooth', .06, 180); hud(); }, tushdi() { if (mode.yol) tushdim(); },
   er(m) { toast(m.x); }, yoq(m) { const e = $('pre'); if (e && ochiq()) e.textContent = m.x; else toast(m.x); }, elon(m) { open('Shahar e’loni', `<p>${esc(m.x)}</p>`); }, mute(m) { N.me.mute = m.mute; },
