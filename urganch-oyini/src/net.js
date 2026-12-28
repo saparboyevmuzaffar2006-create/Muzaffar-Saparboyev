@@ -2,7 +2,7 @@
 // Pul va mulkni server hisoblaydi: telefon amalni darrov ko'rsatadi, navbatga yozadi va serverga yuboradi. Aloqa uzilsa navbat saqlanib qoladi
 import { $, S, G, P, car, mode, once, esc, abs, hypot, min, max, floor, round, random, wrap, PI, hNow, almashtir, joylashuv, tugma } from './umumiy.js';
 import { N, SERVER, ILOVA, ls, yubor, yuborB, soat, dostmi } from './aloqa.js';
-import { amal, shaharSoati, daraja } from './qoida.js';
+import { amal, shaharSoati, daraja, tozala } from './qoida.js';
 import { dokonim } from './qoida15.js';
 import { open, close, ochiq, toast, bt, row, fmt, short } from './ekran.js';
 import { hud } from './hud.js';
@@ -39,7 +39,7 @@ function holat(z) { const q = v => floor(v * 1000) / 1000, a = { t: 'holat', p: 
 /** Serverdan kelgan holat: hali bajarilmagan amallar ustidan qayta qo'llanadi */
 function qolla(m, kirish) {
   const f = S.food, e = S.en, y = S.fuel?.[S.car], c = S.car, m0 = S.mas?.[c] && { ...S.mas[c] }; kes(m.d ?? m.q); if (nav.n > m.q + 1 || nav.n + nav.l.length < m.q + 1) nav = { n: m.q + 1, l: [] }; if (kirish || m.x === 'tartib') yub = m.q; yub = max(yub, m.q);
-  almashtir(m.state); nav.l.slice(m.q + 1 - nav.n).forEach(a => amal(S, a, ctx())); if (!kirish) { S.food = min(S.food, f); S.en = min(S.en, e); if (S.car === c && y !== undefined) S.fuel[c] = min(S.fuel[c], y); const o = S.mas[c]; if (S.car === c && m0 && o && o.g === m0.g) { o.gl = min(o.gl, m0.gl); o.h = min(o.h, m0.h); o.k = max(o.k, m0.k); } else if (S.car === c && m0 && !o) S.mas[c] = m0; } navYoz();
+  almashtir(m.state.biz ? m.state : tozala(m.state, m.state.uy?.no)); nav.l.slice(m.q + 1 - nav.n).forEach(a => amal(S, a, ctx())); if (!kirish) { S.food = min(S.food, f); S.en = min(S.en, e); if (S.car === c && y !== undefined) S.fuel[c] = min(S.fuel[c], y); const o = S.mas[c]; if (S.car === c && m0 && o && o.g === m0.g) { o.gl = min(o.gl, m0.gl); o.h = min(o.h, m0.h); o.k = max(o.k, m0.k); } else if (S.car === c && m0 && !o) S.mas[c] = m0; } navYoz();
 }
 
 // ---------- ulanish ----------
