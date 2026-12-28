@@ -59,7 +59,7 @@ function kuzat(dt) {
 }
 const yaqL = v => LINES[clamp(round((v + CHET) / QADAM), 0, LINES.length - 1)];
 /** Zarba: boshqa mashinaga urilsa hodisa hisoblanadi (mashina.js chaqiradi) */
-G.urildi = (zarb, kim) => { G.zarbaBoldi?.(zarb); if (kim && zarb > 3.6) buz('yth'); }; G.odamXavf = () => buz('odam');
+G.urildi = (zarb, kim) => { G.zarbaBoldi?.(zarb); if (kim === 1 && zarb > 3.6) buz('yth'); }; G.odamXavf = () => buz('odam');
 function tortish(dt) {
   const s = st, sv = abs(car.v); s.t += dt; if (!mode.in && s.b !== 'gap' && s.b !== 'ket') { if (s.b === 'quv') s.b = 'quv'; }
   if (s.b === 'quv') {

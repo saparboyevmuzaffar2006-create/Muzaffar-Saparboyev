@@ -39,6 +39,7 @@ export class Hisob extends DurableObject {
   hudud(z) { return this.env.HUDUD.get(this.env.HUDUD.idFromName('hudud-s' + z)); }
   /** 1.5 ga o'tish: do'kon egalari yangi jadvalga nusxalanadi, reyting ustunlari to'ldiriladi. Hisoblarga tegilmaydi */
   v15() {
+    this.q.exec('CREATE TABLE IF NOT EXISTS acc142 AS SELECT * FROM acc'); // o'tishdan oldingi to'liq nusxa
     this.q.exec('INSERT OR IGNORE INTO dok2 SELECT no,uid,at FROM dok'); const h = hafta(Date.now());
     for (const a of this.q.exec('SELECT uid,state FROM acc WHERE tx IS NULL').toArray()) { const s = a.state && oqi(a.state); if (s) this.q.exec('UPDATE acc SET tx=?,tb=?,te=?,th=?,ts=? WHERE uid=?', s.xp, boylik(s), s.stats.earned, h, s.stats.earned, a.uid); } this.q.exec("INSERT OR REPLACE INTO kv VALUES('v15','1')");
   }
@@ -113,7 +114,7 @@ export class Hisob extends DurableObject {
   chiqish(uid, sid) { this.q.exec('UPDATE acc SET sid=NULL,zone=NULL,seen=? WHERE uid=? AND sid=?', Date.now(), uid, sid); }
   /** Holatni Hudud hisoblab yuboradi (o'yinchining o'zi emas), shuning uchun bu yerda faqat seans tekshiriladi */
   saqla(uid, sid, state, meta, uyk, dokk, T) {
-    const now = Date.now(), a = this.one('SELECT sid,te,th,ts,tl,tlh FROM acc WHERE uid=?', uid); if (a?.sid !== sid) return false; this.zaxira(uid, now); const [x, b, e] = T, h = hafta(now), yan = a.th !== h, ts = yan ? a.te ?? e : a.ts ?? e, [tl, tlh] = yan && a.th ? [Math.max(0, (a.te ?? 0) - (a.ts ?? 0)), a.th] : [a.tl, a.tlh];
+    const now = Date.now(), a = this.one('SELECT sid,te,th,ts,tl,tlh FROM acc WHERE uid=?', uid); if (a?.sid !== sid) return false; this.zaxira(uid, now); const [x, b, e] = T, h = hafta(now), yan = a.th !== h, ts = yan ? a.te ?? 0 : a.ts ?? e, [tl, tlh] = yan && a.th ? [Math.max(0, (a.te ?? 0) - (a.ts ?? 0)), a.th] : [a.tl, a.tlh];
     this.q.exec('UPDATE acc SET state=?,meta=?,uyk=?,dokk=?,rev=rev+1,saved=?,seen=?,tx=?,tb=?,te=?,th=?,ts=?,tl=?,tlh=? WHERE uid=?', state, meta, uyk, dokk, now, now, x, b, e, h, ts, tl ?? null, tlh ?? null, uid); return true;
   }
 

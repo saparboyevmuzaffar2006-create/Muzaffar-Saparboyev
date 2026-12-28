@@ -12,7 +12,7 @@ import { PLACES, CARS, SHOPS } from './data.js';
 import { xaridor, yoqligida } from './qoida.js';
 import { toast, fade, open, close, ochiq, bajar, saqla } from './ekran.js';
 import { hud, hudTez, maqsad, maqsadOch } from './hud.js';
-import { tovushOch, dvigatel } from './tovush.js';
+import { tovushOch, dvigatel, momaqaldiroq } from './tovush.js';
 import { boshqar, qoyvor, rulTur, inp, touch, keys } from './boshqaruv.js';
 import { yur, kamera, kochir, tos, tayyor, turish, yerga } from './yurish.js';
 import { setCar, mashinaQadam, minTush, mashinaKor, vites, haydovchi, carM } from './mashina.js';
@@ -23,7 +23,7 @@ import { ypxQadam, ypxBekor, buz } from './ypx.js';
 import { vazifaQadam } from './vazifa.js';
 import { taksiQadam, taksiTugat, taksiSinov } from './buyurtma.js';
 import { gap, gapKamera, gapYop, suhbatlash } from './suhbat.js';
-import { musiqaQadam } from './musiqa.js';
+import { musiqaQadam, gapir, sirena } from './musiqa.js';
 import { yolQadam, piyodaQadam, xodimQadam, traffic, svetofor } from './harakat.js';
 import { ishQadam, yuvQadam, ishTugma, ishTop } from './ishlar.js';
 import { dokonim, dokonlari, dokBilan } from './qoida15.js';
@@ -123,5 +123,5 @@ async function och() {
   cv.addEventListener('webglcontextlost', () => { if (G.playing) { saqla(); net.save(true); if (net.on) once(() => sessionStorage.setItem('davom', 1)); } const q = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', q); setTimeout(() => location.reload(), 500); }; document.addEventListener('visibilitychange', q); q(); });
   addEventListener('pagehide', () => { if (G.playing) { saqla(); net.save(true); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && G.playing) { saqla(); net.save(true); dvigatel(false); } });
 }
-if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { SHOPS, taksi: taksiSinov, taksiTugat, havo: havoSinov, tamir: tamirlar, mash: () => carM, svet: svetofor, gap, gapYop, suhbatlash, buz, ypxBekor, giro, titra, yerga, turish, yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });
+if (location.hash.startsWith('#sinov')) Object.assign(window, { G, S, P, car, mode, T, cam, scene, R, traffic, tugma, bajar, kochir, tos, tayyor, nuqtalar, nishon, yaqini, net, muhit, hud, setCar, hNow, almashtir, qurilmaga, joylashuv, hudud, CARS, PLACES, sinov: { gapir, sirena, momaqaldiroq, SHOPS, taksi: taksiSinov, taksiTugat, havo: havoSinov, tamir: tamirlar, mash: () => carM, svet: svetofor, gap, gapYop, suhbatlash, buz, ypxBekor, giro, titra, yerga, turish, yol, qadam, inp, touch, keys, vites, avtobus, yur, mashinaQadam, kamera, uyQadam, korsat, boshqar, safarga, safarTugat, mashinaKor, joyQadam } });
 export const tayyorla = och(); requestAnimationFrame(kadr); void hypot; void clamp; void random; void PI; void once; void hudud;

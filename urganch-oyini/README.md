@@ -42,12 +42,14 @@ Serverda ularning raqami saqlanadi. Yangisini faqat oxiriga qo'shing:
 - `qoida.js` o'yin qoidalari, `data.js` va `narx.js` narxlar.
 - `uylar.js` uy va jihoz qo'yish, `dokonlar.js` do'kon, `ishlar.js` ishlar, `savdo.js` xarid joylari, `safar.js` sayohat.
 - `net.js`, `aloqa.js`, `odamlar.js` onlayn qism; `chat.js` yozishma; `ovoz.js` ovozli chat; `kabinet.js` asoschi kabineti.
-- `mashina.js`, `avto.js`, `cars.js` mashinalar; `yurish.js` yurish va kamera; `harakat.js` ko'cha hayoti.
+- `mashina.js`, `avto.js`, `cars.js` mashinalar; `yurish.js` yurish va kamera; `harakat.js` ko'cha hayoti, `avtobus.js` avtobuslar, `tamir.js` yo'l ta'miri, `havo.js` ob-havo va fasllar.
+- `qoida15.js`, `data15.js` 1.5 qoidalari va narxlari; `buyurtma.js` taksi; `vazifa.js` vazifa va yutuqlar; `ypx.js` yo'l-patrul; `ustaxona.js` shoxobcha, servis, moyka; `suhbat.js` odamlar bilan suhbat; `musiqa.js` musiqa va fon tovushlari; `reyting.js` reyting jadvali.
 - `tools/`: `assets/` dagi tayyor fayllarni qayta yig'ish. Mashinalar rasmdan yasaladi: `python3 tools/mashina/kop.py <rasmlar papkasi> [id...]`. Asl rasmlar omborga qo'yilmagan.
 
 Yangi bino qo'shish: tegishli faylda `QOLIP` ga funksiya yozing, `shahar.js` da joyini ko'rsating. To'siq, qavat, eshik va lift shu funksiyaning o'zidan olinadi.
 
 ## Versiyalar
+- **1.5.0**: taksi (oddiy yo'lovchi, tungi smena, poyezdga ulgurish, mo'rt yuk, to'y karvoni, doimiy mijozlar hikoyasi); kunlik vazifa, yutuq va unvonlar; har turdan bittadan, jami 12 tagacha do'kon; benzin, propan, metan va zaryad shoxobchalari, avto jihozlar do'koni, servis, moykalar; YPX va jarimalar; yomg'ir, qor, tuman va fasllar (yo'l sirpanchiq bo'ladi); avtobuslar, yo'l ta'miri, tirbandlik; odamlar bilan suhbat, o'zbekcha gaplar, musiqa; realistik yurish, o'tirish va yotish; giroskop rul, fara, signal; reyting va do'stlar bellashuvi.
 - **1.4.2**: mashina `<` `>` tugmalari, gaz va tormoz bilan boshqariladi (tormoz orqaga ham yurgizadi, dumaloq rul sozlamalarda); siqilgan teksturalar: videoxotira ikki baravar kam; devor ortida qolgan binolar chizilmaydi.
 - **1.4.1**: do'konni bezatish (pol, devor, jihoz), javonlarga mol tanlash, do'konga kirish ruxsati; uy xonalarining poli va devori; hisoblarning kunlik zaxirasi va tiklash; soxta so'rovlarga qarshi qoidalar mustahkamlandi.
 - **1.4.0**: katta xarita (1360 hovli, 1002 do'kon), ichiga kiriladigan ko'p qavatli binolar va obidalar, ovozli chat, yangi yozishma, 4 xil rul, qo'l tormozi va avtomat korobka, o'yin telefoni, birga mashinada yurish, pul va mulk hisobi serverda.
@@ -56,4 +58,4 @@ Yangi bino qo'shish: tegishli faylda `QOLIP` ga funksiya yozing, `shahar.js` da 
 - **1.1**: haqiqiy odamlar, foto-teksturalar, tun va shom, uy qurish.
 
 ## Manbalar
-Odamlar: MakeHuman (CC0). Teksturalar, osmon, jihozlar: Poly Haven (CC0). three.js (MIT). Ovoz kodeki: libopus (litsenziyasi `assets/litsenziya.txt` da). Shrift: Rubik (SIL OFL 1.1).
+Odamlar: MakeHuman (CC0). Teksturalar, osmon, jihozlar: Poly Haven (CC0). three.js (MIT). Kuylar kod bilan yaratilgan. Yo'lovchi va inspektor gaplari sun'iy ovoz bilan yozilgan. Ovoz kodeki: libopus (litsenziyasi `assets/litsenziya.txt` da). Shrift: Rubik (SIL OFL 1.1).

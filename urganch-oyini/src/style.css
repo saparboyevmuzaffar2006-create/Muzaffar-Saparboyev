@@ -32,7 +32,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #hud.drive.giro #rul{width:112px;height:112px}
 #ypx{position:absolute;left:50%;top:calc(92px + var(--st));transform:translateX(-50%);background:#12307c;color:#fff;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:700;white-space:nowrap;border-left:6px solid #3f7bff;border-right:6px solid #ff3b2a;animation:ypx .8s infinite}@keyframes ypx{50%{border-left-color:#ff3b2a;border-right-color:#3f7bff}}#dash.tez #spd{color:#ff9a86}
 /* ish paytida xabar ish yozuvini to'smaydi */
-@media(min-width:561px){#toast.yon{left:calc(50% + 78px);max-width:min(316px,calc(100% - 350px))}}@media(min-width:561px) and (max-width:799px){#toast.yon{top:calc(92px + var(--st))}}
+@media(min-width:561px){#toast.yon{left:calc(50% + 78px);max-width:min(316px,calc(100% - 350px))}}@media(min-width:561px) and (max-width:799px){#toast.yon{top:calc(92px + var(--st))}}@media(max-width:560px){#hud.drive~#toast.yon,#toast.yon{top:auto;bottom:calc(296px + var(--sb));max-width:74vw}#taklif:not(.baho){top:calc(154px + var(--st))}}
 /* vazifa: bajarilgan qismi */
 .yo{display:inline-block;vertical-align:middle;width:min(150px,30vw);height:7px;border-radius:4px;background:#d9c69c;overflow:hidden;margin-right:8px}.yo i{display:block;height:100%;background:var(--t);border-radius:4px}
 /* taksi: taklif va baho kartochkasi */

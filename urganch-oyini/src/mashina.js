@@ -31,7 +31,7 @@ export function mashinaQoy(x, y, z, h) { Object.assign(car, { x, y, z, h, v: 0, 
 export const mashinaKor = k => { if (carM) carM.visible = k; };
 /** Vites. Yurib ketayotganda P va qarama-qarshi yo'nalish qo'yilmaydi */
 export function vites(g) { if (!mode.in || car.g === g) return; if (g === 'P' && abs(car.v) > 1 || g === 'R' && car.v > 1.2 || g === 'D' && car.v < -1.2) return toast('Avval to‘xtang'); car.g = g; sound(240, .05, 'square', .04); }
-let zarbKim = 0; // oxirgi zarba: 0 devor, 1 mashina
+let zarbKim = 0; // oxirgi zarba: 0 devor, 1 mashinaga o'zi urildi, 2 unga kelib urishdi
 const UZAT = [0, .14, .28, .46, .7, 1.02]; // avtomat korobkaning 5 pog'onasi (eng katta tezlikdan ulush)
 let quruq = false, chir = 0, kutR = 0, holE = '', urT = 0, tutT = 0, chT = 0, kamT = 0; const ozH = () => S.mas[S.car] ||= { g: 0, gl: 0, f: 0, h: 100, k: 0, q: [] };
 export function mashinaQadam(dt) {
@@ -51,7 +51,7 @@ export function mashinaQadam(dt) {
     for (const e of [1, -1]) { const px = car.x + s * o * e, pz = car.z + k * o * e, p = { x: px, z: pz }; let nn = tos().push(p, r, car.y, 1.3, .34); const H = [];
       for (const t of traffic) { if (!t.kor) continue; for (const q of t.nq || YQN) { const tx = t.x + sin(t.h) * q, tz = t.z + cos(t.h) * q, dx = p.x - tx, dz = p.z - tz, d = hypot(dx, dz), R = r + (t.yr || .92); if (d < R && d > .01) { p.x = tx + dx / d * R; p.z = tz + dz / d * R; H.push([t, dx / d, dz / d, q]); } } }
       for (const t of G.net.mashinalar()) { const d2 = { x: p.x, z: p.z }; for (const q of [1.15, -1.15]) { const tx = t.x + sin(t.h) * q, tz = t.z + cos(t.h) * q, dx = p.x - tx, dz = p.z - tz, d = hypot(dx, dz), R = r + .92; if (d < R && d > .01) { p.x = tx + dx / d * R; p.z = tz + dz / d * R; nn = { x: dx / d, z: dz / d }; zarbKim = 1; } } void d2; }
-      for (const [t, nx, nz, q] of H) { const rv = (vx - sin(t.h) * t.v - (t.vx || 0)) * nx + (vz - cos(t.h) * t.v - (t.vz || 0)) * nz; if (rv < 0) { const J = -rv * (t.ogir ? 1.1 : .62); vx += nx * J; vz += nz * J; if (!t.ogir) { t.vx = (t.vx || 0) - nx * J * .8; t.vz = (t.vz || 0) - nz * J * .8; t.vw = (t.vw || 0) + (sin(t.h) * nz - cos(t.h) * nx) * J * q * .35; } t.stop = 2.6; t.v *= .3; car.w += (s * nz - k * nx) * e * J * .16; if (-rv > zarb) zarbKim = 1; zarb = max(zarb, -rv); } }
+      for (const [t, nx, nz, q] of H) { const rv = (vx - sin(t.h) * t.v - (t.vx || 0)) * nx + (vz - cos(t.h) * t.v - (t.vz || 0)) * nz; if (rv < 0) { const oz0 = -(vx * nx + vz * nz), J = -rv * (t.ogir ? 1.1 : .62); vx += nx * J; vz += nz * J; if (!t.ogir) { t.vx = (t.vx || 0) - nx * J * .8; t.vz = (t.vz || 0) - nz * J * .8; t.vw = (t.vw || 0) + (sin(t.h) * nz - cos(t.h) * nx) * J * q * .35; } t.stop = 2.6; t.v *= .3; car.w += (s * nz - k * nx) * e * J * .16; if (-rv > zarb) zarbKim = oz0 > -rv * .4 ? 1 : 2; zarb = max(zarb, -rv); } }
       if (nn) { const vn = vx * nn.x + vz * nn.z; if (vn < 0) { const J = -vn * 1.14; vx += nn.x * J; vz += nn.z * J; const fr = 1 - min(.5, dt * 5); vx *= fr; vz *= fr; car.w += (s * nn.z - k * nn.x) * e * J * .2; zarb = max(zarb, -vn); } }
       car.x += p.x - px; car.z += p.z - pz; }
     car.v = vx * s + vz * k; car.vl = vx * k - vz * s; }
