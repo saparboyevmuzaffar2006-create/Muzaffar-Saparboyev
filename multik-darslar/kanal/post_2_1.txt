@@ -4,7 +4,7 @@ Homiladorlikda bosim ko‘tarilishi ona va bola uchun xavfli. Uni erta payqash m
 
 Bu darsda:
 📈 qaysi bosim xavfli hisoblanadi
-⚠️ og‘ir preeklampsiyaning 5 ta belgisi
+⚠️ og‘ir preeklampsiyaning 4 ta belgisi
 🚑 qanday yordam beriladi va qayerga yuboriladi
 
 Oxirgi marta bosimingizni qachon o‘lchatgansiz? Izohda yozing 👇
